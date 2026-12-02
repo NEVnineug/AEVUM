@@ -1,0 +1,159 @@
+---
+/**
+ * Інтерактивне зображення системи з точками-підказками.
+ * Позиції точок задані у відсотках від розміру рендера.
+ */
+import { Picture } from 'astro:assets';
+import render from '../assets/images/aevum-edge-render.jpg';
+import { getDict, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const items = t.product.explorer.hotspots;
+
+const pos: Record<string, [number, number]> = {
+  gripper: [24, 42.5],
+  sensor: [22.6, 25.5],
+  arm: [43, 30.5],
+  axis: [55.3, 11],
+  control: [61, 59],
+  base: [63.5, 82],
+  feed: [73, 44.5],
+  stack: [21, 66],
+};
+---
+<div class="explorer" data-explorer>
+  <figure class="explorer__media frame">
+    <Picture
+      src={render}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1448]}
+      sizes="(min-width: 1100px) 66vw, 100vw"
+      alt={t.product.hero.subtitle}
+      class="explorer__img"
+    />
+    {items.map((it, i) => (
+      <button
+        type="button"
+        class:list={['hotspot', { 'is-active': i === 0 }]}
+        style={`--x:${pos[it.id]?.[0] ?? 50}%;--y:${pos[it.id]?.[1] ?? 50}%`}
+        data-hotspot={it.id}
+        aria-controls={`hs-${it.id}`}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+      >
+        <span class="sr-only">{it.title}</span>
+        <span class="hotspot__num" aria-hidden="true">{i + 1}</span>
+      </button>
+    ))}
+    <figcaption class="explorer__caption mono">{t.common.conceptNote}</figcaption>
+  </figure>
+
+  <ol class="explorer__list">
+    {items.map((it, i) => (
+      <li id={`hs-${it.id}`} class:list={['explorer__item', { 'is-active': i === 0 }]} data-hotspot-item={it.id}>
+        <button type="button" class="explorer__btn" data-hotspot={it.id}>
+          <span class="explorer__num mono">{String(i + 1).padStart(2, '0')}</span>
+          <span class="explorer__title">{it.title}</span>
+        </button>
+        <p class="explorer__text">{it.text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .explorer {
+    display: grid;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (min-width: 1100px) { .explorer { grid-template-columns: 8fr 4fr; gap: 56px; } }
+
+  .explorer__media { position: relative; margin: 0; }
+  .explorer__media :global(img) { width: 100%; height: auto; aspect-ratio: 1448 / 1086; object-fit: cover; }
+  .explorer__caption { margin-top: 12px; font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+
+  .hotspot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 30px; height: 30px;
+    margin: -15px 0 0 -15px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    background: rgb(13 14 16 / 0.82);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: background-color 0.2s, transform 0.25s var(--ease);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  }
+  .hotspot::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.8);
+    animation: ring 2.4s var(--ease) infinite;
+  }
+  @keyframes ring { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  .hotspot__num { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+  .hotspot:hover { transform: scale(1.12); }
+  .hotspot.is-active { background: var(--accent); transform: scale(1.18); }
+  @media (max-width: 600px) {
+    .hotspot { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+    .hotspot__num { font-size: 10px; }
+    .hotspot::before { display: none; }
+  }
+
+  .explorer__list { border-top: 1px solid var(--line); }
+  .explorer__item { border-bottom: 1px solid var(--line); }
+  .explorer__btn {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .explorer__num { font-size: 12px; color: var(--muted); }
+  .explorer__title { font-weight: 600; font-size: var(--fs-base); transition: color 0.2s; }
+  .explorer__btn:hover .explorer__title { color: var(--accent); }
+  .explorer__text {
+    display: grid;
+    grid-template-rows: 0fr;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    padding-left: 36px;
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.35s var(--ease), padding 0.35s var(--ease);
+  }
+  .explorer__item.is-active .explorer__text { max-height: 160px; padding-bottom: 18px; }
+  .explorer__item.is-active .explorer__title { color: var(--accent); }
+  .explorer__item.is-active .explorer__num { color: var(--accent); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((root) => {
+    const activate = (id: string) => {
+      root.querySelectorAll<HTMLElement>('.hotspot').forEach((b) => {
+        const on = b.dataset.hotspot === id;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      root.querySelectorAll<HTMLElement>('[data-hotspot-item]').forEach((li) => {
+        li.classList.toggle('is-active', li.dataset.hotspotItem === id);
+      });
+    };
+    root.querySelectorAll<HTMLElement>('[data-hotspot]').forEach((el) =>
+      el.addEventListener('click', () => activate(el.dataset.hotspot!)),
+    );
+  });
+</script>

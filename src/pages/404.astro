@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { getDict } from '../i18n';
+const uk = getDict('uk');
+const en = getDict('en');
+---
+<BaseLayout lang="uk" path="/" title={`404 — ${uk.notFound.seo.title}`} description={uk.notFound.seo.description} noindex>
+  <section class="page-hero nf">
+    <div class="container nf__inner">
+      <Logo variant="mark" class="nf__mark" />
+      <p class="nf__code mono">ERROR 404</p>
+      <div class="nf__cols">
+        <div lang="uk">
+          <h1 class="nf__title">{uk.notFound.title}</h1>
+          <p class="lead">{uk.notFound.text}</p>
+          <a class="btn" href="/">{uk.notFound.back}<Icon name="arrow" /></a>
+        </div>
+        <div lang="en">
+          <h2 class="nf__title">{en.notFound.title}</h2>
+          <p class="lead">{en.notFound.text}</p>
+          <a class="btn btn--ghost" href="/en/">{en.notFound.back}<Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { min-height: 80vh; border-bottom: 0; }
+  .nf__inner { display: grid; gap: 24px; }
+  .nf__inner :global(.nf__mark), .nf__inner > :global(svg) { width: 120px; height: auto; color: var(--ink); }
+  .nf__code { color: var(--accent); letter-spacing: 0.2em; font-size: 13px; }
+  .nf__cols { display: grid; gap: 48px; margin-top: 24px; }
+  @media (min-width: 900px) { .nf__cols { grid-template-columns: 1fr 1fr; } }
+  .nf__cols > div { display: grid; gap: 20px; justify-items: start; border-top: 1px solid var(--ink); padding-top: 28px; }
+  .nf__title { font-size: var(--fs-2xl); }
+</style>

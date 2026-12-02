@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+import { getDict, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const p = t.privacy;
+const fill = (s: string) =>
+  s.replaceAll('{email}', `<a href="mailto:${site.contacts.email}">${site.contacts.email}</a>`);
+---
+<BaseLayout lang={lang} path="/privacy" title={p.seo.title} description={p.seo.description}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{p.updated}</p>
+      <h1 class="page-hero__title">{p.title}</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="legal offset">
+        {p.sections.map((s, i) => (
+          <section class="legal__sec">
+            <h2><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.h}</h2>
+            <div>
+              {s.p.map((para) => <p set:html={fill(para)} />)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal__sec:first-child { border-top: 1px solid var(--ink); }
+  .legal__sec { display: grid; gap: 12px 48px; padding-block: 32px; border-bottom: 1px solid var(--line); }
+  @media (min-width: 860px) { .legal__sec { grid-template-columns: 4fr 8fr; } }
+  .legal__sec h2 { font-size: var(--fs-lg); display: flex; gap: 14px; align-items: baseline; }
+  .legal__sec h2 .mono { font-size: 12px; color: var(--accent); font-weight: 500; }
+  .legal__sec div { display: grid; gap: 14px; color: var(--ink-2); }
+  .legal__sec :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+</style>

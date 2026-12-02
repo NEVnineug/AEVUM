@@ -1,0 +1,7 @@
+---
+import ContactPage from '../../views/ContactPage.astro';
+import { localeStaticPaths, type Locale } from '../../i18n';
+export const getStaticPaths = localeStaticPaths;
+const { lang } = Astro.props as { lang: Locale };
+---
+<ContactPage lang={lang} />

@@ -1,0 +1,237 @@
+---
+/**
+ * Анімована схема циклу AEVUM Edge (вигляд збоку):
+ * захоплення зі стосу → перенесення → подача на конвеєр верстата.
+ * Список кроків підсвічується синхронно з анімацією.
+ */
+import { getDict, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const d = t.product.principle.diagram;
+const steps = t.product.principle.steps;
+
+// Фази анімації (частка від 0 до 1) для підсвічування кроків
+const phases = [
+  [0, 0],          // підготовка — статична
+  [0, 0.08],       // визначення позиції
+  [0.08, 0.26],    // захоплення
+  [0.26, 0.5],     // перенесення
+  [0.5, 0.74],     // подача
+  [0.74, 1],       // наступний цикл
+];
+const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
+---
+<div class="pd" data-pd>
+  <div class="pd__stage frame">
+    <svg class="pd__svg" viewBox="0 0 1000 430" role="img" aria-label={t.product.principle.title}>
+      <defs>
+        <pattern id="pd-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-opacity="0.07" />
+        </pattern>
+        <pattern id="pd-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0V6" stroke="currentColor" stroke-opacity="0.25" />
+        </pattern>
+      </defs>
+      <rect width="1000" height="430" fill="url(#pd-grid)" />
+
+      <!-- floor -->
+      <line x1="20" y1="380" x2="980" y2="380" stroke="currentColor" stroke-width="1.5" />
+      <rect x="20" y="380" width="960" height="10" fill="url(#pd-hatch)" />
+
+      <!-- pallet + stack -->
+      <g class="pd__stack">
+        <rect x="70" y="364" width="220" height="16" fill="none" stroke="currentColor" />
+        <rect x="80" y="368" width="20" height="12" fill="currentColor" opacity="0.15" />
+        <rect x="170" y="368" width="20" height="12" fill="currentColor" opacity="0.15" />
+        <rect x="260" y="368" width="20" height="12" fill="currentColor" opacity="0.15" />
+        {panelLines.map((y) => <rect x="74" y={y + 14} width="212" height="8" class="pd__panel" />)}
+        <rect x="74" y="260" width="212" height="8" class="pd__panel pd__stack-top" />
+      </g>
+
+      <!-- panel being fed into the machine (drawn under the machine body) -->
+      <rect class="pd__panel pd__fed" x="474" y="272" width="212" height="8" />
+
+      <!-- machine (edgebander) -->
+      <g class="pd__machine">
+        <rect x="690" y="200" width="270" height="180" fill="var(--pd-machine)" stroke="currentColor" />
+        <rect x="900" y="222" width="40" height="28" fill="none" stroke="currentColor" />
+        <rect x="905" y="227" width="30" height="18" fill="var(--accent)" opacity="0.35" />
+        <line x1="690" y1="300" x2="960" y2="300" stroke="currentColor" stroke-opacity="0.4" />
+        <line x1="690" y1="340" x2="960" y2="340" stroke="currentColor" stroke-opacity="0.4" />
+        <!-- infeed conveyor -->
+        <rect x="500" y="280" width="190" height="10" fill="none" stroke="currentColor" />
+        {[515, 540, 565, 590, 615, 640, 665].map((x) => <circle cx={x} cy="285" r="3.5" fill="none" stroke="currentColor" />)}
+        <line x1="520" y1="290" x2="520" y2="380" stroke="currentColor" />
+        <line x1="670" y1="290" x2="670" y2="380" stroke="currentColor" />
+        <!-- moving rollers dash -->
+        <line class="pd__belt" x1="500" y1="278" x2="960" y2="278" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 10" />
+      </g>
+
+
+      <!-- robot -->
+      <g class="pd__robot">
+        <rect x="395" y="368" width="110" height="12" fill="currentColor" />
+        <rect x="430" y="355" width="40" height="13" fill="none" stroke="currentColor" />
+        <rect x="438" y="60" width="24" height="295" fill="var(--pd-robot)" stroke="currentColor" />
+        <rect x="462" y="230" width="34" height="70" fill="none" stroke="currentColor" />
+        <circle cx="479" cy="245" r="3" fill="var(--signal)" />
+        <!-- beam -->
+        <rect x="130" y="52" width="520" height="20" fill="var(--pd-robot)" stroke="currentColor" />
+        <line x1="140" y1="62" x2="640" y2="62" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 4" />
+
+        <!-- carriage (moves along X) -->
+        <g class="pd__carriage">
+          <rect x="155" y="44" width="50" height="36" fill="var(--pd-carriage)" stroke="currentColor" />
+          <!-- Z axis (moves along Y) -->
+          <g class="pd__z">
+            <rect x="174" y="80" width="12" height="40" fill="currentColor" />
+            <rect x="140" y="120" width="80" height="12" fill="currentColor" />
+            <g fill="var(--accent)">
+              <rect x="146" y="132" width="14" height="6" />
+              <rect x="173" y="132" width="14" height="6" />
+              <rect x="200" y="132" width="14" height="6" />
+            </g>
+            <rect class="pd__panel pd__carried" x="74" y="138" width="212" height="8" />
+          </g>
+        </g>
+      </g>
+
+      <!-- labels -->
+      <g class="pd__labels" font-family="var(--font-mono)" font-size="14" letter-spacing="1" fill="currentColor">
+        <text x="70" y="412">{d.stack.toUpperCase()}</text>
+        <text x="395" y="412">{d.robot.toUpperCase()}</text>
+        <text x="520" y="412">{d.conveyor.toUpperCase()}</text>
+        <text x="960" y="190" text-anchor="end">{d.machine.toUpperCase()}</text>
+      </g>
+    </svg>
+  </div>
+
+  <ol class="pd__steps">
+    {steps.map((s, i) => (
+      <li class="pd__step" data-pd-step data-from={phases[i]?.[0]} data-to={phases[i]?.[1]}>
+        <span class="pd__step-num mono">{String(i + 1).padStart(2, '0')}</span>
+        <div>
+          <h3 class="pd__step-title">{s.title}</h3>
+          <p class="pd__step-text">{s.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .pd {
+    --pd-machine: #e4e5e1;
+    --pd-robot: #ffffff;
+    --pd-carriage: #d5d7d2;
+    --dur: 8s;
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 1100px) { .pd { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; } }
+
+  .pd__stage { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+  .pd__svg { width: 100%; height: auto; }
+  .pd__labels { opacity: 0.7; }
+  :global(.pd__panel) { fill: #d8c3a1; stroke: #8a7253; stroke-width: 1; }
+
+  /* --- animation --- */
+  .pd__carriage { animation: pd-x var(--dur) infinite var(--ease); }
+  .pd__z { animation: pd-z var(--dur) infinite var(--ease); }
+  .pd__carried { animation: pd-carried var(--dur) infinite steps(1, end); }
+  .pd__stack-top { animation: pd-stacktop var(--dur) infinite steps(1, end); }
+  .pd__fed { animation: pd-fed var(--dur) infinite linear; }
+  .pd__belt { animation: pd-belt 0.8s infinite linear; }
+
+  @keyframes pd-x {
+    0%, 26% { transform: translateX(0); }
+    50%, 74% { transform: translateX(400px); }
+    96%, 100% { transform: translateX(0); }
+  }
+  @keyframes pd-z {
+    0% { transform: translateY(0); }
+    10%, 14% { transform: translateY(122px); }
+    26%, 50% { transform: translateY(0); }
+    60%, 64% { transform: translateY(134px); }
+    74%, 100% { transform: translateY(0); }
+  }
+  /* carried panel: carriage x=155..205 centre 180; panel centre must be 180 → panel x 74..286 OK */
+  @keyframes pd-carried {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    62% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  @keyframes pd-stacktop {
+    0% { opacity: 1; }
+    12% { opacity: 0; }
+    96% { opacity: 1; }
+  }
+  @keyframes pd-fed {
+    0%, 61.9% { opacity: 0; transform: translateX(0); }
+    62% { opacity: 1; transform: translateX(0); }
+    86% { opacity: 1; transform: translateX(260px); }
+    92%, 100% { opacity: 0; transform: translateX(300px); }
+  }
+  @keyframes pd-belt { to { stroke-dashoffset: -16; } }
+
+  .pd.is-paused * { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .pd__carriage, .pd__z, .pd__carried, .pd__stack-top, .pd__fed, .pd__belt { animation: none !important; }
+    .pd__carried, .pd__fed { opacity: 0; }
+  }
+
+  /* --- steps --- */
+  .pd__steps { display: grid; border-top: 1px solid var(--line); }
+  .pd__step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    padding: 16px 0 16px 12px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    transition: background-color 0.3s var(--ease);
+  }
+  .pd__step::before {
+    content: '';
+    position: absolute;
+    left: 0; top: -1px; bottom: -1px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.35s var(--ease);
+  }
+  .pd__step.is-active { background: var(--surface); }
+  .pd__step.is-active::before { transform: scaleY(1); }
+  .pd__step-num { font-size: 12px; color: var(--muted); padding-top: 3px; }
+  .pd__step.is-active .pd__step-num { color: var(--accent); }
+  .pd__step-title { font-size: var(--fs-base); letter-spacing: -0.01em; }
+  .pd__step-text { color: var(--muted); font-size: var(--fs-sm); margin-top: 4px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pd]').forEach((root) => {
+    const carriage = root.querySelector<SVGGElement>('.pd__carriage');
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-pd-step]')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !carriage) return;
+
+    const io = new IntersectionObserver(([e]) => root.classList.toggle('is-paused', !e.isIntersecting), { threshold: 0.1 });
+    io.observe(root);
+
+    const tick = () => {
+      const anim = carriage.getAnimations?.()[0];
+      const dur = 8000;
+      const time = anim && typeof anim.currentTime === 'number' ? anim.currentTime : performance.now();
+      const p = (time % dur) / dur;
+      steps.forEach((s) => {
+        const from = Number(s.dataset.from);
+        const to = Number(s.dataset.to);
+        s.classList.toggle('is-active', to > from && p >= from && p < to);
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+</script>

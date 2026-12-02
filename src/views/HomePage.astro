@@ -1,0 +1,386 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Roadmap from '../components/Roadmap.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { getDict, localizePath, type Locale } from '../i18n';
+import render from '../assets/images/aevum-edge-render.jpg';
+import detailGripper from '../assets/images/detail-gripper.jpg';
+import detailInfeed from '../assets/images/detail-infeed.jpg';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const h = t.home;
+const L = (p: string) => localizePath(p, lang);
+
+const annotations = [
+  { key: 'axis', x: 55.5, y: 13, side: 'right' },
+  { key: 'gripper', x: 22, y: 40, side: 'left' },
+  { key: 'feed', x: 72, y: 44, side: 'right' },
+  { key: 'stack', x: 18, y: 66, side: 'left' },
+] as const;
+---
+<BaseLayout lang={lang} path="/" title={h.seo.title} description={h.seo.description}>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero__grid-bg" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow hero__eyebrow" data-reveal>{h.hero.eyebrow}</p>
+        <h1 class="hero__title" data-reveal style="--d:1">{h.hero.title}</h1>
+        <p class="hero__lead" data-reveal style="--d:2">{h.hero.lead}</p>
+        <div class="btn-row hero__actions" data-reveal style="--d:3">
+          <a class="btn btn--accent" href={L('/contact') + '?type=demo#form'}>{t.common.requestDemo}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={L('/product')}>{t.common.learnProduct}</a>
+        </div>
+        <p class="status status--progress hero__stage" data-reveal style="--d:4">{h.hero.stage}</p>
+      </div>
+
+      <figure class="hero__media frame" data-reveal style="--d:2">
+        <Picture
+          src={render}
+          formats={['avif', 'webp']}
+          widths={[640, 960, 1280, 1448]}
+          sizes="(min-width: 1100px) 60vw, 100vw"
+          alt={t.product.hero.subtitle}
+          loading="eager"
+          fetchpriority="high"
+          class="hero__img"
+        />
+        <div class="hero__annotations" aria-hidden="true">
+          {annotations.map((a) => (
+            <span class:list={['anno', `anno--${a.side}`]} style={`--x:${a.x}%;--y:${a.y}%`}>
+              <span class="anno__dot"></span>
+              <span class="anno__line"></span>
+              <span class="anno__label">{(h.hero.annotations as Record<string, string>)[a.key]}</span>
+            </span>
+          ))}
+        </div>
+        <figcaption class="hero__caption mono">{t.common.conceptNote}</figcaption>
+      </figure>
+    </div>
+
+    <div class="container">
+      <dl class="stats cells cells--3">
+        {h.stats.map((s, i) => (
+          <div class="cell stat" data-reveal style={`--d:${i}`}>
+            <dt class="stat__value">{s.value}</dt>
+            <dd class="stat__label">{s.label}{i < 2 && <sup>*</sup>}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="note stats__note">* {t.common.targetNote}</p>
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={h.problem.index} label={h.problem.label} title={h.problem.title} lead={h.problem.lead} />
+      <div class="cells cells--4 cells--hover">
+        {h.problem.items.map((it, i) => (
+          <article class="cell problem" data-reveal style={`--d:${i}`}>
+            <span class="cell__num">{String(i + 1).padStart(2, '0')} / {String(h.problem.items.length).padStart(2, '0')}</span>
+            <h3 class="cell__title">{it.title}</h3>
+            <p class="cell__text">{it.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOLUTION ============ -->
+  <section class="section section--white">
+    <div class="container solution">
+      <div class="solution__media">
+        <figure class="frame solution__img solution__img--a" data-reveal>
+          <Picture src={detailGripper} formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 1000px) 30vw, 60vw" alt={t.product.explorer.hotspots[0].title} />
+        </figure>
+        <figure class="frame solution__img solution__img--b" data-reveal style="--d:2">
+          <Picture src={detailInfeed} formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 1000px) 28vw, 60vw" alt={h.hero.annotations.feed} />
+        </figure>
+        <span class="solution__tag mono" aria-hidden="true">AEVUM EDGE · R&D</span>
+      </div>
+      <div class="solution__copy">
+        <span class="label" data-reveal><span class="label__index">{h.solution.index}</span>{h.solution.label}</span>
+        <h2 class="section-head__title solution__title" data-reveal>{h.solution.title}</h2>
+        <p class="lead" data-reveal style="--d:1">{h.solution.lead}</p>
+        <ul class="checklist solution__list" data-reveal style="--d:2">
+          {h.solution.points.map((p) => <li>{p}</li>)}
+        </ul>
+        <div class="btn-row" data-reveal style="--d:3">
+          <a class="btn" href={L('/product')}>{t.common.learnProduct}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={site.downloads[lang]} download><Icon name="download" />PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BENEFITS ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={h.benefits.index} label={h.benefits.label} title={h.benefits.title} />
+      <div class="cells cells--5 cells--hover">
+        {h.benefits.items.map((b, i) => (
+          <article class="cell benefit" data-reveal style={`--d:${i}`}>
+            <Icon name={b.icon} class="cell__icon" size={40} />
+            <h3 class="cell__title">{b.title}</h3>
+            <p class="cell__text">{b.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <section class="section section--alt">
+    <div class="container">
+      <SectionHead index={h.process.index} label={h.process.label} title={h.process.title} lead={h.process.lead} />
+      <ol class="process">
+        {h.process.steps.map((s, i) => (
+          <li class="process__step" data-reveal style={`--d:${i}`}>
+            <div class="process__head">
+              <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="process__rule" aria-hidden="true"></span>
+            </div>
+            <h3 class="process__title">{s.title}</h3>
+            <p class="process__text">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="process__more" data-reveal>
+        <a class="link-arrow" href={L('/product') + '#principle'}>{t.common.more}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AUDIENCE ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={h.audience.index} label={h.audience.label} title={h.audience.title} />
+      <div class="audience">
+        {h.audience.items.map((a, i) => (
+          <article class="audience__item" data-reveal style={`--d:${i}`}>
+            <span class="audience__idx mono">{String.fromCharCode(65 + i)}</span>
+            <div>
+              <h3 class="audience__title">{a.title}</h3>
+              <p class="audience__text">{a.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STAGE / ROADMAP ============ -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={h.stage.index} label={h.stage.label} title={h.stage.title} lead={h.stage.lead}>
+        <div class="btn-row stage__actions" data-reveal style="--d:2">
+          <a class="btn btn--accent" href={L('/contact') + '?type=pilot#form'}>{t.common.becomePilot}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={L('/about')}>{h.stage.cta}</a>
+        </div>
+      </SectionHead>
+      <Roadmap lang={lang} variant="compact" />
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={h.cta.title} text={h.cta.text} type="quote" primaryLabel={t.common.getProposal} />
+</BaseLayout>
+
+<style>
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(32px, 5vw, 72px));
+    padding-bottom: clamp(48px, 6vw, 88px);
+    overflow: hidden;
+  }
+  .hero__grid-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, rgb(13 14 16 / 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(to bottom, rgb(13 14 16 / 0.05) 1px, transparent 1px) 0 0 / 48px 48px;
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 85%);
+    pointer-events: none;
+  }
+  .hero__inner {
+    position: relative;
+    display: grid;
+    gap: clamp(40px, 5vw, 64px);
+    align-items: center;
+  }
+  @media (min-width: 1100px) {
+    .hero__inner { grid-template-columns: 5fr 7fr; }
+  }
+  .hero__title {
+    font-size: clamp(2.6rem, 1.5rem + 4.2vw, 5.4rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    margin-top: 22px;
+  }
+  .hero__lead {
+    margin-top: 28px;
+    font-size: var(--fs-lg);
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 54ch;
+  }
+  .hero__actions { margin-top: 36px; }
+  .hero__stage { margin-top: 32px; }
+  @media (max-width: 520px) { .hero__actions .btn { width: 100%; } }
+
+  .hero__media { position: relative; margin: 0; }
+  .hero__img, .hero__media :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1448 / 1086;
+    object-fit: cover;
+    background: var(--bg-2);
+  }
+  .hero__caption {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .hero__annotations { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1448 / 1086; pointer-events: none; }
+  .anno {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: flex;
+    align-items: center;
+  }
+  .anno__dot {
+    position: relative;
+    width: 12px; height: 12px;
+    margin: -6px;
+    border: 1.5px solid var(--accent);
+    background: rgb(255 255 255 / 0.9);
+    border-radius: 50%;
+    flex: none;
+  }
+  .anno__dot::after {
+    content: '';
+    position: absolute; inset: 2.5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .anno__line { width: 44px; height: 1px; background: var(--accent); }
+  .anno__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: #fff;
+    padding: 5px 9px;
+    white-space: nowrap;
+  }
+  .anno--left { flex-direction: row-reverse; }
+  .anno--left .anno__dot { order: 0; }
+  .anno { animation: anno-in 0.8s var(--ease) both; animation-delay: 0.9s; }
+  .anno:nth-child(2) { animation-delay: 1.05s; }
+  .anno:nth-child(3) { animation-delay: 1.2s; }
+  .anno:nth-child(4) { animation-delay: 1.35s; }
+  @keyframes anno-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 760px) {
+    .anno__line, .anno__label { display: none; }
+  }
+
+  /* ---------- STATS ---------- */
+  .stats { margin-top: clamp(48px, 6vw, 80px); }
+  .stat { gap: 10px; }
+  .stat__value {
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .stat__label { color: var(--muted); font-size: var(--fs-sm); max-width: 32ch; }
+  .stat__label sup { color: var(--accent); margin-left: 2px; }
+  .stats__note { margin-top: 16px; font-size: 13px; }
+
+  /* ---------- PROBLEM ---------- */
+  .problem { min-height: 240px; }
+  .problem .cell__title { font-size: var(--fs-lg); padding-top: 40px; }
+
+  /* ---------- SOLUTION ---------- */
+  .solution {
+    display: grid;
+    gap: clamp(48px, 6vw, 96px);
+    align-items: center;
+  }
+  @media (min-width: 1000px) { .solution { grid-template-columns: 1fr 1fr; } }
+  .solution__media { position: relative; min-height: 420px; }
+  .solution__img { margin: 0; position: absolute; }
+  .solution__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .solution__img--a { left: 0; top: 0; width: 72%; aspect-ratio: 550 / 320; }
+  .solution__img--b { right: 0; bottom: 0; width: 64%; aspect-ratio: 608 / 320; box-shadow: -16px -16px 0 var(--surface); }
+  .solution__tag {
+    position: absolute; left: 0; bottom: 8px;
+    font-size: 11px; letter-spacing: 0.14em; color: var(--muted);
+    writing-mode: vertical-rl; transform: rotate(180deg);
+  }
+  @media (max-width: 999px) { .solution__media { min-height: 0; aspect-ratio: 1 / 0.75; } }
+  .solution__copy { display: grid; gap: 24px; justify-items: start; }
+  .solution__title { margin-top: 4px; }
+  .solution__list { margin-block: 8px 12px; }
+
+  /* ---------- BENEFITS ---------- */
+  .benefit { min-height: 260px; }
+  .benefit .cell__title { padding-top: 28px; }
+
+  /* ---------- PROCESS ---------- */
+  .process {
+    display: grid;
+    gap: 40px 24px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) { .process { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .process { grid-template-columns: repeat(4, 1fr); } }
+  .process__head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .process__num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    width: 48px; height: 48px;
+    display: grid; place-items: center;
+    border: 1px solid var(--ink);
+    flex: none;
+  }
+  .process__step:first-child .process__num { background: var(--ink); color: #fff; }
+  .process__rule { flex: 1; height: 1px; background: repeating-linear-gradient(to right, var(--line-strong) 0 6px, transparent 6px 10px); }
+  .process__step:last-child .process__rule { background: linear-gradient(to right, var(--line-strong), transparent); }
+  .process__title { font-size: var(--fs-lg); margin-bottom: 10px; }
+  .process__text { color: var(--muted); font-size: var(--fs-sm); max-width: 34ch; }
+  .process__more { margin-top: 48px; }
+
+  /* ---------- AUDIENCE ---------- */
+  .audience { display: grid; border-top: 1px solid var(--line); }
+  @media (min-width: 900px) { .audience { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
+  .audience__item {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    padding-block: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .audience__idx {
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border: 1px solid var(--line-strong);
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .audience__title { font-size: var(--fs-lg); letter-spacing: -0.015em; }
+  .audience__text { color: var(--muted); margin-top: 8px; font-size: var(--fs-sm); }
+
+  .stage__actions { margin-top: 32px; }
+</style>

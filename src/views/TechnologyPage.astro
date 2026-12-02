@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { getDict, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const p = t.technology;
+const layerCodes = ['L3', 'L2', 'L1'];
+---
+<BaseLayout lang={lang} path="/technology" title={p.seo.title} description={p.seo.description}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+      <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+      <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+    </div>
+  </section>
+
+  <!-- AREAS -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.areas.index} label={p.areas.label} title={p.areas.title} />
+      <div class="areas">
+        {p.areas.items.map((a, i) => (
+          <article class="area" data-reveal style={`--d:${i % 2}`}>
+            <div class="area__head">
+              <Icon name={a.icon} size={44} class="area__icon" />
+              <span class="mono area__num">T—{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <h3 class="area__title">{a.title}</h3>
+            <p class="area__text">{a.text}</p>
+            <ul class="checklist area__list">
+              {a.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={p.principles.index} label={p.principles.label} title={p.principles.title} />
+      <div class="cells cells--3 cells--hover">
+        {p.principles.items.map((it, i) => (
+          <article class="cell principle" data-reveal style={`--d:${i % 3}`}>
+            <span class="principle__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="cell__title">{it.title}</h3>
+            <p class="cell__text">{it.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.stack.index} label={p.stack.label} title={p.stack.title} />
+      <div class="layers offset">
+        {p.stack.layers.map((l, i) => (
+          <div class:list={['layer', `layer--${i}`]} data-reveal style={`--d:${i}`}>
+            <span class="layer__code mono">{layerCodes[i]}</span>
+            <h3 class="layer__title">{l.title}</h3>
+            <p class="layer__text">{l.text}</p>
+            <span class="layer__io" aria-hidden="true"></span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={p.cta.title} text={p.cta.text} type="partner" primaryLabel={t.common.contactUs} showPdf={false} />
+</BaseLayout>
+
+<style>
+  .areas { display: grid; gap: 24px; }
+  @media (min-width: 900px) { .areas { grid-template-columns: 1fr 1fr; } }
+  .area {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: clamp(28px, 3.5vw, 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .area:hover { border-color: var(--ink); }
+  .area__head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .area__head :global(svg) { color: var(--accent); }
+  .area__num { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+  .area__title { font-size: var(--fs-xl); }
+  .area__text { color: var(--muted); }
+  .area__list { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+
+  .principle { min-height: 220px; }
+  .principle__num {
+    font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem);
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--line-strong);
+    margin-bottom: 20px;
+    transition: color 0.3s var(--ease);
+  }
+  .principle:hover .principle__num { color: var(--accent); }
+
+  .layers { display: grid; gap: 12px; }
+  .layer {
+    position: relative;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 6px 24px;
+    padding: 28px 32px;
+    border: 1px solid var(--ink);
+    background: var(--surface);
+  }
+  @media (min-width: 900px) { .layer { grid-template-columns: 80px 1fr 1.4fr; align-items: center; } }
+  .layer--0 { margin-inline: 0 0; background: var(--ink); color: #fff; }
+  .layer--0 .layer__text { color: #b9bdc4; }
+  .layer--1 { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .layer--1 .layer__text { color: #dfe6ff; }
+  .layer__code { font-size: 13px; opacity: 0.8; }
+  .layer__title { font-size: var(--fs-lg); }
+  .layer__text { color: var(--muted); font-size: var(--fs-sm); grid-column: 2; }
+  @media (min-width: 900px) { .layer__text { grid-column: auto; } }
+  .layer__io {
+    position: absolute;
+    left: 60px;
+    bottom: -13px;
+    width: 1px; height: 14px;
+    background: var(--ink);
+    z-index: 1;
+  }
+  .layer--2 .layer__io { display: none; }
+</style>

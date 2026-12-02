@@ -1,0 +1,214 @@
+---
+/**
+ * Службова сторінка формату A4 для генерації PDF-презентації (npm run pdf).
+ * Не індексується і не потрапляє в карту сайту.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { site, SITE_URL } from '../config/site';
+import { getDict, localizePath, type Locale } from '../i18n';
+import render from '../assets/images/aevum-edge-render.jpg';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const h = t.home;
+const p = t.product;
+const c = site.contacts;
+const host = new URL(SITE_URL).host;
+const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s] ?? s;
+---
+<BaseLayout lang={lang} path="/brochure" title={t.brochure.title} description={t.brochure.subtitle} noindex bare>
+  <div class="doc">
+    <!-- PAGE 1 -->
+    <section class="sheet">
+      <header class="sheet__top">
+        <Logo variant="horizontal" class="sheet__logo" />
+        <span class="mono">{t.brochure.title.split('—')[1]?.trim().toUpperCase()} · {new Date().getFullYear()}</span>
+      </header>
+
+      <div class="cover">
+        <p class="mono cover__eyebrow">{h.hero.eyebrow}</p>
+        <h1 class="cover__title">AEVUM Edge</h1>
+        <p class="cover__sub">{t.brochure.subtitle}</p>
+      </div>
+
+      <figure class="cover__img">
+        <Image src={render} format="jpg" quality={82} width={1400} alt="" loading="eager" />
+        <figcaption class="mono">{t.common.conceptNote}</figcaption>
+      </figure>
+
+      <div class="two">
+        <div>
+          <h2 class="h2"><span class="mono">01</span>{h.problem.label}</h2>
+          <p class="body">{h.problem.title}. {h.problem.items.map((i) => i.title).join(' · ')}.</p>
+        </div>
+        <div>
+          <h2 class="h2"><span class="mono">02</span>{h.solution.label}</h2>
+          <p class="body">{h.solution.lead}</p>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="h2"><span class="mono">03</span>{h.audience.label}</h2>
+        <ul class="aud">
+          {h.audience.items.map((a) => <li><strong>{a.title}</strong><span>{a.text}</span></li>)}
+        </ul>
+      </div>
+
+      <div class="kpis">
+        {h.stats.map((s, i) => (
+          <div><strong>{s.value}</strong><span>{s.label}{i < 2 ? '*' : ''}</span></div>
+        ))}
+      </div>
+      <p class="foot-note">* {t.common.targetNote}</p>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="sheet">
+      <header class="sheet__top">
+        <Logo variant="horizontal" class="sheet__logo" />
+        <span class="mono">02 / 02</span>
+      </header>
+
+      <h2 class="h2"><span class="mono">04</span>{h.benefits.title}</h2>
+      <div class="benefits">
+        {h.benefits.items.map((b) => (
+          <div>
+            <Icon name={b.icon} size={22} />
+            <strong>{b.title}</strong>
+            <p>{b.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="h2"><span class="mono">05</span>{h.process.title}</h2>
+      <ol class="steps">
+        {h.process.steps.map((s, i) => (
+          <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><strong>{s.title}</strong><p>{s.text}</p></li>
+        ))}
+      </ol>
+
+      <div class="two two--wide">
+        <div>
+          <h2 class="h2"><span class="mono">06</span>{p.specs.title}</h2>
+          <table class="specs">
+            {p.specs.rows.filter((r) => !r.pending).map((r) => (
+              <tr><th>{r.k}</th><td>{r.v}</td></tr>
+            ))}
+          </table>
+          <p class="foot-note">{p.specs.note}</p>
+        </div>
+        <div>
+          <h2 class="h2"><span class="mono">07</span>{h.stage.label}</h2>
+          <ul class="road">
+            {t.roadmap.map((r) => (
+              <li class={`is-${r.status}`}><i></i><span>{r.title}</span><em class="mono">{statusLabel(r.status)}</em></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <footer class="contacts">
+        <div>
+          <p class="mono">{t.brochure.contacts}</p>
+          <p class="contacts__cta">{h.cta.title}</p>
+        </div>
+        <ul>
+          <li>{c.email}</li>
+          <li>{c.phone}</li>
+          {c.telegram && <li>t.me/{c.telegram}</li>}
+          <li>{host}{localizePath('/contact', lang)}</li>
+        </ul>
+      </footer>
+    </section>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @page { size: A4; margin: 0; }
+  html:has(.doc), html:has(.doc) body { background: #9a9c97; }
+  @media print { html:has(.doc), html:has(.doc) body { background: #fff; } }
+</style>
+
+<style>
+  .doc { display: grid; gap: 24px; justify-content: center; padding: 24px 0; }
+  @media print { .doc { gap: 0; padding: 0; } }
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    background: #fff;
+    padding: 14mm 15mm 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 6mm;
+    overflow: hidden;
+    break-after: page;
+    position: relative;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .sheet:last-child { break-after: auto; }
+  .sheet__top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 4mm; border-bottom: 1px solid var(--ink); }
+  .sheet__top .mono { font-size: 7.5pt; letter-spacing: 0.12em; color: var(--muted); }
+  .sheet__top :global(svg) { height: 14px; width: auto; }
+
+  .cover { margin-top: 4mm; }
+  .cover__eyebrow { font-size: 8pt; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
+  .cover__title { font-size: 44pt; letter-spacing: -0.045em; line-height: 1; margin-top: 3mm; }
+  .cover__sub { font-size: 13pt; font-weight: 600; letter-spacing: -0.01em; margin-top: 3mm; max-width: 140mm; line-height: 1.3; }
+  .cover__img { margin: 0; }
+  .cover__img :global(img) { width: 100%; height: 100mm; object-fit: cover; }
+  .cover__img figcaption { font-size: 6.5pt; color: var(--muted); margin-top: 1.5mm; }
+
+  .h2 { font-size: 12pt; display: flex; gap: 3mm; align-items: baseline; margin-bottom: 2.5mm; letter-spacing: -0.01em; }
+  .h2 .mono { font-size: 7.5pt; color: var(--accent); font-weight: 500; }
+  .body { color: var(--ink-2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .two--wide { grid-template-columns: 1.25fr 1fr; }
+
+  .aud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .aud li { border-top: 1px solid var(--ink); padding-top: 2.5mm; display: grid; gap: 1mm; align-content: start; }
+  .aud strong { font-size: 8.5pt; line-height: 1.3; }
+  .aud span { font-size: 7.5pt; color: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); margin-top: auto; }
+  .kpis div { padding: 4mm; border-right: 1px solid var(--line); display: grid; gap: 1.5mm; }
+  .kpis div:last-child { border-right: 0; }
+  .kpis strong { font-size: 20pt; letter-spacing: -0.03em; line-height: 1; }
+  .kpis span { font-size: 8pt; color: var(--muted); }
+  .foot-note { font-size: 7pt; color: var(--muted); }
+
+  .benefits { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); }
+  .benefits div { padding: 3.5mm; border-right: 1px solid var(--line); display: grid; gap: 1.5mm; align-content: start; }
+  .benefits div:last-child { border-right: 0; }
+  .benefits :global(svg) { color: var(--accent); }
+  .benefits strong { font-size: 9pt; line-height: 1.25; }
+  .benefits p { font-size: 7.5pt; color: var(--muted); line-height: 1.4; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .steps li { border-top: 1px solid var(--ink); padding-top: 2.5mm; display: grid; gap: 1mm; align-content: start; }
+  .steps .mono { font-size: 7.5pt; color: var(--accent); }
+  .steps strong { font-size: 9.5pt; }
+  .steps p { font-size: 8pt; color: var(--muted); }
+
+  .specs { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-size: 8pt; }
+  .specs th, .specs td { text-align: left; vertical-align: top; padding: 1.6mm 0; border-bottom: 1px solid var(--line); }
+  .specs th { width: 38%; color: var(--muted); font-weight: 500; padding-right: 3mm; }
+  .specs td { font-weight: 550; }
+
+  .road { display: grid; gap: 0; border-top: 1px solid var(--ink); }
+  .road li { display: grid; grid-template-columns: 4mm 1fr auto; gap: 2.5mm; align-items: center; padding: 1.9mm 0; border-bottom: 1px solid var(--line); font-size: 8.5pt; }
+  .road i { width: 2.4mm; height: 2.4mm; transform: rotate(45deg); border: 1px solid var(--line-strong); }
+  .road .is-done i { background: var(--ink); border-color: var(--ink); }
+  .road .is-progress i { background: var(--signal); border-color: var(--signal); }
+  .road .is-next i { border-color: var(--accent); background: var(--accent-soft); }
+  .road em { font-style: normal; font-size: 6.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  .contacts { margin-top: auto; background: var(--dark); color: #fff; padding: 6mm; display: grid; grid-template-columns: 1.2fr 1fr; gap: 6mm; align-items: end; }
+  .contacts .mono { font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dark-muted); }
+  .contacts__cta { font-size: 13pt; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2mm; }
+  .contacts ul { display: grid; gap: 1mm; font-size: 9pt; text-align: right; }
+</style>

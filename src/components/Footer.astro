@@ -1,0 +1,128 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { getDict, localizePath, locales, localeLabels, type Locale } from '../i18n';
+
+interface Props { lang: Locale; path: string }
+const { lang, path } = Astro.props;
+const t = getDict(lang);
+const c = site.contacts;
+const year = new Date().getFullYear();
+
+const links = [
+  { href: '/', label: t.nav.home },
+  { href: '/product', label: t.nav.product },
+  { href: '/technology', label: t.nav.technology },
+  { href: '/about', label: t.nav.about },
+  { href: '/contact', label: t.nav.contact },
+];
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href={localizePath('/', lang)} aria-label="AEVUM">
+          <Logo variant="stacked" class="site-footer__logo" />
+        </a>
+        <p class="site-footer__tagline">{t.footer.tagline}</p>
+      </div>
+
+      <nav class="site-footer__col" aria-label={t.footer.navTitle}>
+        <p class="site-footer__h">{t.footer.navTitle}</p>
+        <ul>
+          {links.map((l) => <li><a href={localizePath(l.href, lang)}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <p class="site-footer__h">{t.footer.contactTitle}</p>
+        <ul>
+          <li><a href={`mailto:${c.email}`}><Icon name="mail" size={16} />{c.email}</a></li>
+          <li><a href={`tel:${c.phoneHref}`}><Icon name="phone" size={16} />{c.phone}</a></li>
+          {c.telegram && <li><a href={`https://t.me/${c.telegram}`} target="_blank" rel="noopener"><Icon name="telegram" size={16} />@{c.telegram}</a></li>}
+          {c.linkedin && <li><a href={c.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" size={16} />LinkedIn</a></li>}
+          <li><span><Icon name="pin" size={16} />{t.common.locationValue}</span></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__cta">
+        <p class="site-footer__h">AEVUM Edge</p>
+        <a class="btn btn--accent" href={localizePath('/contact', lang) + '?type=demo#form'}>
+          {t.common.requestDemo}<Icon name="arrow" />
+        </a>
+        <a class="site-footer__dl" href={site.downloads[lang]} download>
+          <Icon name="download" size={16} />{t.common.downloadPdf}
+        </a>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} AEVUM. {t.footer.rights}</p>
+      <p class="site-footer__made"><span class="flag" aria-hidden="true"></span>{t.footer.madeIn}</p>
+      <div class="site-footer__legal">
+        <a href={localizePath('/privacy', lang)}>{t.footer.privacy}</a>
+        <span class="site-footer__langs">
+          {locales.map((l) => (
+            <a href={localizePath(path, l)} class:list={{ 'is-active': l === lang }} hreflang={localeLabels[l].htmlLang}>{localeLabels[l].short}</a>
+          ))}
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--dark);
+    color: #e9eaec;
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+  .site-footer__top {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: 1fr;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--dark-line);
+  }
+  @media (min-width: 720px) { .site-footer__top { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .site-footer__top { grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; } }
+
+  .site-footer__brand :global(svg) { width: 150px; height: auto; color: #fff; }
+  .site-footer__tagline { margin-top: 24px; color: var(--dark-muted); max-width: 30ch; font-size: var(--fs-sm); }
+  .site-footer__h {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dark-muted);
+    margin-bottom: 18px;
+  }
+  .site-footer__col ul { display: grid; gap: 12px; font-size: var(--fs-sm); }
+  .site-footer__col a, .site-footer__col span { display: inline-flex; align-items: center; gap: 10px; color: #e9eaec; transition: color 0.2s; }
+  .site-footer__col a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .site-footer__col :global(svg) { color: var(--dark-muted); }
+  .site-footer__cta { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .site-footer__dl { font-size: var(--fs-sm); color: var(--dark-muted) !important; }
+  .site-footer__dl:hover { color: #fff !important; }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 28px;
+    font-size: 13px;
+    color: var(--dark-muted);
+  }
+  .site-footer__made { display: inline-flex; align-items: center; gap: 10px; }
+  .flag {
+    width: 18px; height: 12px;
+    background: linear-gradient(#0057b7 50%, #ffd700 50%);
+  }
+  .site-footer__legal { display: flex; gap: 24px; align-items: center; }
+  .site-footer__legal a:hover { color: #fff; }
+  .site-footer__langs { display: inline-flex; gap: 10px; font-family: var(--font-mono); font-size: 12px; }
+  .site-footer__langs a.is-active { color: #fff; }
+</style>

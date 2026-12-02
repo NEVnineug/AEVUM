@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { getDict, localizePath, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  text: string;
+  type?: string;
+  primaryLabel?: string;
+  showPdf?: boolean;
+}
+const { lang, title, text, type = 'demo', primaryLabel, showPdf = true } = Astro.props;
+const t = getDict(lang);
+---
+<section class="section section--dark cta-band">
+  <div class="container cta-band__inner">
+    <div class="cta-band__grid" aria-hidden="true"></div>
+    <div class="cta-band__copy">
+      <h2 class="cta-band__title" data-reveal>{title}</h2>
+      <p class="cta-band__text" data-reveal style="--d:1">{text}</p>
+    </div>
+    <div class="btn-row cta-band__actions" data-reveal style="--d:2">
+      <a class="btn btn--accent" href={localizePath('/contact', lang) + `?type=${type}#form`}>
+        {primaryLabel ?? t.common.requestDemo}<Icon name="arrow" />
+      </a>
+      {showPdf && (
+        <a class="btn btn--ghost" href={site.downloads[lang]} download>
+          <Icon name="download" />{t.common.downloadPdf}
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band { overflow: hidden; }
+  .cta-band__inner {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    align-items: end;
+  }
+  @media (min-width: 1000px) { .cta-band__inner { grid-template-columns: 1.3fr 1fr; } }
+  .cta-band__grid {
+    position: absolute;
+    inset: -200px -100px;
+    background:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 48px 48px;
+    mask-image: radial-gradient(ellipse at 80% 50%, #000 10%, transparent 65%);
+    pointer-events: none;
+  }
+  .cta-band__copy, .cta-band__actions { position: relative; }
+  .cta-band__title { font-size: var(--fs-2xl); max-width: 20ch; }
+  .cta-band__text { margin-top: 20px; color: var(--dark-muted); font-size: var(--fs-md); max-width: 54ch; }
+  .cta-band__actions { justify-content: flex-start; }
+  @media (min-width: 1000px) { .cta-band__actions { justify-content: flex-end; } }
+  @media (max-width: 520px) { .cta-band__actions .btn { width: 100%; white-space: normal; } }
+</style>

@@ -1,0 +1,268 @@
+---
+/**
+ * Форма заявки.
+ * - Netlify Forms (за замовчуванням): заявки видно в панелі Netlify, сповіщення на e-mail,
+ *   функція netlify/functions/submission-created.mjs пересилає їх у Telegram.
+ * - Або власний endpoint (site.form.provider = 'endpoint').
+ * Тема звернення підставляється з параметра ?type=demo|quote|pilot|investor|partner|other
+ */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { getDict, localizePath, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const f = t.form;
+const isNetlify = site.form.provider === 'netlify';
+const types = Object.entries(f.types);
+---
+<form
+  class="cform"
+  name={site.form.netlifyFormName}
+  method="POST"
+  action={isNetlify ? localizePath('/contact', lang) + '?sent=1' : site.form.endpoint}
+  data-netlify={isNetlify ? 'true' : undefined}
+  netlify-honeypot={isNetlify ? 'bot-field' : undefined}
+  data-provider={site.form.provider}
+  data-endpoint={site.form.endpoint}
+  data-form
+  novalidate
+>
+  {isNetlify && <input type="hidden" name="form-name" value={site.form.netlifyFormName} />}
+  <input type="hidden" name="language" value={lang} />
+  <input type="hidden" name="page" value="" data-page />
+  <p class="cform__hp" aria-hidden="true">
+    <label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+
+  <fieldset class="cform__types">
+    <legend class="cform__label">{f.type}</legend>
+    <div class="chips">
+      {types.map(([key, label], i) => (
+        <label class="chip">
+          <input type="radio" name="type" value={key} checked={i === 0} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="cform__grid">
+    <label class="field">
+      <span class="cform__label">{f.name} <em>*</em></span>
+      <input name="name" type="text" autocomplete="name" required />
+      <span class="field__err" data-err-required={f.required}></span>
+    </label>
+    <label class="field">
+      <span class="cform__label">{f.company} <em>*</em></span>
+      <input name="company" type="text" autocomplete="organization" required />
+      <span class="field__err" data-err-required={f.required}></span>
+    </label>
+    <label class="field">
+      <span class="cform__label">{f.position}</span>
+      <input name="position" type="text" autocomplete="organization-title" />
+    </label>
+    <label class="field">
+      <span class="cform__label">{f.country}</span>
+      <input name="country" type="text" autocomplete="country-name" />
+    </label>
+    <label class="field">
+      <span class="cform__label">{f.email} <em>*</em></span>
+      <input name="email" type="email" autocomplete="email" required />
+      <span class="field__err" data-err-required={f.required} data-err-type={f.invalidEmail}></span>
+    </label>
+    <label class="field">
+      <span class="cform__label">{f.phone}</span>
+      <input name="phone" type="tel" autocomplete="tel" />
+    </label>
+    <label class="field field--full">
+      <span class="cform__label">{f.machines}</span>
+      <select name="machines">
+        {f.machinesOptions.map((o, i) => <option value={i === 0 ? '' : o}>{o}</option>)}
+      </select>
+    </label>
+    <label class="field field--full">
+      <span class="cform__label">{f.message}</span>
+      <textarea name="message" rows="5" placeholder={f.messagePlaceholder}></textarea>
+    </label>
+  </div>
+
+  <label class="consent">
+    <input type="checkbox" name="consent" value="yes" required />
+    <span>{f.consent} <a href={localizePath('/privacy', lang)} target="_blank">{f.consentLink}</a>. <em>*</em></span>
+  </label>
+  <span class="field__err consent__err" data-consent-err data-err-required={f.required}></span>
+
+  <button class="btn btn--accent cform__submit" type="submit" data-submit data-sending={f.sending}>
+    <span data-submit-label>{f.submit}</span><Icon name="arrow" />
+  </button>
+
+  <div class="cform__status" role="status" aria-live="polite" data-status hidden>
+    <div class="cform__success" data-success hidden>
+      <Icon name="check" size={32} />
+      <div>
+        <p class="cform__success-title">{f.successTitle}</p>
+        <p>{f.successText}</p>
+        <button type="button" class="link-arrow" data-again>{f.another}<Icon name="arrow" /></button>
+      </div>
+    </div>
+    <p class="cform__error" data-error hidden>
+      {f.errorText} <a href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a>.
+    </p>
+  </div>
+</form>
+
+<style>
+  .cform { display: grid; gap: 28px; }
+  .cform__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .cform__label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .cform__label em, .consent em { color: var(--accent); font-style: normal; }
+
+  .cform__types { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    font-size: var(--fs-sm);
+    font-weight: 550;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .chip:hover span { border-color: var(--ink); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .cform__grid { display: grid; gap: 22px 24px; }
+  @media (min-width: 640px) { .cform__grid { grid-template-columns: 1fr 1fr; } .field--full { grid-column: 1 / -1; } }
+  .field { display: flex; flex-direction: column; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: var(--fs-base);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field textarea { resize: vertical; min-height: 130px; }
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-2); }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field.is-invalid input { border-color: #d03030; }
+  .field__err { color: #c02424; font-size: 13px; min-height: 0; margin-top: 6px; }
+  .field__err:empty { display: none; }
+
+  .consent { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
+  .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+  .consent a { text-decoration: underline; text-underline-offset: 3px; }
+  .consent__err { margin-top: -18px; }
+
+  .cform__submit { justify-self: start; }
+  @media (max-width: 520px) { .cform__submit { justify-self: stretch; } }
+
+  .cform__success { display: flex; gap: 18px; align-items: flex-start; padding: 24px; background: var(--accent-soft); border: 1px solid var(--accent); }
+  .cform__success :global(svg) { color: var(--accent); flex: none; }
+  .cform__success-title { font-weight: 650; font-size: var(--fs-md); margin-bottom: 4px; }
+  .cform__success .link-arrow { margin-top: 16px; background: none; border-width: 0 0 1px; cursor: pointer; padding: 0 0 2px; }
+  .cform__error { padding: 16px 20px; border: 1px solid #d03030; color: #a01c1c; background: #fff3f3; font-size: var(--fs-sm); }
+  .cform__error a { text-decoration: underline; }
+
+  .cform.is-sent > :not([data-status]) { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type');
+    if (type) {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="type"][value="${CSS.escape(type)}"]`);
+      if (radio) radio.checked = true;
+    }
+    const page = form.querySelector<HTMLInputElement>('[data-page]');
+    if (page) page.value = location.href;
+
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const success = form.querySelector<HTMLElement>('[data-success]')!;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const defaultLabel = submitLabel.textContent;
+
+    const showSuccess = () => {
+      form.classList.add('is-sent');
+      status.hidden = false;
+      success.hidden = false;
+      error.hidden = true;
+      status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    if (params.get('sent') === '1') showSuccess();
+
+    const validate = () => {
+      let ok = true;
+      form.querySelectorAll<HTMLInputElement>('.field input[required]').forEach((input) => {
+        const field = input.closest('.field')!;
+        const err = field.querySelector<HTMLElement>('.field__err');
+        let msg = '';
+        if (!input.value.trim()) msg = err?.dataset.errRequired ?? '';
+        else if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) msg = err?.dataset.errType ?? '';
+        field.classList.toggle('is-invalid', !!msg);
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+        if (err) err.textContent = msg;
+        if (msg && ok) { input.focus(); ok = false; }
+      });
+      const consent = form.querySelector<HTMLInputElement>('input[name="consent"]')!;
+      const cErr = form.querySelector<HTMLElement>('[data-consent-err]')!;
+      cErr.textContent = consent.checked ? '' : cErr.dataset.errRequired ?? '';
+      if (!consent.checked) ok = false;
+      return ok;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+      submit.disabled = true;
+      submitLabel.textContent = submit.dataset.sending ?? '…';
+      const data = new FormData(form);
+      try {
+        let res: Response;
+        if (form.dataset.provider === 'endpoint' && form.dataset.endpoint) {
+          res = await fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        } else {
+          const body = new URLSearchParams(data as unknown as Record<string, string>).toString();
+          res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        showSuccess();
+        // подія для аналітики (якщо GA ввімкнено)
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_type: data.get('type') });
+      } catch {
+        status.hidden = false;
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submitLabel.textContent = defaultLabel;
+      }
+    });
+
+    form.querySelector('[data-again]')?.addEventListener('click', () => {
+      form.classList.remove('is-sent');
+      status.hidden = true;
+      success.hidden = true;
+      history.replaceState(null, '', location.pathname + '#form');
+    });
+  });
+</script>

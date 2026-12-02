@@ -1,0 +1,178 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import TeamGrid from '../components/TeamGrid.astro';
+import Roadmap from '../components/Roadmap.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { getDict, localizePath, type Locale } from '../i18n';
+import detailStack from '../assets/images/detail-stack.jpg';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const p = t.about;
+const L = (path: string) => localizePath(path, lang);
+---
+<BaseLayout lang={lang} path="/about" title={p.seo.title} description={p.seo.description}>
+  <section class="page-hero">
+    <div class="container ahero">
+      <div>
+        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+        <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+        <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+      </div>
+      <div class="ahero__mark" data-reveal style="--d:2" aria-hidden="true">
+        <Logo variant="mark" />
+        <dl class="ahero__meta mono">
+          <div><dt>{t.common.location}</dt><dd>{t.common.locationValue}</dd></div>
+          <div><dt>{t.common.markets}</dt><dd>{t.common.marketsValue}</dd></div>
+          <div><dt>{t.nav.product}</dt><dd>{t.common.status.progress}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION / VISION -->
+  <section class="section">
+    <div class="container">
+      <div class="mv">
+        <div class="mv__label" data-reveal>
+          <span class="label"><span class="label__index">{p.mission.index}</span>{p.mission.label}</span>
+        </div>
+        <article class="mv__item" data-reveal>
+          <h2 class="mv__title">{p.mission.missionTitle}</h2>
+          <p class="mv__text">{p.mission.missionText}</p>
+        </article>
+        <article class="mv__item" data-reveal style="--d:1">
+          <h2 class="mv__title">{p.mission.visionTitle}</h2>
+          <p class="mv__text">{p.mission.visionText}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section class="section section--alt">
+    <div class="container">
+      <SectionHead index={p.approach.index} label={p.approach.label} title={p.approach.title} />
+      <div class="approach">
+        <figure class="approach__img frame" data-reveal>
+          <Picture src={detailStack} formats={['avif', 'webp']} widths={[480, 680]} sizes="(min-width: 1000px) 34vw, 100vw" alt="" />
+        </figure>
+        <ol class="approach__list">
+          {p.approach.items.map((it, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="approach__num mono">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="approach__title">{it.title}</h3>
+                <p class="approach__text">{it.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="section section--white" id="team">
+    <div class="container">
+      <SectionHead index={p.team.index} label={p.team.label} title={p.team.title} lead={p.team.lead} />
+      <TeamGrid lang={lang} />
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="rm">
+        <SectionHead index={p.roadmapSection.index} label={p.roadmapSection.label} title={p.roadmapSection.title} lead={p.roadmapSection.lead} class="rm__head" />
+        <Roadmap lang={lang} variant="full" />
+      </div>
+    </div>
+  </section>
+
+  <!-- FUTURE OF INDUSTRY -->
+  <section class="section section--dark">
+    <div class="container">
+      <SectionHead index={p.future.index} label={p.future.label} title={p.future.title} />
+      <ol class="theses">
+        {p.future.items.map((it, i) => (
+          <li class="thesis" data-reveal style={`--d:${i}`}>
+            <span class="thesis__num mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="thesis__title">{it.title}</h3>
+            <p class="thesis__text">{it.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.partners.index} label={p.partners.label} title={p.partners.title} />
+      <div class="cells cells--3">
+        {p.partners.items.map((it, i) => (
+          <article class="cell partner" data-reveal style={`--d:${i}`}>
+            <span class="cell__num">{String.fromCharCode(65 + i)}</span>
+            <h3 class="partner__title">{it.title}</h3>
+            <p class="cell__text">{it.text}</p>
+            <a class="link-arrow partner__cta" href={L('/contact') + `?type=${it.type}#form`}>{it.cta}<Icon name="arrow" /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ahero { display: grid; gap: 48px; align-items: end; }
+  @media (min-width: 1100px) { .ahero { grid-template-columns: 8fr 4fr; } }
+  .ahero__mark { color: var(--ink); display: grid; gap: 28px; }
+  .ahero__mark :global(svg) { width: min(100%, 300px); height: auto; }
+  .ahero__meta { display: grid; border-top: 1px solid var(--line-strong); font-size: 12px; }
+  .ahero__meta div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ahero__meta dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .ahero__meta dd { text-align: right; }
+
+  .mv { display: grid; gap: 40px; }
+  @media (min-width: 960px) { .mv { grid-template-columns: 3fr 4.5fr 4.5fr; gap: 48px; } }
+  .mv__item { border-top: 1px solid var(--ink); padding-top: 28px; }
+  .mv__title { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .mv__text { margin-top: 20px; font-size: var(--fs-xl); font-weight: 550; letter-spacing: -0.02em; line-height: 1.3; }
+
+  .approach { display: grid; gap: 48px; align-items: start; }
+  @media (min-width: 1000px) { .approach { grid-template-columns: 5fr 7fr; gap: 80px; } }
+  .approach__img { margin: 0; }
+  .approach__img :global(img) { width: 100%; height: auto; aspect-ratio: 680 / 480; object-fit: cover; }
+  .approach__list { border-top: 1px solid var(--line); }
+  .approach__list li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding-block: 26px; border-bottom: 1px solid var(--line); }
+  .approach__num { font-size: 13px; color: var(--accent); padding-top: 4px; }
+  .approach__title { font-size: var(--fs-lg); }
+  .approach__text { color: var(--muted); margin-top: 8px; font-size: var(--fs-sm); max-width: 58ch; }
+
+  .rm { display: grid; gap: 0; }
+  @media (min-width: 1000px) {
+    .rm { grid-template-columns: 5fr 7fr; gap: 80px; align-items: start; }
+    .rm :global(.rm__head) { grid-template-columns: 1fr; position: sticky; top: calc(var(--header-h) + 32px); }
+  }
+
+  .theses { display: grid; gap: 0; border-top: 1px solid var(--dark-line); }
+  .thesis {
+    display: grid;
+    gap: 12px 40px;
+    padding-block: 36px;
+    border-bottom: 1px solid var(--dark-line);
+  }
+  @media (min-width: 900px) { .thesis { grid-template-columns: 80px 6fr 5fr; align-items: baseline; } }
+  .thesis__num { color: var(--signal); font-size: 13px; }
+  .thesis__title { font-size: var(--fs-xl); }
+  .thesis__text { color: var(--dark-muted); }
+
+  .partner { min-height: 280px; }
+  .partner__title { font-size: var(--fs-xl); letter-spacing: -0.02em; margin-top: 24px; }
+  .partner__cta { margin-top: auto; align-self: flex-start; }
+</style>

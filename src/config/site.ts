@@ -1,0 +1,48 @@
+/**
+ * ГОЛОВНІ НАЛАШТУВАННЯ САЙТУ
+ * ---------------------------------------------------------------
+ * Тут змінюються контакти, аналітика та обробка заявок.
+ * Усі тексти сторінок — у src/i18n/uk.ts та src/i18n/en.ts.
+ * Команда — у src/data/team.ts.
+ */
+export { SITE_URL } from './site-url.mjs';
+
+export const site = {
+  name: 'AEVUM',
+
+  /** Контакти. TODO: замініть заглушки на реальні дані. */
+  contacts: {
+    email: 'info@aevum.example',
+    phone: '+380 00 000 00 00',
+    /** Посилання для кнопки телефону (без пробілів) */
+    phoneHref: '+380000000000',
+    /** Ім'я користувача Telegram без "@" або порожній рядок, щоб приховати */
+    telegram: 'aevum_example',
+    /** LinkedIn сторінки компанії або порожній рядок */
+    linkedin: '',
+  },
+
+  /**
+   * Google Analytics 4 — Measurement ID у форматі "G-XXXXXXXXXX".
+   * Порожній рядок = аналітика вимкнена й банер cookie не показується.
+   * Скрипт GA завантажується лише після згоди відвідувача (GDPR).
+   */
+  gaMeasurementId: '',
+
+  /**
+   * Обробка форми заявки:
+   *  - 'netlify'  — Netlify Forms (заявки на e-mail + функція для Telegram);
+   *  - 'endpoint' — POST на довільну адресу (Formspree, Web3Forms, власний API, CRM).
+   */
+  form: {
+    provider: 'netlify' as 'netlify' | 'endpoint',
+    endpoint: '',
+    netlifyFormName: 'lead',
+  },
+
+  /** PDF-презентації продукту (лежать у public/downloads) */
+  downloads: {
+    uk: '/downloads/aevum-edge-overview-uk.pdf',
+    en: '/downloads/aevum-edge-overview-en.pdf',
+  } as Record<string, string>,
+} as const;

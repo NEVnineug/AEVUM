@@ -1,0 +1,106 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import { site } from '../config/site';
+import { getDict, localizePath, locales, localeLabels, defaultLocale, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  path: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  bare?: boolean; // без шапки/футера (брошура для PDF)
+  ogImage?: string;
+}
+const { lang, path, title, description, noindex = false, bare = false, ogImage = `/og-image-${lang}.jpg` } = Astro.props;
+const t = getDict(lang);
+const siteUrl = Astro.site ?? new URL('https://aevum.example');
+const canonical = new URL(localizePath(path, lang), siteUrl).href;
+const ogImageUrl = new URL(ogImage, siteUrl).href;
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'AEVUM',
+  url: new URL('/', siteUrl).href,
+  logo: new URL('/icon-512.png', siteUrl).href,
+  description: t.meta.defaultDescription,
+  email: site.contacts.email,
+  address: { '@type': 'PostalAddress', addressCountry: 'UA' },
+  areaServed: ['UA', 'PL', 'CZ', 'SK', 'EU'],
+};
+---
+<!doctype html>
+<html lang={localeLabels[lang].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && locales.map((l) => (
+      <link rel="alternate" hreflang={localeLabels[l].htmlLang} href={new URL(localizePath(path, l), siteUrl).href} />
+    ))}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), siteUrl).href} />}
+
+    <meta name="theme-color" content="#f3f3f0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AEVUM" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={localeLabels[lang].og} />
+    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={localeLabels[l].og} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body>
+    {!bare && <a class="skip-link" href="#main">{t.nav.skip}</a>}
+    {!bare && <Header lang={lang} path={path} />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer lang={lang} path={path} />}
+    {!bare && site.gaMeasurementId && <CookieConsent lang={lang} gaId={site.gaMeasurementId} />}
+
+    <script>
+      // Плавна поява блоків під час прокручування
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
+</html>

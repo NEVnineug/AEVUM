@@ -1,0 +1,229 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getDict, localizePath, locales, localeLabels, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  path: string; // шлях без мовного префікса, напр. '/product'
+}
+const { lang, path } = Astro.props;
+const t = getDict(lang);
+
+const links = [
+  { href: '/product', label: t.nav.product },
+  { href: '/technology', label: t.nav.technology },
+  { href: '/about', label: t.nav.about },
+  { href: '/contact', label: t.nav.contact },
+];
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const demoHref = localizePath('/contact', lang) + '?type=demo#form';
+---
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a href={localizePath('/', lang)} class="site-header__logo" aria-label="AEVUM — {t.nav.home}">
+      <Logo variant="horizontal" class="logo-h" />
+    </a>
+
+    <nav class="site-nav" aria-label={t.nav.menu} id="site-nav" data-nav>
+      <ul class="site-nav__list">
+        {links.map((l) => (
+          <li>
+            <a
+              href={localizePath(l.href, lang)}
+              class:list={['site-nav__link', { 'is-active': isActive(l.href) }]}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="site-nav__mobile-extra">
+        <a href={demoHref} class="btn btn--accent btn--block">
+          {t.nav.demo}
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </nav>
+
+    <div class="site-header__actions">
+      <div class="lang-switch" role="group" aria-label={t.nav.language}>
+        {locales.map((l) => (
+          <a
+            href={localizePath(path, l)}
+            hreflang={localeLabels[l].htmlLang}
+            lang={localeLabels[l].htmlLang}
+            class:list={['lang-switch__item', { 'is-active': l === lang }]}
+            aria-current={l === lang ? 'true' : undefined}
+            title={localeLabels[l].name}
+            data-lang-link
+          >
+            {localeLabels[l].short}
+          </a>
+        ))}
+      </div>
+      <a href={demoHref} class="btn btn--sm site-header__cta">{t.nav.demo}</a>
+      <button
+        class="burger"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-burger
+      >
+        <span class="sr-only" data-burger-label data-open={t.nav.menu} data-close={t.nav.close}>{t.nav.menu}</span>
+        <span class="burger__lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), backdrop-filter 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.is-scrolled,
+  .site-header.is-open {
+    background: rgb(243 243 240 / 0.86);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom-color: var(--line);
+  }
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .site-header__logo { display: flex; align-items: center; color: var(--ink); flex: none; }
+  .site-header__logo :global(svg) { height: 22px; width: auto; aspect-ratio: 340 / 35; }
+
+  .site-nav { margin-left: auto; }
+  .site-nav__list { display: flex; gap: 4px; }
+  .site-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    font-size: var(--fs-sm);
+    font-weight: 550;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 14px; right: 14px; bottom: 2px;
+    height: 1.5px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease);
+  }
+  .site-nav__link:hover { color: var(--ink); }
+  .site-nav__link:hover::after,
+  .site-nav__link.is-active::after { transform: scaleX(1); }
+  .site-nav__link.is-active { color: var(--ink); }
+  .site-nav__mobile-extra { display: none; }
+
+  .site-header__actions { display: flex; align-items: center; gap: 16px; }
+
+  .lang-switch {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .lang-switch__item {
+    padding: 6px 10px;
+    color: var(--muted);
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .lang-switch__item + .lang-switch__item { border-left: 1px solid var(--line-strong); }
+  .lang-switch__item:hover { color: var(--ink); }
+  .lang-switch__item.is-active { background: var(--ink); color: #fff; }
+
+  .burger {
+    display: none;
+    width: 44px; height: 44px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    place-items: center;
+  }
+  .burger__lines { position: relative; width: 18px; height: 10px; display: block; }
+  .burger__lines span {
+    position: absolute; left: 0; right: 0; height: 1.5px; background: var(--ink);
+    transition: transform 0.3s var(--ease), top 0.3s var(--ease);
+  }
+  .burger__lines span:first-child { top: 0; }
+  .burger__lines span:last-child { top: 8.5px; }
+  .is-open .burger__lines span:first-child { top: 4.25px; transform: rotate(45deg); }
+  .is-open .burger__lines span:last-child { top: 4.25px; transform: rotate(-45deg); }
+
+  @media (max-width: 1023px) {
+    .burger { display: grid; }
+    .site-header__cta { display: none; }
+    .site-header__inner { gap: 16px; }
+    .site-header__actions { margin-left: auto; gap: 10px; }
+    .site-nav {
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      background: var(--bg);
+      padding: 24px var(--gutter) 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0.3s;
+      overflow-y: auto;
+    }
+    .is-open .site-nav { opacity: 1; visibility: visible; transform: none; }
+    .site-nav__list { flex-direction: column; gap: 0; }
+    .site-nav__list li { border-bottom: 1px solid var(--line); }
+    .site-nav__link { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; padding: 18px 0; width: 100%; }
+    .site-nav__link::after { display: none; }
+    .site-nav__link.is-active { color: var(--accent); }
+    .site-nav__mobile-extra { display: block; margin-top: 32px; }
+  }
+  @media (max-width: 400px) {
+    .site-header__logo :global(svg) { height: 18px; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+  const label = document.querySelector<HTMLElement>('[data-burger-label]');
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    header?.classList.toggle('is-open', open);
+    burger?.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (label) label.textContent = open ? label.dataset.close ?? '' : label.dataset.open ?? '';
+  };
+  burger?.addEventListener('click', () => setOpen(!header?.classList.contains('is-open')));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+
+  // Зберігаємо якір/параметри при перемиканні мови
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) => {
+    a.addEventListener('click', () => {
+      if (location.search || location.hash) a.href = a.href.split(/[?#]/)[0] + location.search + location.hash;
+    });
+  });
+</script>

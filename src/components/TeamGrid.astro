@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { team } from '../data/team';
+import { site } from '../config/site';
+import { getDict, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+---
+<ul class="team">
+  {team.map((m, i) => (
+    <li class="member" data-reveal style={`--d:${i % 4}`}>
+      <div class="member__photo">
+        {m.photo ? (
+          <Image src={m.photo} alt={m.name[lang]} widths={[320, 640]} sizes="(min-width: 1100px) 22vw, (min-width: 640px) 45vw, 100vw" />
+        ) : (
+          <div class="member__mono" aria-hidden="true">
+            <svg viewBox="0 0 100 100" class="member__grid"><path d="M0 50H100M50 0V100M0 0L100 100M100 0L0 100" /></svg>
+            <span>{initials(m.name[lang])}</span>
+          </div>
+        )}
+        <span class="member__idx mono">{String(i + 1).padStart(2, '0')}</span>
+      </div>
+      <div class="member__body">
+        <h3 class="member__name">{m.name[lang]}</h3>
+        <p class="member__role">{m.role[lang]}</p>
+        <p class="member__bio">{m.bio[lang]}</p>
+        {(m.linkedin || m.email) && (
+          <div class="member__links">
+            {m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn — ${m.name[lang]}`}><Icon name="linkedin" size={18} /></a>}
+            {m.email && <a href={`mailto:${m.email}`} aria-label={`Email — ${m.name[lang]}`}><Icon name="mail" size={18} /></a>}
+          </div>
+        )}
+      </div>
+    </li>
+  ))}
+  <li class="member member--join" data-reveal>
+    <div class="member__join">
+      <Icon name="plus" size={36} />
+      <h3 class="member__name">{t.about.team.joinTitle}</h3>
+      <p class="member__bio">{t.about.team.joinText}</p>
+      <a class="link-arrow" href={`mailto:${site.contacts.email}`}>{t.about.team.joinCta}<Icon name="arrow" /></a>
+    </div>
+  </li>
+</ul>
+
+<style>
+  .team {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 560px) { .team { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .team { grid-template-columns: repeat(5, 1fr); } }
+
+  .member { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); }
+  .member__photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg-2); border-bottom: 1px solid var(--line); }
+  .member__photo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.4s var(--ease), transform 0.6s var(--ease); }
+  .member:hover .member__photo :global(img) { filter: grayscale(0); transform: scale(1.03); }
+  .member__mono { position: absolute; inset: 0; display: grid; place-items: center; }
+  .member__grid { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--line-strong); stroke-width: 0.3; fill: none; }
+  .member__mono span {
+    position: relative;
+    width: 44%; aspect-ratio: 1;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+  .member__idx { position: absolute; top: 12px; left: 12px; font-size: 11px; color: var(--muted); }
+  .member__body { padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .member__name { font-size: var(--fs-md); letter-spacing: -0.015em; }
+  .member__role { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .member__bio { color: var(--muted); font-size: var(--fs-sm); margin-top: 6px; }
+  .member__links { display: flex; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .member__links a { color: var(--muted); }
+  .member__links a:hover { color: var(--accent); }
+
+  .member--join { border-style: dashed; border-color: var(--line-strong); background: transparent; }
+  .member__join { padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center; align-items: flex-start; color: var(--ink); }
+  .member__join :global(svg:first-child) { color: var(--accent); margin-bottom: 8px; }
+</style>

@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { getDict, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const p = t.contact;
+const c = site.contacts;
+
+const direct = [
+  { icon: 'mail', label: t.common.email, value: c.email, href: `mailto:${c.email}` },
+  { icon: 'phone', label: t.common.phone, value: c.phone, href: `tel:${c.phoneHref}` },
+  ...(c.telegram ? [{ icon: 'telegram', label: t.common.telegram, value: '@' + c.telegram, href: `https://t.me/${c.telegram}` }] : []),
+  ...(c.linkedin ? [{ icon: 'linkedin', label: t.common.linkedin, value: 'AEVUM', href: c.linkedin }] : []),
+  { icon: 'pin', label: t.common.location, value: t.common.locationValue, href: '' },
+  { icon: 'globe', label: t.common.markets, value: t.common.marketsValue, href: '' },
+];
+---
+<BaseLayout lang={lang} path="/contact" title={p.seo.title} description={p.seo.description}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+      <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+      <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+    </div>
+  </section>
+
+  <section class="section contact-sec">
+    <div class="container contact">
+      <div class="contact__form" id="form">
+        <div class="contact__form-head">
+          <span class="label label--accent">{t.form.title}</span>
+        </div>
+        <ContactForm lang={lang} />
+      </div>
+
+      <aside class="contact__aside">
+        <div class="contact__block">
+          <p class="label">{p.direct}</p>
+          <ul class="direct">
+            {direct.map((d) => (
+              <li>
+                <Icon name={d.icon} size={20} />
+                <div>
+                  <span class="direct__label">{d.label}</span>
+                  {d.href ? (
+                    <a href={d.href} target={d.href.startsWith('http') ? '_blank' : undefined} rel={d.href.startsWith('http') ? 'noopener' : undefined}>{d.value}</a>
+                  ) : (
+                    <span>{d.value}</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="contact__block">
+          <p class="label">{p.next.title}</p>
+          <ol class="next">
+            {p.next.steps.map((s, i) => (
+              <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><p>{s}</p></li>
+            ))}
+          </ol>
+        </div>
+
+        <a class="contact__pdf" href={site.downloads[lang]} download>
+          <Icon name="file" size={28} />
+          <span>
+            <strong>{t.common.downloadPdf}</strong>
+            <small class="mono">AEVUM Edge · PDF</small>
+          </span>
+          <Icon name="download" size={20} />
+        </a>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-sec { padding-top: clamp(40px, 5vw, 72px); }
+  .contact { display: grid; gap: 48px; align-items: start; }
+  @media (min-width: 1100px) { .contact { grid-template-columns: 7.5fr 4.5fr; gap: 64px; } }
+
+  .contact__form {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: clamp(24px, 4vw, 48px);
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .contact__form-head { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+
+  .contact__aside { display: grid; gap: 40px; }
+  @media (min-width: 1100px) { .contact__aside { position: sticky; top: calc(var(--header-h) + 24px); } }
+  .contact__block .label { margin-bottom: 18px; }
+
+  .direct { display: grid; border-top: 1px solid var(--line); }
+  .direct li { display: grid; grid-template-columns: 24px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .direct :global(svg) { color: var(--accent); margin-top: 2px; }
+  .direct__label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .direct a, .direct span:not(.direct__label) { font-weight: 600; font-size: var(--fs-md); word-break: break-word; }
+  .direct a:hover { color: var(--accent); }
+
+  .next { display: grid; gap: 14px; }
+  .next li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; font-size: var(--fs-sm); color: var(--ink-2); }
+  .next .mono { font-size: 12px; color: var(--accent); padding-top: 2px; }
+
+  .contact__pdf {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 20px;
+    background: var(--dark);
+    color: #fff;
+    transition: background-color 0.2s;
+  }
+  .contact__pdf:hover { background: var(--accent); }
+  .contact__pdf strong { display: block; font-size: var(--fs-sm); }
+  .contact__pdf small { color: #aab0b8; font-size: 11px; letter-spacing: 0.08em; }
+  .contact__pdf:hover small { color: #dfe6ff; }
+</style>

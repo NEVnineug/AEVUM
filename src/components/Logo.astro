@@ -1,0 +1,36 @@
+---
+/**
+ * Логотип AEVUM — векторна реконструкція фірмового знака.
+ * variant: 'horizontal' (знак + напис в рядок), 'stacked' (знак над написом), 'mark' (тільки знак)
+ * Колір успадковується (currentColor).
+ */
+import { MARK, WORD } from '../assets/brand/logo-paths.mjs';
+
+interface Props {
+  variant?: 'horizontal' | 'stacked' | 'mark';
+  class?: string;
+  title?: string;
+}
+const { variant = 'horizontal', class: className, title = 'AEVUM' } = Astro.props;
+
+const mark = MARK;
+const word = WORD;
+
+let viewBox = '';
+let body = '';
+if (variant === 'mark') {
+  viewBox = '0 0 365 96';
+  body = `<g fill="currentColor">${mark}</g>`;
+} else if (variant === 'stacked') {
+  viewBox = '0 0 428 183';
+  body = `<g fill="currentColor" transform="translate(19 0)">${mark}</g><g transform="translate(0 154)">${word}</g>`;
+} else {
+  // mark 365×96 scaled to 0.36 → 131×34.6; word 428×28 scaled to 0.43 → 184×12
+  viewBox = '0 0 340 35';
+  body = `<g fill="currentColor" transform="scale(0.36)">${mark}</g><g transform="translate(155 11.5) scale(0.43)">${word}</g>`;
+}
+---
+<svg class={className} viewBox={viewBox} xmlns="http://www.w3.org/2000/svg" role="img" aria-label={title}>
+  <title>{title}</title>
+  <Fragment set:html={body} />
+</svg>

@@ -1,0 +1,209 @@
+---
+/**
+ * Калькулятор вартості ручної подачі (орієнтовний).
+ * Не використовує ціну AEVUM Edge — лише показує поточні витрати виробництва.
+ */
+import Icon from './Icon.astro';
+import { getDict, localizePath, localeLabels, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const c = t.product.calculator;
+const currencies = ['UAH', 'EUR', 'PLN', 'CZK', 'USD'];
+
+const fields = [
+  { id: 'machines', label: c.fields.machines, value: 1, min: 1, max: 50, step: 1 },
+  { id: 'shifts', label: c.fields.shifts, value: 2, min: 1, max: 3, step: 1 },
+  { id: 'workers', label: c.fields.workers, value: 1, min: 0, max: 5, step: 0.5 },
+  { id: 'cost', label: c.fields.cost, hint: c.fields.costHint, value: c.defaults.cost, min: 0, max: 1000000, step: 100 },
+  { id: 'downtime', label: c.fields.downtime, value: 45, min: 0, max: 480, step: 5 },
+  { id: 'days', label: c.fields.days, value: 250, min: 1, max: 365, step: 1 },
+];
+---
+<div class="calc" data-calc data-locale={localeLabels[lang].htmlLang}>
+  <form class="calc__form" onsubmit="return false" aria-label={c.title}>
+    {fields.map((f) => (
+      <label class="calc__field">
+        <span class="calc__label">
+          {f.label}
+          {f.hint && <small>{f.hint}</small>}
+        </span>
+        <span class="calc__input-wrap">
+          <button type="button" class="calc__step" data-step="-1" aria-label="−" tabindex="-1">−</button>
+          <input
+            type="number"
+            inputmode="decimal"
+            name={f.id}
+            value={f.value}
+            min={f.min}
+            max={f.max}
+            step={f.step}
+            data-calc-input
+          />
+          <button type="button" class="calc__step" data-step="1" aria-label="+" tabindex="-1">+</button>
+        </span>
+      </label>
+    ))}
+    <label class="calc__field calc__field--full">
+      <span class="calc__label">{c.fields.currency}</span>
+      <select name="currency" data-calc-input class="calc__select">
+        {currencies.map((cur) => <option value={cur} selected={cur === c.defaults.currency}>{cur}</option>)}
+      </select>
+    </label>
+  </form>
+
+  <div class="calc__results" aria-live="polite">
+    <div class="calc__result calc__result--main">
+      <span class="calc__rlabel">{c.results.labour}</span>
+      <output class="calc__rvalue" data-out="labour">—</output>
+      <span class="calc__rsub"><output data-out="labourPer">—</output> {c.results.perMachine}</span>
+    </div>
+    <div class="calc__result">
+      <span class="calc__rlabel">{c.results.hours}</span>
+      <output class="calc__rvalue" data-out="hours">—</output>
+    </div>
+    <div class="calc__result">
+      <span class="calc__rlabel">{c.results.share}</span>
+      <output class="calc__rvalue" data-out="share">—</output>
+      <span class="calc__bar" aria-hidden="true"><span data-out-bar></span></span>
+    </div>
+    <p class="note calc__note">{c.disclaimer}</p>
+    <a class="btn btn--accent btn--block" href={localizePath('/contact', lang) + '?type=quote#form'} data-calc-cta>
+      {c.cta}<Icon name="arrow" />
+    </a>
+  </div>
+</div>
+
+<style>
+  .calc {
+    display: grid;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  @media (min-width: 1000px) { .calc { grid-template-columns: 7fr 5fr; } }
+
+  .calc__form {
+    display: grid;
+    gap: 0;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) { .calc__form { grid-template-columns: 1fr 1fr; } }
+  .calc__field {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .calc__field:nth-child(odd) { border-right: 1px solid var(--line); }
+    .calc__field--full { grid-column: 1 / -1; border-right: 0 !important; }
+  }
+  .calc__label { font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
+  .calc__label small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .calc__input-wrap {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    border: 1px solid var(--line-strong);
+    height: 46px;
+  }
+  .calc__input-wrap input,
+  .calc__select {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .calc__input-wrap input::-webkit-outer-spin-button,
+  .calc__input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .calc__input-wrap input:focus { outline: none; }
+  .calc__input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .calc__step {
+    border: 0;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+  .calc__step:hover { background: var(--ink); color: #fff; }
+  .calc__select {
+    height: 46px;
+    border: 1px solid var(--line-strong);
+    text-align: left;
+    padding: 0 14px;
+    appearance: auto;
+    cursor: pointer;
+  }
+
+  .calc__results {
+    background: var(--dark);
+    color: #fff;
+    padding: clamp(24px, 3vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .calc__result { display: grid; gap: 6px; padding-bottom: 20px; border-bottom: 1px solid var(--dark-line); }
+  .calc__rlabel { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dark-muted); }
+  .calc__rvalue { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .calc__result--main .calc__rvalue { font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); color: #fff; }
+  .calc__rsub { font-size: var(--fs-sm); color: var(--dark-muted); }
+  .calc__bar { height: 4px; background: var(--dark-line); margin-top: 8px; overflow: hidden; }
+  .calc__bar span { display: block; height: 100%; width: 0; background: var(--signal); transition: width 0.4s var(--ease); }
+  .calc__note { color: var(--dark-muted); font-size: 13px; }
+  .calc__results .btn { margin-top: auto; white-space: normal; text-align: center; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((root) => {
+    const locale = root.dataset.locale || 'uk';
+    const inputs = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-calc-input]')];
+    const get = (n: string) => inputs.find((i) => i.name === n)!;
+    const num = (n: string) => Math.max(0, Number((get(n) as HTMLInputElement).value) || 0);
+    const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
+    const bar = root.querySelector<HTMLElement>('[data-out-bar]')!;
+
+    const calc = () => {
+      const machines = num('machines');
+      const shifts = num('shifts');
+      const workers = num('workers');
+      const cost = num('cost');
+      const downtime = num('downtime');
+      const days = num('days');
+      const currency = get('currency').value;
+
+      const labour = machines * shifts * workers * cost * 12;
+      const hours = (machines * shifts * downtime * days) / 60;
+      const share = Math.min(1, downtime / (8 * 60));
+
+      const money = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 });
+      const n0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+      const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+
+      out('labour').value = money.format(labour);
+      out('labourPer').value = money.format(machines ? labour / machines : 0);
+      out('hours').value = n0.format(hours);
+      out('share').value = pct.format(share);
+      bar.style.width = `${share * 100}%`;
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const input = b.parentElement!.querySelector('input')!;
+        const step = Number(input.step) || 1;
+        const next = (Number(input.value) || 0) + step * Number(b.dataset.step);
+        const min = Number(input.min);
+        const max = Number(input.max);
+        input.value = String(Math.min(max, Math.max(min, Math.round(next * 100) / 100)));
+        calc();
+      });
+    });
+    inputs.forEach((i) => i.addEventListener('input', calc));
+    calc();
+  });
+</script>
