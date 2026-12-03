@@ -102,7 +102,7 @@ const n = t.roadmap.length;
       clip-path: inset(0 0 100% 0);
       opacity: 0;
       transform: translateY(-6px);
-      transition: clip-path 0.5s var(--ease), opacity 0.3s var(--ease), transform 0.5s var(--ease);
+      transition: clip-path 0.4s var(--ease), opacity 0.25s var(--ease), transform 0.4s var(--ease);
     }
     .roadmap--collapsible .roadmap__step.is-open .roadmap__more > p { clip-path: inset(0 0 -4px 0); opacity: 1; transform: none; }
     .roadmap--collapsible .roadmap__title { transition: color 0.25s; }
@@ -271,7 +271,7 @@ const n = t.roadmap.length;
     const travel = async () => {
       while (Math.abs(pos - target) > 0.001) {
         const from = pos, to = target;
-        const dur = Math.min(1100, 320 + 140 * Math.abs(to - from));
+        const dur = Math.min(600, 200 + 70 * Math.abs(to - from));
         await animate(dur, (k) => {
           pos = from + (to - from) * k;
           if (target !== to) return false;
@@ -287,24 +287,24 @@ const n = t.roadmap.length;
       while (target !== at || holding) {
         if (!holding) {
           setOpen(-1);
-          await moveZ(1, 260);
+          await moveZ(1, 150);
           rig.classList.add('is-vac');
-          await wait(140);
+          await wait(60);
           holding = true;
-          await moveZ(0, 300);
+          await moveZ(0, 170);
         }
         await travel();
-        await wait(90);
+        await wait(40);
         if (target !== pos) continue; // курсор пішов далі — їдемо далі, не опускаючи
-        await moveZ(1, 300);
+        await moveZ(1, 170);
         rig.classList.remove('is-vac');
         holding = false;
         at = pos;
         pads.forEach((p, k) => p.classList.toggle('is-here', k === at));
         setTarget(-1);
         setOpen(at);
-        await wait(80);
-        await moveZ(0, 260);
+        await wait(40);
+        await moveZ(0, 150);
       }
       rig.classList.remove('is-moving');
       running = false;
