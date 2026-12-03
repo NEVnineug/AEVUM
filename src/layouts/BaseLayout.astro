@@ -6,6 +6,7 @@ import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PageTransition from '../components/PageTransition.astro';
 import NextPage from '../components/NextPage.astro';
 import SectionNav from '../components/SectionNav.astro';
 import CookieConsent from '../components/CookieConsent.astro';
@@ -84,6 +85,27 @@ const orgJsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // Переходи між сторінками (див. PageTransition.astro): показуємо маніпулятор у знімку нової сторінки,
+      // напрямок «назад» — дзеркально; перемикання мови — без анімації.
+      (function () {
+        var root = document.documentElement;
+        window.addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          try {
+            var a = window.navigation && navigation.activation;
+            if (a && a.navigationType === 'traverse' && a.from && a.entry && a.from.index > a.entry.index) root.classList.add('vt-back');
+          } catch (err) {}
+          root.classList.add('vt-in');
+          e.viewTransition.finished.finally(function () { root.classList.remove('vt-in', 'vt-back'); });
+        });
+        window.addEventListener('pageswap', function (e) {
+          if (e.viewTransition && root.dataset.vtSkip) e.viewTransition.skipTransition();
+          delete root.dataset.vtSkip;
+        });
+        window.addEventListener('pageshow', function () { delete root.dataset.vtSkip; });
+      })();
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -95,6 +117,7 @@ const orgJsonLd = {
     {!bare && !noindex && <NextPage lang={lang} path={path} />}
     {!bare && <Footer lang={lang} path={path} />}
     {!bare && <SectionNav lang={lang} />}
+    {!bare && <PageTransition />}
     {!bare && site.gaMeasurementId && <CookieConsent lang={lang} gaId={site.gaMeasurementId} />}
 
     <script>

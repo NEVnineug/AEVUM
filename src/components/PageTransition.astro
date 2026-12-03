@@ -1,0 +1,99 @@
+---
+/**
+ * Анімовані переходи між сторінками (View Transitions між документами; без підтримки — звичайний перехід).
+ * Стара сторінка зменшується і від'їжджає вліво; нову сторінку справа приносить захват маніпулятора,
+ * що їде по рейці вгорі екрана, — відпускає, піднімається, а сторінка розгортається на весь екран.
+ * Назад в історії — у дзеркальному напрямку. Перемикання мови — без анімації.
+ *
+ * Тут лише розмітка маніпулятора і стилі; керування класами — інлайн-скрипт у <head> BaseLayout.
+ */
+---
+<div class="vt-rail" aria-hidden="true"></div>
+<div class="vt-grip" aria-hidden="true">
+  <span class="vt-grip__car"><i></i></span>
+  <span class="vt-grip__rod"></span>
+  <span class="vt-grip__bar"></span>
+  <span class="vt-grip__cups"><i></i><i></i><i></i><i></i></span>
+</div>
+
+<style is:global>
+  @view-transition { navigation: auto; }
+
+  /* Маніпулятор видно лише в знімку нової сторінки під час переходу */
+  .vt-rail, .vt-grip { display: none; }
+  html.vt-in .vt-rail, html.vt-in .vt-grip { display: block; }
+  .vt-rail {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 12px;
+    z-index: 9999;
+    pointer-events: none;
+    view-transition-name: vt-rail;
+    background: repeating-linear-gradient(135deg, transparent 0 7px, var(--line-strong) 7px 8px), var(--surface);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  /* захват тримає верхній край нової сторінки (у зменшеному стані її верх — на 10vh) */
+  .vt-grip {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    width: min(46vw, 520px);
+    height: calc(10vh - 12px);
+    translate: -50% 0;
+    z-index: 9999;
+    pointer-events: none;
+    view-transition-name: vt-grip;
+    color: var(--ink);
+  }
+  .vt-grip__car { position: absolute; top: 0; left: 50%; width: 64px; height: 18px; translate: -50% 0; background: var(--surface); border: 1.5px solid currentColor; border-top: 0; }
+  .vt-grip__car i { position: absolute; top: 5px; right: 6px; width: 5px; height: 5px; background: var(--signal); box-shadow: 0 0 6px var(--signal); }
+  .vt-grip__rod { position: absolute; top: 18px; bottom: 14px; left: 50%; width: 5px; translate: -50% 0; background: currentColor; }
+  .vt-grip__bar { position: absolute; bottom: 6px; left: 0; right: 0; height: 9px; background: var(--surface); border: 1.5px solid currentColor; }
+  .vt-grip__cups { position: absolute; bottom: 0; left: 6%; right: 6%; display: flex; justify-content: space-between; }
+  .vt-grip__cups i { width: 18px; height: 6px; background: var(--accent); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); box-shadow: 0 0 8px var(--accent); }
+
+  /* ---------- хореографія ---------- */
+  ::view-transition { background: var(--bg-2); }
+  ::view-transition-group(root) { animation-duration: 1.15s; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: 1.15s;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-fill-mode: both;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.22), 0 0 0 1px var(--line);
+  }
+  ::view-transition-old(root) { animation-name: vt-out; }
+  ::view-transition-new(root) { animation-name: vt-in; }
+  ::view-transition-group(vt-grip), ::view-transition-group(vt-rail) { animation: none; }
+  ::view-transition-new(vt-grip) { animation: vt-grip 1.15s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  ::view-transition-new(vt-rail) { animation: vt-rail 1.15s linear both; }
+
+  @keyframes vt-out {
+    0% { transform: none; opacity: 1; }
+    25% { transform: scale(0.8); opacity: 1; }
+    66%, 100% { transform: translateX(var(--vt-out, -118%)) scale(0.8); opacity: 0.4; }
+  }
+  @keyframes vt-in {
+    0%, 22% { transform: translateX(var(--vt-from, 118%)) scale(0.8); }
+    70%, 80% { transform: scale(0.8); }
+    100% { transform: none; }
+  }
+  @keyframes vt-grip {
+    0%, 22% { transform: translateX(var(--vt-from-vw, 118vw)); opacity: 1; }
+    70%, 78% { transform: none; opacity: 1; }
+    100% { transform: translateY(-12vh); opacity: 0; }
+  }
+  @keyframes vt-rail { 0% { opacity: 0; } 14%, 84% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* назад в історії — дзеркально */
+  html.vt-back {
+    --vt-out: 118%;
+    --vt-from: -118%;
+    --vt-from-vw: -118vw;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+  }
+</style>

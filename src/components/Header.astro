@@ -267,6 +267,7 @@ const demoHref = localizePath('/contact', lang) + '?type=demo#form';
   // відновлює інлайн-скрипт у BaseLayout.
   document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) => {
     a.addEventListener('click', () => {
+      document.documentElement.dataset.vtSkip = '1'; // без анімації переходу (див. PageTransition)
       if (location.search) a.href = a.href.split(/[?#]/)[0] + location.search;
       try {
         const root = document.documentElement;
