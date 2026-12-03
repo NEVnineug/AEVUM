@@ -1,13 +1,12 @@
 ---
-import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
 import TeamGrid from '../components/TeamGrid.astro';
 import Roadmap from '../components/Roadmap.astro';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
+import ApproachArt from '../components/ApproachArt.astro';
 import { getDict, localizePath, type Locale } from '../i18n';
-import detailStack from '../assets/images/detail-stack.jpg';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -57,13 +56,13 @@ const L = (path: string) => localizePath(path, lang);
   <section class="section section--alt">
     <div class="container">
       <SectionHead index={p.approach.index} label={p.approach.label} title={p.approach.title} />
-      <div class="approach">
-        <figure class="approach__img frame" data-reveal>
-          <Picture src={detailStack} formats={['avif', 'webp']} widths={[480, 680]} sizes="(min-width: 1000px) 34vw, 100vw" alt="" />
-        </figure>
+      <div class="approach" data-approach>
+        <div class="approach__art" data-reveal>
+          <ApproachArt titles={p.approach.items.map((it) => it.title)} label={p.approach.title} />
+        </div>
         <ol class="approach__list">
           {p.approach.items.map((it, i) => (
-            <li data-reveal style={`--d:${i}`}>
+            <li class:list={['approach__item', { 'is-active': i === 0 }]} data-reveal data-ap-item tabindex="0" style={`--d:${i}`}>
               <span class="approach__num mono">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3 class="approach__title">{it.title}</h3>
@@ -146,10 +145,34 @@ const L = (path: string) => localizePath(path, lang);
 
   .approach { display: grid; gap: 48px; align-items: start; }
   @media (min-width: 1000px) { .approach { grid-template-columns: 5fr 7fr; gap: 80px; } }
-  .approach__img { margin: 0; }
-  .approach__img :global(img) { width: 100%; height: auto; aspect-ratio: 680 / 480; object-fit: cover; }
+  @media (min-width: 1000px) { .approach__art { position: sticky; top: calc(var(--header-h) + 32px); } }
   .approach__list { border-top: 1px solid var(--line); }
-  .approach__list li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding-block: 26px; border-bottom: 1px solid var(--line); }
+  .approach__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    padding-block: 26px;
+    border-bottom: 1px solid var(--line);
+    cursor: default;
+    outline: none;
+  }
+  /* активний пункт — синя смужка зліва, решта трохи приглушені */
+  .approach__item::before {
+    content: '';
+    position: absolute;
+    left: -20px; top: 26px; bottom: 26px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.4s var(--ease);
+  }
+  .approach__item.is-active::before { transform: scaleY(1); }
+  .approach__item :is(.approach__title, .approach__text) { transition: opacity 0.3s, color 0.3s; }
+  .approach__item:not(.is-active) .approach__title { opacity: 0.6; }
+  .approach__item.is-active .approach__title { color: var(--accent); }
+  .approach__item:focus-visible .approach__title { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 999.98px) { .approach__item::before { left: -12px; } }
   .approach__num { font-size: 13px; color: var(--accent); padding-top: 4px; }
   .approach__title { font-size: var(--fs-lg); }
   .approach__text { color: var(--muted); margin-top: 8px; font-size: var(--fs-sm); max-width: 58ch; }
@@ -176,3 +199,76 @@ const L = (path: string) => localizePath(path, lang);
   .partner__title { font-size: var(--fs-xl); letter-spacing: -0.02em; margin-top: 24px; }
   .partner__cta { margin-top: auto; align-self: flex-start; }
 </style>
+
+<script>
+  /**
+   * «Підхід»: ілюстрація показує сцену активного пункту.
+   * Пункти змінюються самі кожні 6 с; наведення/фокус на пункт — показує його і тримає,
+   * поки курсор над списком або ілюстрацією. Поза екраном — пауза.
+   */
+  import { reducedMotion } from '../scripts/countup';
+
+  document.querySelectorAll<HTMLElement>('[data-approach]').forEach((root) => {
+    const art = root.querySelector<HTMLElement>('[data-ap-art]');
+    const items = [...root.querySelectorAll<HTMLElement>('[data-ap-item]')];
+    const scenes = [...root.querySelectorAll<SVGGElement>('[data-ap-scene]')];
+    const caps = [...root.querySelectorAll<HTMLElement>('[data-ap-cap]')];
+    const segs = [...root.querySelectorAll<HTMLButtonElement>('[data-ap-seg]')];
+    if (!art || !items.length) return;
+    const STEP = 6000;
+    let index = 0;
+    let timer = 0;
+    let hold = false;
+    let visible = false;
+    const leaving = new Map<Element, number>();
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (hold || !visible || reducedMotion()) return;
+      timer = window.setTimeout(() => show(index + 1), STEP);
+    };
+
+    const show = (i: number) => {
+      i = (i + items.length) % items.length;
+      if (i !== index) {
+        const old = scenes[index];
+        if (old) {
+          // сцена, що зникає, доигрує анімацію під час переходу
+          old.classList.add('is-leaving');
+          clearTimeout(leaving.get(old));
+          leaving.set(old, window.setTimeout(() => old.classList.remove('is-leaving'), 700));
+        }
+        scenes[i]?.classList.remove('is-leaving');
+      }
+      index = i;
+      const toggle = (list: Element[]) => list.forEach((el, k) => el.classList.toggle('is-active', k === i));
+      toggle(items); toggle(scenes); toggle(caps);
+      segs.forEach((s, k) => {
+        s.classList.remove('is-active');
+        s.setAttribute('aria-pressed', String(k === i));
+      });
+      void segs[i]?.offsetWidth; // перезапуск смужки-таймера
+      segs[i]?.classList.add('is-active');
+      schedule();
+    };
+
+    const setHold = (v: boolean) => { hold = v; art.classList.toggle('is-hold', v); schedule(); };
+
+    items.forEach((it, k) => {
+      it.addEventListener('mouseenter', () => { setHold(true); if (k !== index) show(k); });
+      it.addEventListener('focus', () => { setHold(true); if (k !== index) show(k); });
+      it.addEventListener('blur', () => setHold(false));
+      it.addEventListener('click', () => { if (k !== index) show(k); });
+    });
+    root.querySelector('.approach__list')?.addEventListener('mouseleave', () => setHold(false));
+    art.addEventListener('mouseenter', () => setHold(true));
+    art.addEventListener('mouseleave', () => setHold(false));
+    segs.forEach((s, k) => s.addEventListener('click', () => show(k)));
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      art.classList.toggle('is-playing', visible);
+      schedule();
+    }, { threshold: 0.25 }).observe(art);
+  });
+</script>

@@ -1,0 +1,525 @@
+---
+/**
+ * Ілюстрації до блоку «Підхід» (сторінка «Про компанію»): чотири деталізовані лінійні сцени,
+ * по одній на кожен пункт. Показується одна сцена (.is-active); анімації сцени грають лише
+ * поки вона активна і блок видно (.is-playing). Перемикання — скрипт в AboutPage.
+ *   0 — «Починаємо з цеху»: оператор вручну подає плити у верстат, ми фіксуємо процес і час циклу
+ *   1 — «Прототипи»: CAD-креслення захвату домальовується → справжній механізм працює
+ *   2 — «Тестуємо з партнерами»: цех, встановлена система, люди з планшетом і чек-лістом
+ *   3 — «Говоримо цифрами»: монітор зі стовпчиками, графіком і шкалою
+ * При «зменшеному русі» сцени статичні (показано кінцевий стан).
+ */
+interface Props { titles: string[]; label: string }
+const { titles, label } = Astro.props;
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+
+// --- спільне: штрихування підлоги
+const hatch = (x0: number, x1: number, y = 404) =>
+  Array.from({ length: Math.floor((x1 - x0) / 16) + 1 }, (_, i) => `M${x0 + i * 16} ${y}l-7 9`).join('');
+
+// --- сцена 1: стос плит і секундомір
+const stack1 = Array.from({ length: 8 }, (_, k) => 384 - k * 8);
+const watchTicks = Array.from({ length: 12 }, (_, i) => {
+  const a = (i * Math.PI) / 6;
+  const r2 = i % 3 === 0 ? 18 : 21;
+  return `M${r1(606 + 24 * Math.sin(a))} ${r1(90 - 24 * Math.cos(a))}L${r1(606 + r2 * Math.sin(a))} ${r1(90 - r2 * Math.cos(a))}`;
+}).join('');
+
+// --- сцена 2: сітка креслення і ланцюг кабель-каналу
+const bpGrid =
+  Array.from({ length: 13 }, (_, i) => `M${56 + i * 20} 76V384`).join('') +
+  Array.from({ length: 16 }, (_, i) => `M52 ${80 + i * 20}H310`).join('');
+const chain = Array.from({ length: 13 }, (_, i) => `M${448 + i * 12} 120v-7h10v7`).join('');
+const cup = (cx: number, y: number, w = 6, h = 10) => `M${cx - w} ${y}L${cx - w * 2} ${y + h}H${cx + w * 2}L${cx + w} ${y}`;
+
+// --- сцена 3: пилкоподібний дах цеху, ферма, світильники
+const teeth = Array.from({ length: 8 }, (_, i) => 24 + i * 79);
+const roof = 'M24 140' + teeth.map((x) => `L${x + 79} 84V140`).join('');
+const glazing = teeth.map((x) => `M${x + 73} 92V136M${x + 67} 96V136`).join('');
+const truss = Array.from({ length: 32 }, (_, i) => `M${24 + i * 20} ${i % 2 ? 152 : 140}L${44 + i * 20} ${i % 2 ? 140 : 152}`).join('');
+const lamps = [120, 280, 440, 600];
+const stack3 = Array.from({ length: 6 }, (_, k) => 384 - k * 8);
+
+// --- сцена 4: стовпчики, шкала
+const bars = [56, 78, 70, 104, 128, 160];
+const G = { cx: 390, cy: 330, r: 58 };
+const gaugeTicks = Array.from({ length: 13 }, (_, i) => {
+  const a = Math.PI - (i * Math.PI) / 12;
+  const r2 = G.r - (i % 3 === 0 ? 12 : 7);
+  return `M${r1(G.cx + G.r * Math.cos(a))} ${r1(G.cy - G.r * Math.sin(a))}L${r1(G.cx + r2 * Math.cos(a))} ${r1(G.cy - r2 * Math.sin(a))}`;
+}).join('');
+const arcPt = (deg: number, r = G.r) => {
+  const a = (deg * Math.PI) / 180;
+  return `${r1(G.cx + r * Math.cos(a))} ${r1(G.cy - r * Math.sin(a))}`;
+};
+const linePts: [number, number][] = [[334, 200], [374, 190], [414, 196], [454, 170], [494, 162], [534, 140], [574, 122]];
+const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
+---
+<figure class="ap-art frame" data-ap-art aria-label={label}>
+  <div class="ap-art__stage">
+    <svg class="ap-art__svg" viewBox="0 0 680 480" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+
+      <!-- ============ 01 · ЦЕХ ============ -->
+      <g class="sc s1 is-active" data-ap-scene="0">
+        <path class="mut" d="M24 404H656" />
+        <path class="mut thin" d={hatch(32, 648)} />
+
+        <!-- стос плит на піддоні + розмірна лінія -->
+        <path class="fill" d="M56 392H196V404H56Z" />
+        <path class="mut" d="M76 392V404M126 392V404M176 392V404" />
+        {stack1.map((y, k) => <path class:list={['fill', { 's1-top': k === stack1.length - 1 }]} d={`M60 ${y}H192V${y + 8}H60Z`} />)}
+        <path class="acc thin" d="M40 328V392M34 328H46M34 392H46M40 328l-3 6M40 328l3 6M40 392l-3-6M40 392l3-6" />
+
+        <!-- верстат: стіл, корпус, вузли -->
+        <path class="fill" d="M290 300H620V388H290Z" />
+        <path d="M300 388V404M610 388V404M290 330H620M400 300V388M510 300V388" />
+        <path class="mut" d="M302 342h20M302 348h20M302 354h20M522 342h20M522 348h20M522 354h20" />
+        <path class="fill" d="M270 292H630V300H270Z" />
+        <path class="s1-belt mut" d="M276 296H624" />
+        <!-- клейовий вузол, фрезерні вузли -->
+        <path class="fill" d="M350 292V262H404V292" />
+        <path class="mut" d="M360 272H394M360 280H394" />
+        <path class="fill" d="M430 292V268H458V292M470 292V268H498V292" />
+        <g class="spin s1-cut"><circle cx="444" cy="280" r="6" /><path d="M444 274V286M438 280H450" /></g>
+        <g class="spin s1-cut"><circle cx="484" cy="280" r="6" /><path d="M484 274V286M478 280H490" /></g>
+        <!-- котушка крайки -->
+        <circle class="fill" cx="318" cy="246" r="24" />
+        <g class="spin s1-reel"><path d="M318 226V266M298 246H338M304 232l28 28M332 232l-28 28" class="mut" /></g>
+        <circle class="fill" cx="318" cy="246" r="6" />
+        <path class="acc" d="M334 264Q346 282 352 292" />
+        <!-- пульт і сигнальна лампа -->
+        <path class="fill" d="M568 236H612V292H568Z" />
+        <path class="acc" d="M574 242H606V260H574Z" />
+        <circle cx="580" cy="274" r="3" /><circle cx="592" cy="274" r="3" /><circle cx="604" cy="274" r="3" />
+        <path d="M612 236V214" />
+        <path class="s1-lamp" d="M606 202H618V214H606Z" />
+
+        <!-- плита, що їде у верстат -->
+        <g class="s1-panel"><path class="fill-acc" d="M0 284H110V292H0Z" /><path class="acc-solid" d="M104 284H110V292H104Z" /></g>
+
+        <!-- оператор -->
+        <circle class="fill" cx="232" cy="226" r="12" />
+        <path d="M220 222Q232 206 244 222" />
+        <path d="M232 238V306M232 306L218 404M232 306L248 404M226 238H238" />
+        <g class="s1-arm-r"><path d="M232 252L258 278L282 286" /></g>
+        <g class="s1-arm-l"><path d="M232 252L212 282L200 318" /></g>
+
+        <!-- що ми фіксуємо: фокус, нотатки, час циклу -->
+        <g class="s1-focus"><circle class="acc dash" cx="262" cy="286" r="32" /></g>
+        <path class="mut dash" d="M212 156L246 258" />
+        <path class="fill" d="M40 56H212V174H40Z" />
+        <path class="fill" d="M110 50H142V62H110Z" />
+        <path class="mut" d="M40 76H212" />
+        {[98, 116, 134, 152].map((y, i) => (
+          <>
+            <path d={`M54 ${y - 5}H62V${y + 3}H54Z`} class="mut" />
+            <path class="draw s1-write" style={`--i:${i}`} pathLength="1" d={`M70 ${y}H${[176, 196, 150, 186][i]}`} />
+          </>
+        ))}
+        <circle class="fill" cx="606" cy="90" r="28" />
+        <path d="M600 52H612V62H600ZM628 68l6-6" />
+        <path class="mut" d={watchTicks} />
+        <circle class="acc s1-arc" cx="606" cy="90" r="14" pathLength="1" transform="rotate(-90 606 90)" />
+        <g class="s1-hand"><path d="M606 90V70" /></g>
+        <circle cx="606" cy="90" r="2.5" class="fill-ink" />
+        <path class="mut dash" d="M598 120L590 234" />
+      </g>
+
+      <!-- ============ 02 · ПРОТОТИП ============ -->
+      <g class="sc s2" data-ap-scene="1">
+        <!-- креслення -->
+        <path class="fill" d="M36 60H326V400H36Z" />
+        <path class="grid" d={bpGrid} />
+        <g class="s2-cad">
+          <path class="draw" style="--i:0" pathLength="1" d="M80 130H280V154H80Z" />
+          <path class="draw" style="--i:1" pathLength="1" d="M150 104H210V130H150Z" />
+          <path class="draw" style="--i:2" pathLength="1" d="M166 154H194V224H166Z" />
+          <path class="draw" style="--i:3" pathLength="1" d="M180 224V262" />
+          <path class="draw" style="--i:4" pathLength="1" d="M110 262H250V274H110Z" />
+          <path class="draw" style="--i:5" pathLength="1" d={cup(124, 274) + cup(180, 274) + cup(236, 274)} />
+          <path class="axis" d="M180 92V300" />
+          <path class="acc thin draw" style="--i:6" pathLength="1" d="M80 330H280" />
+          <path class="acc thin" d="M80 324V336M280 324V336M80 330l6-3M80 330l6 3M280 330l-6-3M280 330l-6 3" />
+          <path class="acc thin draw" style="--i:7" pathLength="1" d="M302 130V288" />
+          <path class="acc thin" d="M296 130H308M296 288H308" />
+        </g>
+        <path d="M236 356H326M236 372H326M280 356V400" />
+        <path class="mut" d="M244 364H272M288 364H318M244 382H272M244 390H262M288 382H318M288 390H306" />
+
+        <!-- перехід «креслення → залізо» -->
+        <path class="mut dash" d="M338 236H378" />
+        <path class="acc" d="M372 230l6 6-6 6" />
+        <circle class="s2-dot fill-acc-solid" cx="338" cy="236" r="3" />
+
+        <!-- механізм -->
+        <path class="mut" d="M372 404H660" />
+        <path class="mut thin" d={hatch(380, 652)} />
+        <path class="fill" d="M396 392H640V404H396Z" />
+        <path class="fill" d="M408 120H434V392H408Z" />
+        <path class="mut dash" d="M421 150V382" />
+        <circle cx="414" cy="398" r="2" /><circle cx="428" cy="398" r="2" /><circle cx="630" cy="398" r="2" />
+        <path class="fill" d="M408 120H636V142H408Z" />
+        <path class="mut" d="M440 131H628" />
+        <path class="mut" d={chain} />
+        <path class="mut" d="M604 113Q620 113 620 104" />
+        <path d="M630 120V142" />
+        <!-- мотор і шестерня -->
+        <path class="fill" d="M444 352H474V392H444Z" />
+        <path class="mut" d="M450 360H468M450 366H468M450 372H468" />
+        <g class="spin s2-gear"><circle cx="492" cy="372" r="13" class="gear" /></g>
+        <circle class="fill" cx="492" cy="372" r="6" />
+        <!-- стіл із плитою -->
+        <path class="fill" d="M500 330H636V338H500Z" />
+        <path d="M512 338V392M624 338V392" />
+        <g class="s2-panel"><path class="fill-acc" d="M508 320H628V330H508Z" /></g>
+        <!-- шток пневмоциліндра (частково схований у корпусі) + захват -->
+        <g class="s2-piston">
+          <path class="fill-ink" d="M565 176H571V252H565Z" />
+          <path class="fill" d="M522 252H614V262H522Z" />
+          <path class="fill s2-cups" d={cup(534, 262, 5, 10) + cup(568, 262, 5, 10) + cup(602, 262, 5, 10)} />
+        </g>
+        <path class="fill" d="M554 166H582V224H554Z" />
+        <circle cx="560" cy="176" r="2.5" /><circle cx="560" cy="214" r="2.5" />
+        <path class="mut" d="M560 176C540 176 540 154 548 150" />
+        <path class="fill" d="M536 142H600V166H536Z" />
+        <circle class="s2-led" cx="590" cy="154" r="3" />
+      </g>
+
+      <!-- ============ 03 · ВИРОБНИЦТВО ============ -->
+      <g class="sc s3" data-ap-scene="2">
+        <path class="mut" d={roof} />
+        <path class="mut thin" d={glazing} />
+        <path class="mut" d="M24 140V404M656 140V404M24 152H656" />
+        <path class="mut thin" d={truss} />
+        {lamps.map((x) => (
+          <>
+            <path class="mut" d={`M${x} 152V174`} />
+            <path class="fill" d={`M${x - 12} 186L${x - 6} 174H${x + 6}L${x + 12} 186Z`} />
+            <path class="glow" d={`M${x - 12} 188L${x - 40} 270M${x + 12} 188L${x + 40} 270`} />
+          </>
+        ))}
+        <path class="mut" d="M24 404H656" />
+        <path class="mut thin" d={hatch(32, 648)} />
+
+        <!-- стос -->
+        <path class="fill" d="M160 392H256V404H160Z" />
+        {stack3.map((y, k) => <path class:list={['fill', { 's3-top': k === stack3.length - 1 }]} d={`M162 ${y}H254V${y + 8}H162Z`} />)}
+
+        <!-- верстат -->
+        <path class="fill" d="M356 326H628V388H356Z" />
+        <path d="M366 388V404M618 388V404M444 326V388M532 326V388" />
+        <path class="fill" d="M344 318H640V326H344Z" />
+        <path class="fill" d="M380 318V298H420V318" />
+        <circle class="fill" cx="468" cy="302" r="14" />
+        <g class="spin s3-reel"><path class="mut" d="M468 290V314M456 302H480" /></g>
+        <path class="fill" d="M596 280H630V318H596Z" />
+        <path class="acc" d="M601 286H625V298H601Z" />
+        <g class="s3-fed"><path class="fill-acc" d="M326 310H418V318H326Z" /></g>
+
+        <!-- система AEVUM: колона, балка, візок, вісь Z -->
+        <path class="fill" d="M278 396H318V404H278Z" />
+        <path class="fill" d="M290 176H306V396H290Z" />
+        <path class="fill" d="M180 164H380V178H180Z" />
+        <path class="mut" d="M190 171H370" />
+        <g class="s3-sig">
+          <path class="acc" d="M290 150a12 12 0 0 1 16 0M285 144a19 19 0 0 1 26 0M280 138a26 26 0 0 1 36 0" />
+        </g>
+        <g class="s3-car">
+          <path class="fill" d="M190 178H226V194H190Z" />
+          <g class="s3-rod"><path class="fill-ink" d="M206 194H210V228H206Z" /></g>
+          <g class="s3-z">
+            <path class="fill" d="M176 228H240V236H176Z" />
+            <path class="fill s3-cups" d={cup(188, 236, 4, 8) + cup(208, 236, 4, 8) + cup(228, 236, 4, 8)} />
+            <g class="s3-carry"><path class="fill-acc" d="M162 244H254V252H162Z" /></g>
+          </g>
+        </g>
+
+        <!-- люди: інженер із планшетом і партнер у касці -->
+        <circle class="fill" cx="74" cy="272" r="10" />
+        <path d="M74 282V336M74 336L64 404M74 336L86 404M74 292L92 306M74 292L62 324" />
+        <path class="acc fill" d="M88 296H106V320H88Z" />
+        <path class="s3-tap acc" d="M93 304H101M93 310H99" />
+        <circle class="fill" cx="128" cy="270" r="10" />
+        <path class="acc" d="M117 268a11 11 0 0 1 22 0H141" />
+        <path d="M128 280V336M128 336L118 404M128 336L140 404M128 290L112 314M128 290L146 316" />
+        <path class="mut dash" d="M98 254L98 296" />
+
+        <!-- чек-ліст -->
+        <path class="fill" d="M34 172H166V254H34Z" />
+        {[192, 212, 232].map((y, i) => (
+          <>
+            <path class="mut" d={`M46 ${y - 6}H56V${y + 4}H46Z`} />
+            <path class="mut" d={`M66 ${y - 1}H${[150, 138, 154][i]}`} />
+            <path class="acc draw s3-check" style={`--i:${i}`} pathLength="1" d={`M47 ${y - 1}l3 3l7-8`} />
+          </>
+        ))}
+      </g>
+
+      <!-- ============ 04 · ЦИФРИ ============ -->
+      <g class="sc s4" data-ap-scene="3">
+        <path class="fill" d="M70 46H610V370H70Z" />
+        <path d="M86 62H594V354H86Z" />
+        <path class="fill" d="M322 370L312 410H368L358 370" />
+        <path d="M280 410H400" />
+        <path class="mut" d="M86 88H594" />
+        <circle cx="100" cy="75" r="3" /><circle cx="111" cy="75" r="3" /><circle cx="122" cy="75" r="3" />
+        <path class="mut" d="M150 75H250M520 75H580" />
+
+        <!-- стовпчики -->
+        <path d="M104 300H300M104 108V300" />
+        <path class="mut dash thin" d="M104 140H300M104 180H300M104 220H300M104 260H300" />
+        {bars.map((h, k) => (
+          <path class:list={['s4-bar', k === bars.length - 1 ? 'fill-acc' : 'fill']} style={`--i:${k}`} d={`M${118 + k * 30} 300V${300 - h}H${136 + k * 30}V300`} />
+        ))}
+
+        <!-- лінійний графік -->
+        <path d="M330 108V220H584" />
+        <path class="mut dash thin" d="M330 136H584M330 164H584M330 192H584" />
+        <path class="s4-area" d={`${linePath}V220H334Z`} />
+        <path class="acc draw s4-line" pathLength="1" d={linePath} />
+        {linePts.map(([x, y], i) => <circle class="fill s4-pt" style={`--i:${i}`} cx={x} cy={y} r="3" />)}
+
+        <!-- шкала -->
+        <path d={`M${arcPt(180)}A${G.r} ${G.r} 0 0 1 ${arcPt(0)}`} />
+        <path class="acc" stroke-width="4" d={`M${arcPt(45, G.r - 3)}A${G.r - 3} ${G.r - 3} 0 0 1 ${arcPt(0, G.r - 3)}`} />
+        <path class="mut" d={gaugeTicks} />
+        <g class="s4-needle"><path d={`M${G.cx} ${G.cy}V${G.cy - 46}`} stroke-width="2" /></g>
+        <circle class="fill" cx={G.cx} cy={G.cy} r="6" />
+
+        <!-- KPI-плитки -->
+        <path class="fill" d="M476 248H584V288H476Z" />
+        <path class="acc" d="M488 276l6-8l6 8" />
+        <path class="mut" d="M510 260H566" />
+        <path class="s4-kpi" style="--i:0" stroke-width="4" d="M510 276H556" />
+        <path class="fill" d="M476 298H584V338H476Z" />
+        <path class="mut" d="M488 310H540" />
+        <path class="acc draw s4-spark" pathLength="1" d="M488 328L500 324L512 326L524 318L536 320L548 312L560 314L572 306" />
+
+        <!-- курсор -->
+        <g class="s4-cursor"><path class="fill" d="M0 0V16L4.5 12L7.5 19L10 18L7 11H12Z" /></g>
+      </g>
+    </svg>
+  </div>
+
+  <figcaption class="ap-art__cap">
+    {titles.map((title, i) => (
+      <span class:list={['ap-art__title', { 'is-active': i === 0 }]} data-ap-cap>
+        <span class="mono">{pad(i)} / {pad(titles.length - 1)}</span>{title}
+      </span>
+    ))}
+  </figcaption>
+  <div class="ap-art__segs">
+    {titles.map((title, i) => (
+      <button type="button" class:list={['ap-art__seg', { 'is-active': i === 0 }]} data-ap-seg aria-label={`${pad(i)} · ${title}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <span></span>
+      </button>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .ap-art {
+    --T: 6s;
+    margin: 0;
+    color: var(--ink-2);
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--surface);
+    border: 1px solid var(--line);
+  }
+  .ap-art__stage { position: relative; }
+  .ap-art__svg { display: block; width: 100%; height: auto; }
+
+  /* Типи ліній і заливок */
+  .ap-art :global(.mut) { stroke: var(--line-strong); }
+  .ap-art :global(.thin) { stroke-width: 1; }
+  .ap-art :global(.dash) { stroke-dasharray: 4 4; }
+  .ap-art :global(.acc) { stroke: var(--accent); }
+  .ap-art :global(.fill) { fill: var(--surface); }
+  .ap-art :global(.fill-ink) { fill: currentColor; stroke: none; }
+  .ap-art :global(.fill-acc) { fill: var(--accent-soft); stroke: var(--accent); }
+  .ap-art :global(.fill-acc-solid), .ap-art :global(.acc-solid) { fill: var(--accent); stroke: none; }
+  .ap-art :global(.grid) { stroke: var(--line); stroke-width: 0.75; }
+  .ap-art :global(.axis) { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 10 3 2 3; }
+  .ap-art :global(.gear) { stroke-width: 6; stroke-dasharray: 3.4 3.4; }
+  .ap-art :global(.glow) { stroke: var(--line); stroke-dasharray: 2 5; }
+  .ap-art :global(.draw) { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  /* Обертання/масштаб відносно власної рамки елемента (інші — відносно точок у viewBox, див. нижче) */
+  .s1-cut, .s4-bar, .s4-kpi, .s3-rod { transform-box: fill-box; }
+
+  /* Сцени: плавна зміна */
+  .sc { opacity: 0; transition: opacity 0.6s var(--ease); }
+  .sc.is-active { opacity: 1; }
+
+  /* Анімації вмикаються лише для активної (і тієї, що зникає) сцени */
+  .sc:is(.is-active, .is-leaving) * { animation-duration: var(--T); animation-iteration-count: infinite; animation-timing-function: var(--ease); }
+  .ap-art:not(.is-playing) .sc * { animation-play-state: paused; }
+
+  /* ---- 01 · цех ---- */
+  .s1-top { opacity: 1; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-top { animation-name: s1-top; }
+  .s1-panel { transform: translateX(470px); opacity: 0; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-panel { animation-name: s1-panel; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-belt { stroke-dasharray: 6 6; animation: belt 0.8s linear infinite; }
+  .s1-cut { transform-origin: center; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-cut { animation: spin 0.9s linear infinite; }
+  .s1-reel { transform-box: view-box; transform-origin: 318px 246px; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-reel { animation: spin 5s linear infinite; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-lamp { animation-name: lamp; animation-duration: 1.2s; animation-timing-function: steps(1); }
+  .s1-lamp { fill: var(--signal); stroke: var(--signal); }
+  .s1-arm-r, .s1-arm-l { transform-box: view-box; transform-origin: 232px 252px; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-arm-r { animation-name: s1-arm-r; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-arm-l { animation-name: s1-arm-l; }
+  .s1-focus { transform-box: view-box; transform-origin: 262px 286px; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-focus { animation: spin 14s linear infinite; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-write { animation-name: write; animation-delay: calc(var(--i) * 0.25s); }
+  .s1-arc { stroke-dasharray: 1; stroke-dashoffset: 0.25; stroke-width: 3; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-arc { animation-name: arc; animation-timing-function: linear; }
+  .s1-hand { transform-box: view-box; transform-origin: 606px 90px; }
+  .sc.s1:is(.is-active, .is-leaving) .s1-hand { animation-name: spin; animation-timing-function: linear; }
+
+  /* ---- 02 · прототип ---- */
+  .sc.s2:is(.is-active, .is-leaving) .s2-cad { animation-name: fade-loop; }
+  .sc.s2:is(.is-active, .is-leaving) .s2-cad .draw { animation-name: draw; animation-delay: calc(var(--i) * 0.12s); }
+  .sc.s2:is(.is-active, .is-leaving) .s2-dot { animation-name: s2-dot; animation-duration: 1.6s; }
+  .s2-gear { transform-box: view-box; transform-origin: 492px 372px; }
+  .sc.s2:is(.is-active, .is-leaving) .s2-gear { animation: spin 2.4s linear infinite; }
+  .sc.s2:is(.is-active, .is-leaving) .s2-piston { animation-name: s2-piston; }
+  .sc.s2:is(.is-active, .is-leaving) .s2-panel { animation-name: s2-panel; }
+  .sc.s2:is(.is-active, .is-leaving) .s2-cups { animation-name: vac; animation-timing-function: steps(1); }
+  .s2-led { fill: var(--line-strong); stroke: none; }
+  .sc.s2:is(.is-active, .is-leaving) .s2-led { animation-name: led; animation-duration: 1s; animation-timing-function: steps(1); }
+
+  /* ---- 03 · виробництво ---- */
+  .sc.s3:is(.is-active, .is-leaving) .s3-car { animation-name: s3-car; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-z { animation-name: s3-z; }
+  .s3-rod { transform-origin: 50% 0; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-rod { animation-name: s3-rod; }
+  .s3-carry { opacity: 0; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-carry { animation-name: s3-carry; animation-timing-function: steps(1); }
+  .sc.s3:is(.is-active, .is-leaving) .s3-top { animation-name: s3-top; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-cups { animation-name: s3-vac; animation-timing-function: steps(1); }
+  .s3-fed { opacity: 0; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-fed { animation-name: s3-fed; }
+  .s3-reel { transform-box: view-box; transform-origin: 468px 302px; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-reel { animation: spin 3s linear infinite; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-sig { animation-name: sig; animation-duration: 1.6s; }
+  .sc.s3:is(.is-active, .is-leaving) .s3-tap { animation-name: led; animation-duration: 0.9s; animation-timing-function: steps(1); }
+  .sc.s3:is(.is-active, .is-leaving) .s3-check { animation-name: check; animation-delay: calc(var(--i) * 0.9s); }
+
+  /* ---- 04 · цифри ---- */
+  .s4-bar { transform-origin: 50% 100%; }
+  .sc.s4:is(.is-active, .is-leaving) .s4-bar { animation-name: grow; animation-delay: calc(var(--i) * 0.12s); }
+  .s4-area { fill: var(--accent-soft); stroke: none; opacity: 0.7; }
+  .sc.s4:is(.is-active, .is-leaving) .s4-area { animation-name: area; }
+  .sc.s4:is(.is-active, .is-leaving) .s4-line, .sc.s4:is(.is-active, .is-leaving) .s4-spark { animation-name: draw; }
+  .sc.s4:is(.is-active, .is-leaving) .s4-pt { animation-name: pop; animation-delay: calc(var(--i) * 0.2s); }
+  .s4-needle { transform-box: view-box; transform-origin: 390px 330px; transform: rotate(50deg); }
+  .sc.s4:is(.is-active, .is-leaving) .s4-needle { animation-name: needle; }
+  .s4-kpi { transform-origin: 0 50%; }
+  .sc.s4:is(.is-active, .is-leaving) .s4-kpi { animation-name: kpi; }
+  .s4-cursor { transform: translate(540px, 150px); }
+  .sc.s4:is(.is-active, .is-leaving) .s4-cursor { animation-name: cursor; }
+
+  /* ---- ключові кадри (цикл = --T) ---- */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes belt { to { stroke-dashoffset: -12; } }
+  @keyframes lamp { 50% { opacity: 0.25; } }
+  @keyframes led { 50% { fill: var(--accent); } }
+  @keyframes fade-loop { 0%, 90% { opacity: 1; } 97% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes draw { 0% { stroke-dashoffset: 1; } 40%, 100% { stroke-dashoffset: 0; } }
+  @keyframes write { 0%, 8% { stroke-dashoffset: 1; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes arc { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes s1-top { 0%, 12% { opacity: 1; } 16%, 92% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes s1-panel {
+    0%, 14% { transform: translateX(180px); opacity: 0; }
+    20% { transform: translateX(180px); opacity: 1; }
+    86% { transform: translateX(510px); opacity: 1; }
+    94%, 100% { transform: translateX(530px); opacity: 0; }
+  }
+  @keyframes s1-arm-l { 0%, 100% { transform: rotate(0deg); } 10% { transform: rotate(14deg); } 18% { transform: rotate(-30deg); } 30% { transform: rotate(0deg); } }
+  @keyframes s1-arm-r { 0%, 14%, 100% { transform: rotate(0deg); } 22% { transform: rotate(-10deg); } 34% { transform: rotate(6deg); } 44% { transform: rotate(0deg); } }
+  @keyframes s2-dot { from { transform: translateX(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translateX(34px); opacity: 0; } }
+  @keyframes s2-piston {
+    0%, 100% { transform: translateY(0); }
+    18%, 30% { transform: translateY(48px); }
+    50%, 65% { transform: translateY(0); }
+    80%, 88% { transform: translateY(48px); }
+  }
+  @keyframes s2-panel { 0%, 30% { transform: translateY(0); } 50%, 65% { transform: translateY(-48px); } 80%, 100% { transform: translateY(0); } }
+  @keyframes vac { 0%, 24% { fill: var(--surface); } 25%, 85% { fill: var(--accent); } 86%, 100% { fill: var(--surface); } }
+  @keyframes s3-car { 0%, 28% { transform: translateX(0); } 48%, 74% { transform: translateX(164px); } 94%, 100% { transform: translateX(0); } }
+  @keyframes s3-z {
+    0%, 100% { transform: translateY(0); }
+    10%, 16% { transform: translateY(100px); }
+    28%, 48% { transform: translateY(0); }
+    58%, 64% { transform: translateY(66px); }
+    74% { transform: translateY(0); }
+  }
+  @keyframes s3-rod {
+    0%, 100% { transform: scaleY(1); }
+    10%, 16% { transform: scaleY(3.94); }
+    28%, 48% { transform: scaleY(1); }
+    58%, 64% { transform: scaleY(2.94); }
+    74% { transform: scaleY(1); }
+  }
+  @keyframes s3-carry { 0% { opacity: 0; } 16% { opacity: 1; } 64% { opacity: 0; } }
+  @keyframes s3-top { 0%, 15% { opacity: 1; } 16%, 94% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes s3-vac { 0% { fill: var(--surface); } 15% { fill: var(--accent); } 64% { fill: var(--surface); } }
+  @keyframes s3-fed {
+    0%, 63% { opacity: 0; transform: translateX(0); }
+    64%, 70% { opacity: 1; transform: translateX(0); }
+    92% { opacity: 1; transform: translateX(190px); }
+    97%, 100% { opacity: 0; transform: translateX(200px); }
+  }
+  @keyframes sig { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @keyframes check { 0%, 10% { stroke-dashoffset: 1; } 22%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes grow { 0% { transform: scaleY(0.06); } 30%, 92% { transform: scaleY(1); } 100% { transform: scaleY(0.06); } }
+  @keyframes area { 0%, 25% { opacity: 0; } 45%, 92% { opacity: 0.7; } 100% { opacity: 0; } }
+  @keyframes pop { 0%, 30% { opacity: 0; } 40%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes needle { 0% { transform: rotate(-80deg); } 40% { transform: rotate(58deg); } 50% { transform: rotate(46deg); } 58%, 92% { transform: rotate(50deg); } 100% { transform: rotate(-80deg); } }
+  @keyframes kpi { 0% { transform: scaleX(0.1); } 45%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0.1); } }
+  @keyframes cursor {
+    0%, 100% { transform: translate(540px, 150px); }
+    30% { transform: translate(250px, 200px); }
+    55% { transform: translate(420px, 300px); }
+    80% { transform: translate(520px, 276px); }
+  }
+
+  /* Підпис і перемикачі */
+  .ap-art__cap { display: grid; padding: 14px 18px 0; border-top: 1px solid var(--line); background: var(--surface); }
+  .ap-art__title {
+    grid-area: 1 / 1;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .ap-art__title.is-active { opacity: 1; transform: none; }
+  .ap-art__title .mono { font-size: 11px; letter-spacing: 0.1em; color: var(--accent); font-weight: 500; }
+  .ap-art__segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px 18px 8px; background: var(--surface); }
+  .ap-art__seg { position: relative; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .ap-art__seg::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--line); }
+  .ap-art__seg span { position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  .ap-art__seg.is-active span { animation: seg var(--T) linear forwards; }
+  .ap-art.is-hold .ap-art__seg.is-active span, .ap-art:not(.is-playing) .ap-art__seg.is-active span { animation: none; transform: scaleX(1); }
+  .ap-art__seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @keyframes seg { to { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sc, .ap-art__title { transition: none; }
+    .sc:is(.is-active, .is-leaving) * { animation: none !important; }
+    .s1-panel { transform: translateX(400px); opacity: 1; }
+    .s1-top, .s3-top { opacity: 0; }
+    .s3-carry { opacity: 1; }
+    .ap-art__seg.is-active span { animation: none; transform: scaleX(1); }
+  }
+</style>
