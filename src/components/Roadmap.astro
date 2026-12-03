@@ -1,18 +1,23 @@
 ---
 import { getDict, type Locale } from '../i18n';
-interface Props { lang: Locale; variant?: 'compact' | 'full' }
-const { lang, variant = 'full' } = Astro.props;
+interface Props {
+  lang: Locale;
+  variant?: 'compact' | 'full';
+  /** Опис етапу згорнутий і розгортається при наведенні/фокусі (лише на пристроях із мишею) */
+  collapsible?: boolean;
+}
+const { lang, variant = 'full', collapsible = false } = Astro.props;
 const t = getDict(lang);
 const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s] ?? s;
 ---
-<ol class:list={['roadmap', `roadmap--${variant}`]}>
+<ol class:list={['roadmap', `roadmap--${variant}`, { 'roadmap--collapsible': collapsible }]}>
   {t.roadmap.map((step, i) => (
-    <li class:list={['roadmap__step', `is-${step.status}`]} data-reveal style={`--d:${i}`}>
+    <li class:list={['roadmap__step', `is-${step.status}`]} data-reveal style={`--d:${i}`} tabindex={collapsible ? 0 : undefined}>
       <div class="roadmap__marker" aria-hidden="true"><span></span></div>
       <div class="roadmap__body">
         <span class:list={['status', `status--${step.status}`]}>{statusLabel(step.status)}</span>
         <h3 class="roadmap__title"><span class="roadmap__num">{String(i + 1).padStart(2, '0')}</span>{step.title}</h3>
-        <p class="roadmap__text">{step.text}</p>
+        <div class="roadmap__more"><p class="roadmap__text">{step.text}</p></div>
       </div>
     </li>
   ))}
@@ -49,6 +54,8 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
   .roadmap__title { font-size: var(--fs-md); letter-spacing: -0.01em; display: flex; gap: 12px; align-items: baseline; }
   .roadmap__num { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); font-weight: 500; }
   .roadmap__text { color: var(--muted); font-size: var(--fs-sm); max-width: 56ch; }
+  .roadmap__more { display: grid; grid-template-rows: 1fr; }
+  .roadmap__more > p { min-height: 0; overflow: hidden; }
 
   /* Compact: горизонтальна шкала на широких екранах */
   @media (min-width: 1100px) {
@@ -57,7 +64,36 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
     .roadmap--compact .roadmap__marker { justify-content: flex-start; height: 22px; }
     .roadmap--compact .roadmap__marker::before { top: 11px; bottom: auto; left: 18px; right: -20px; width: auto; height: 1px; }
     .roadmap--compact .roadmap__step:last-child .roadmap__marker::before { display: block; right: 0; background: repeating-linear-gradient(to right, var(--line-strong) 0 4px, transparent 4px 8px); }
-    .roadmap--compact .roadmap__title { font-size: var(--fs-base); flex-direction: column; gap: 4px; }
+    .roadmap--compact .roadmap__title { font-size: var(--fs-base); flex-direction: column; align-items: stretch; gap: 4px; }
     .roadmap--compact .roadmap__text { font-size: 13px; }
+  }
+
+  /* Згортання: опис видно лише в пункті під курсором (або у фокусі з клавіатури).
+     На сенсорних і вузьких екранах описи показані завжди. */
+  @media (hover: hover) and (min-width: 768px) {
+    .roadmap--collapsible .roadmap__step { cursor: default; outline: none; }
+    .roadmap--collapsible .roadmap__more {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.45s var(--ease), opacity 0.3s var(--ease);
+    }
+    .roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) .roadmap__more { grid-template-rows: 1fr; opacity: 1; transition-delay: 0.05s, 0.15s; }
+    .roadmap--collapsible .roadmap__title { transition: color 0.25s; }
+    .roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) .roadmap__title { color: var(--accent); }
+    .roadmap--collapsible .roadmap__marker span { transition: transform 0.3s var(--ease); }
+    .roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) .roadmap__marker span { transform: rotate(45deg) scale(1.25); }
+    .roadmap--collapsible .roadmap__step:focus-visible .roadmap__title { text-decoration: underline; text-underline-offset: 4px; }
+  }
+  /* На широких екранах пункт під курсором ще й розширюється по горизонталі */
+  @media (hover: hover) and (min-width: 1100px) {
+    .roadmap--compact.roadmap--collapsible { display: flex; }
+    .roadmap--compact.roadmap--collapsible .roadmap__step {
+      flex: 1 1 0;
+      min-width: 0;
+      /* зберігаємо плавну появу блоку (data-reveal) і додаємо розширення */
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), flex-grow 0.5s var(--ease);
+      transition-delay: calc(var(--d, 0) * 80ms), calc(var(--d, 0) * 80ms), 0s;
+    }
+    .roadmap--compact.roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) { flex-grow: 2.2; }
   }
 </style>
