@@ -76,7 +76,7 @@ await writeFile(pub('favicon.ico'), Buffer.concat([header, png]));
 const renderB64 = (await readFile(path.join(root, 'src/assets/images/aevum-edge-render.jpg'))).toString('base64');
 const og = {
   uk: { eyebrow: 'AEVUM EDGE · РОБОТИЗОВАНА ПОДАЧА ПЛИТ', title: 'Верстат не повинен чекати на людину', sub: 'Доступна роботизація для меблевого виробництва' },
-  en: { eyebrow: 'AEVUM EDGE · ROBOTIC PANEL FEEDING', title: 'Machines shouldn’t wait for people', sub: 'Accessible robotics for furniture manufacturing' },
+  en: { eyebrow: 'AEVUM EDGE · ROBOTIC PANEL FEEDING', title: 'Machines shouldn’t wait for people', sub: 'Affordable robotics for furniture manufacturing' },
 };
 for (const [lang, o] of Object.entries(og)) {
   const html = `

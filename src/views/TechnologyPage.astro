@@ -106,7 +106,7 @@ const layerCodes = ['L3', 'L2', 'L1'];
     font-weight: 300;
     letter-spacing: -0.04em;
     line-height: 1;
-    color: var(--line-strong);
+    color: var(--faint-text);
     margin-bottom: 20px;
     transition: color 0.3s var(--ease);
   }
@@ -125,8 +125,9 @@ const layerCodes = ['L3', 'L2', 'L1'];
   @media (min-width: 900px) { .layer { grid-template-columns: 80px 1fr 1.4fr; align-items: center; } }
   .layer--0 { margin-inline: 0 0; background: var(--ink); color: var(--on-ink); }
   .layer--0 .layer__text { color: color-mix(in srgb, var(--on-ink) 72%, var(--ink)); }
-  .layer--1 { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  .layer--1 .layer__text { color: #dfe6ff; }
+  .layer--1 { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
+  .layer--1 .layer__text { color: #fff; }
+  .layer--1 .layer__code { opacity: 1; }
   .layer__code { font-size: 13px; opacity: 0.8; }
   .layer__title { font-size: var(--fs-lg); }
   .layer__text { color: var(--muted); font-size: var(--fs-sm); grid-column: 2; }

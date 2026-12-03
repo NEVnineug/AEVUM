@@ -132,7 +132,7 @@ const art: string[][] = [
   .st { display: grid; gap: 12px; }
 
   /* Ілюстрації */
-  .st__stage { position: relative; aspect-ratio: 160 / 80; color: var(--ink); margin: 4px 0 2px; }
+  .st__stage { position: relative; aspect-ratio: 160 / 80; color: var(--ink); margin: 4px auto 2px; width: 100%; max-width: 320px; }
   .st__art { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.45s var(--ease); }
   .st__art path { stroke-dasharray: 1; stroke-dashoffset: 0; }
   .st__art.is-active { opacity: 1; }
@@ -148,10 +148,10 @@ const art: string[][] = [
   .st__title { font-weight: 650; font-size: var(--fs-md); letter-spacing: -0.01em; line-height: 1.25; }
 
   /* Сегменти етапів */
-  .st__bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px; }
+  .st__bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: -2px; }
   .st__seg {
     position: relative;
-    height: 16px;
+    height: 28px;
     padding: 0;
     border: 0;
     background: none;
@@ -160,18 +160,18 @@ const art: string[][] = [
   .st__seg::before {
     content: '';
     position: absolute;
-    left: 0; right: 0; top: 7px;
+    left: 0; right: 0; top: 13px;
     height: 2px;
     background: var(--line-strong);
     transition: height 0.2s, top 0.2s;
   }
   .st__seg--done::before { background: var(--ink); }
   .st__seg--progress::before { background: var(--signal); }
-  .st__seg:hover::before, .st__seg.is-active::before { top: 6px; height: 4px; }
+  .st__seg:hover::before, .st__seg.is-active::before { top: 12px; height: 4px; }
   .st__seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .st__fill {
     position: absolute;
-    left: 0; right: 0; top: 6px;
+    left: 0; right: 0; top: 12px;
     height: 4px;
     background: var(--accent);
     transform: scaleX(0);
@@ -189,7 +189,7 @@ const art: string[][] = [
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 6px;
+    min-height: 32px;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.1em;

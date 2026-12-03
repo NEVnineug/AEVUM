@@ -21,18 +21,19 @@ const fields = [
 ];
 ---
 <div class="calc" data-calc data-locale={localeLabels[lang].htmlLang}>
-  <form class="calc__form" onsubmit="return false" aria-label={c.title}>
+  <div class="calc__form" role="group" aria-label={c.title}>
     {fields.map((f) => (
-      <label class="calc__field">
-        <span class="calc__label">
+      <div class="calc__field">
+        <label class="calc__label" for={`calc-${lang}-${f.id}`}>
           {f.label}
           {f.hint && <small>{f.hint}</small>}
-        </span>
+        </label>
         <span class="calc__input-wrap">
-          <button type="button" class="calc__step" data-step="-1" aria-label="−" tabindex="-1">−</button>
+          <button type="button" class="calc__step" data-step="-1" aria-label={`${t.common.decrease}: ${f.label}`} tabindex="-1">−</button>
           <input
             type="number"
             inputmode="decimal"
+            id={`calc-${lang}-${f.id}`}
             name={f.id}
             value={f.value}
             min={f.min}
@@ -40,17 +41,17 @@ const fields = [
             step={f.step}
             data-calc-input
           />
-          <button type="button" class="calc__step" data-step="1" aria-label="+" tabindex="-1">+</button>
+          <button type="button" class="calc__step" data-step="1" aria-label={`${t.common.increase}: ${f.label}`} tabindex="-1">+</button>
         </span>
-      </label>
+      </div>
     ))}
-    <label class="calc__field calc__field--full">
-      <span class="calc__label">{c.fields.currency}</span>
-      <select name="currency" data-calc-input class="calc__select">
+    <div class="calc__field calc__field--full">
+      <label class="calc__label" for={`calc-${lang}-currency`}>{c.fields.currency}</label>
+      <select id={`calc-${lang}-currency`} name="currency" data-calc-input class="calc__select">
         {currencies.map((cur) => <option value={cur} selected={cur === c.defaults.currency}>{cur}</option>)}
       </select>
-    </label>
-  </form>
+    </div>
+  </div>
 
   <div class="calc__results" aria-live="polite">
     <div class="calc__result calc__result--main">
@@ -164,7 +165,12 @@ const fields = [
     const locale = root.dataset.locale || 'uk';
     const inputs = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-calc-input]')];
     const get = (n: string) => inputs.find((i) => i.name === n)!;
-    const num = (n: string) => Math.max(0, Number((get(n) as HTMLInputElement).value) || 0);
+    const num = (n: string) => {
+      const el = get(n) as HTMLInputElement;
+      const v = Number(el.value) || 0;
+      const max = el.max === '' ? Infinity : Number(el.max);
+      return Math.min(max, Math.max(0, v));
+    };
     const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
     const bar = root.querySelector<HTMLElement>('[data-out-bar]')!;
 

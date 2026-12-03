@@ -26,7 +26,7 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
     <section class="sheet">
       <header class="sheet__top">
         <Logo variant="horizontal" class="sheet__logo" />
-        <span class="mono">{t.brochure.title.split('—')[1]?.trim().toUpperCase()} · {new Date().getFullYear()}</span>
+        <span class="mono">{t.brochure.title.split('—')[1]?.trim().toUpperCase()} · {new Date().getFullYear()} · 01 / 02</span>
       </header>
 
       <div class="cover">
@@ -95,9 +95,11 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
         <div>
           <h2 class="h2"><span class="mono">06</span>{p.specs.title}</h2>
           <table class="specs">
-            {p.specs.rows.filter((r) => !r.pending).map((r) => (
-              <tr><th>{r.k}</th><td>{r.v}</td></tr>
-            ))}
+            <tbody>
+              {p.specs.rows.filter((r) => !r.pending).map((r) => (
+                <tr><th>{r.k}</th><td>{r.v}</td></tr>
+              ))}
+            </tbody>
           </table>
           <p class="foot-note">{p.specs.note}</p>
         </div>
@@ -118,7 +120,7 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
         </div>
         <ul>
           <li>{c.email}</li>
-          <li>{c.phone}</li>
+          <li class="nowrap">{c.phone.replace(/ /g, '\u00a0')}</li>
           {c.telegram && <li>t.me/{c.telegram}</li>}
           <li>{host}{localizePath('/contact', lang)}</li>
         </ul>

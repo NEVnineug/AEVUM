@@ -11,5 +11,5 @@ export type Locale = (typeof locales)[number];
 
 export const localeLabels: Record<Locale, { short: string; name: string; htmlLang: string; og: string }> = {
   uk: { short: 'UA', name: 'Українська', htmlLang: 'uk', og: 'uk_UA' },
-  en: { short: 'EN', name: 'English', htmlLang: 'en', og: 'en_US' },
+  en: { short: 'EN', name: 'English', htmlLang: 'en', og: 'en_GB' },
 };

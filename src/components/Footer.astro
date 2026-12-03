@@ -39,7 +39,7 @@ const links = [
         <p class="site-footer__h">{t.footer.contactTitle}</p>
         <ul>
           <li><a href={`mailto:${c.email}`}><Icon name="mail" size={16} />{c.email}</a></li>
-          <li><a href={`tel:${c.phoneHref}`}><Icon name="phone" size={16} />{c.phone}</a></li>
+          <li><a href={`tel:${c.phoneHref}`}><Icon name="phone" size={16} /><span class="nowrap">{c.phone.replace(/ /g, '\u00a0')}</span></a></li>
           {c.telegram && <li><a href={`https://t.me/${c.telegram}`} target="_blank" rel="noopener"><Icon name="telegram" size={16} />@{c.telegram}</a></li>}
           {c.linkedin && <li><a href={c.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" size={16} />LinkedIn</a></li>}
           <li><span><Icon name="pin" size={16} />{t.common.locationValue}</span></li>
@@ -98,9 +98,9 @@ const links = [
     color: var(--dark-muted);
     margin-bottom: 18px;
   }
-  .site-footer__col ul { display: grid; gap: 12px; font-size: var(--fs-sm); }
-  .site-footer__col a, .site-footer__col span { display: inline-flex; align-items: center; gap: 10px; color: #e9eaec; transition: color 0.2s; }
-  .site-footer__col a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .site-footer__col ul { display: grid; gap: 4px; font-size: var(--fs-sm); }
+  .site-footer__col a:not(.btn), .site-footer__col span { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; color: #e9eaec; transition: color 0.2s; }
+  .site-footer__col a:not(.btn):hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
   .site-footer__col :global(svg) { color: var(--dark-muted); }
   .site-footer__cta { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
   .site-footer__dl { font-size: var(--fs-sm); color: var(--dark-muted) !important; }
@@ -121,8 +121,10 @@ const links = [
     width: 18px; height: 12px;
     background: linear-gradient(#0057b7 50%, #ffd700 50%);
   }
-  .site-footer__legal { display: flex; gap: 24px; align-items: center; }
+  .site-footer__legal { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+  .site-footer__legal a { display: inline-flex; align-items: center; min-height: 32px; }
   .site-footer__legal a:hover { color: #fff; }
-  .site-footer__langs { display: inline-flex; gap: 10px; font-family: var(--font-mono); font-size: 12px; }
+  .site-footer__langs { display: inline-flex; gap: 2px; font-family: var(--font-mono); font-size: 12px; }
+  .site-footer__langs a { min-width: 32px; justify-content: center; }
   .site-footer__langs a.is-active { color: #fff; }
 </style>

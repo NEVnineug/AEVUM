@@ -13,7 +13,7 @@ const c = site.contacts;
 
 const direct = [
   { icon: 'mail', label: t.common.email, value: c.email, href: `mailto:${c.email}` },
-  { icon: 'phone', label: t.common.phone, value: c.phone, href: `tel:${c.phoneHref}` },
+  { icon: 'phone', label: t.common.phone, value: c.phone.replace(/ /g, '\u00a0'), href: `tel:${c.phoneHref}` },
   ...(c.telegram ? [{ icon: 'telegram', label: t.common.telegram, value: '@' + c.telegram, href: `https://t.me/${c.telegram}` }] : []),
   ...(c.linkedin ? [{ icon: 'linkedin', label: t.common.linkedin, value: 'AEVUM', href: c.linkedin }] : []),
   { icon: 'pin', label: t.common.location, value: t.common.locationValue, href: '' },
@@ -48,7 +48,7 @@ const direct = [
                 <div>
                   <span class="direct__label">{d.label}</span>
                   {d.href ? (
-                    <a href={d.href} target={d.href.startsWith('http') ? '_blank' : undefined} rel={d.href.startsWith('http') ? 'noopener' : undefined}>{d.value}</a>
+                    <a class:list={[{ nowrap: d.icon === 'phone' }]} href={d.href} target={d.href.startsWith('http') ? '_blank' : undefined} rel={d.href.startsWith('http') ? 'noopener' : undefined}>{d.value}</a>
                   ) : (
                     <span>{d.value}</span>
                   )}
@@ -118,7 +118,7 @@ const direct = [
     color: #fff;
     transition: background-color 0.2s;
   }
-  .contact__pdf:hover { background: var(--accent); }
+  .contact__pdf:hover { background: var(--accent-fill); }
   .contact__pdf strong { display: block; font-size: var(--fs-sm); }
   .contact__pdf small { color: #aab0b8; font-size: 11px; letter-spacing: 0.08em; }
   .contact__pdf:hover small { color: #dfe6ff; }

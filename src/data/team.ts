@@ -50,7 +50,7 @@ export const team: TeamMember[] = [
   {
     placeholder: true,
     name: { uk: 'Ім’я Прізвище', en: 'Name Surname' },
-    role: { uk: 'Головний інженер з робототехніки', en: 'Lead Robotics Engineer' },
+    role: { uk: 'Провідний інженер з робототехніки', en: 'Lead Robotics Engineer' },
     bio: {
       uk: 'Механіка, кінематика та конструкція роботизованої системи.',
       en: 'Mechanics, kinematics and design of the robotic system.',

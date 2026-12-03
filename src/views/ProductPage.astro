@@ -39,7 +39,7 @@ const quick = [
           <a class="btn btn--ghost" href={site.downloads[lang]} download><Icon name="download" />{t.common.downloadPdf}</a>
         </div>
       </div>
-      <aside class="phero__facts" data-reveal style="--d:3">
+      <aside class="phero__facts" data-reveal style="--d:3" aria-label={p.hero.title}>
         <dl>
           {quick.map((q) => (
             <div class="phero__fact">
@@ -135,11 +135,11 @@ const quick = [
             ))}
           </tbody>
         </table>
-        <aside class="specs__aside">
+        <div class="specs__aside">
           <p class="note">{p.specs.note}</p>
           <a class="btn btn--ghost btn--block" href={site.downloads[lang]} download><Icon name="download" />{t.common.downloadPdf}</a>
           <a class="btn btn--block" href={L('/contact') + '?type=quote#form'}>{t.common.getProposal}<Icon name="arrow" /></a>
-        </aside>
+        </div>
       </div>
     </div>
   </section>

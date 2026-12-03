@@ -8,7 +8,7 @@ const en: Dict = {
   meta: {
     siteName: 'AEVUM',
     defaultDescription:
-      'AEVUM is a Ukrainian technology company developing accessible robotic systems for furniture manufacturing. AEVUM Edge automatically feeds panels into the edgebanding machine.',
+      'AEVUM is a Ukrainian technology company developing affordable robotic systems for furniture manufacturing. AEVUM Edge automatically feeds panels into edgebanding machines.',
   },
 
   nav: {
@@ -20,7 +20,7 @@ const en: Dict = {
     menu: 'Menu',
     close: 'Close',
     demo: 'Request a demo',
-    skip: 'Skip to content',
+    skip: 'Skip to main content',
     language: 'Language',
     theme: 'Colour theme',
     themeDark: 'Dark theme',
@@ -35,14 +35,17 @@ const en: Dict = {
     becomePilot: 'Become a pilot partner',
     getProposal: 'Get a proposal',
     more: 'Learn more',
+    decrease: 'Decrease',
+    increase: 'Increase',
+    stageValue: 'Prototype',
     conceptNote: 'Concept visualisation. The final design may differ.',
     targetNote: 'Target figure — to be validated in real production environments.',
     status: {
       done: 'Completed',
       progress: 'In progress',
-      next: 'Next step',
+      next: 'Next stage',
       planned: 'Planned',
-      future: 'Outlook',
+      future: 'Future',
     },
     email: 'Email',
     phone: 'Phone',
@@ -55,7 +58,7 @@ const en: Dict = {
   },
 
   footer: {
-    tagline: 'Accessible robotics for furniture manufacturing.',
+    tagline: 'Affordable robotics for furniture manufacturing.',
     navTitle: 'Navigation',
     contactTitle: 'Contact',
     madeIn: 'Engineered in Ukraine',
@@ -75,12 +78,12 @@ const en: Dict = {
     seo: {
       title: 'AEVUM — robotic panel feeding for edgebanding machines',
       description:
-        'AEVUM develops accessible robotic systems for furniture manufacturers. AEVUM Edge automatically feeds chipboard and MDF panels into the edgebander, reducing downtime and dependence on manual labour.',
+        'AEVUM builds affordable robotics for furniture plants. AEVUM Edge automates feeding particleboard and MDF panels into edgebanding machines.',
     },
     hero: {
       eyebrow: 'AEVUM Edge · Robotic panel feeding',
       title: 'Machines shouldn’t wait for people',
-      lead: 'AEVUM develops accessible robotic systems for furniture manufacturing. Our first product, AEVUM Edge, automatically feeds chipboard and MDF panels into the edgebanding machine — keeping your equipment running without interruption.',
+      lead: 'AEVUM develops affordable robotic systems for furniture manufacturing. Our first product, AEVUM Edge, automatically feeds particleboard and MDF panels into the edgebanding machine — so your machines can keep running without waiting for an operator.',
       stage: 'Stage: prototype · now accepting pilot partners',
       annotations: {
         gripper: 'Vacuum gripper',
@@ -90,19 +93,19 @@ const en: Dict = {
       },
     },
     stats: [
-      { value: '5–10×', label: 'lower cost of robotics and integration — our target benchmark' },
-      { value: '6–8 mo', label: 'target payback period for the manufacturer’s investment' },
-      { value: 'PB · MDF', label: 'particleboard, MDF and other furniture sheet materials' },
+      { value: '5–10×', label: 'lower robotics and integration cost than typical industrial solutions — our target' },
+      { value: '6–8 months', label: 'target payback period for the manufacturer’s investment' },
+      { value: 'MFC · MDF', label: 'melamine-faced chipboard, MDF and other furniture sheet materials' },
     ],
     problem: {
       index: '01',
       label: 'The problem',
       title: 'Expensive equipment sits idle because of manual handling',
-      lead: 'In most furniture plants, machine throughput is limited not by the machine itself, but by whether someone is standing next to it. We have studied real production processes — and we see the same constraints again and again.',
+      lead: 'In many furniture plants, machine throughput is limited not by the machine itself, but by whether someone is standing next to it. We have studied real production processes — and we see the same constraints again and again.',
       items: [
         {
           title: 'Machine downtime',
-          text: 'The edgebander stops whenever there is no one at the infeed: breaks, shift changes, staff being moved between work areas.',
+          text: 'The edgebanding machine stops whenever there is no one at the infeed: breaks, shift changes, staff being moved between work areas.',
         },
         {
           title: 'Dependence on manual labour',
@@ -122,12 +125,12 @@ const en: Dict = {
       index: '02',
       label: 'The solution',
       title: 'AEVUM Edge — a robot that loads your machine',
-      lead: 'A compact robotic system installed at the edgebander’s infeed picks a panel from the stack with a vacuum gripper and feeds it into the machine at a pace that matches its capacity.',
+      lead: 'A compact robotic system installed at the edgebanding machine’s infeed picks a panel from the stack with a vacuum gripper and feeds it into the machine at a pace that matches its capacity.',
       points: [
         'Automatic feeding of particleboard, MDF and other sheet materials',
-        'Vacuum suction gripping — no damage to the decorative surface',
+        'Vacuum suction gripping designed to protect the decorative surface',
         'Working area adapts to your production layout',
-        'Integration with production equipment and plant software',
+        'Synchronisation with the machine; data exchange with plant software on the roadmap',
       ],
     },
     benefits: {
@@ -135,7 +138,7 @@ const en: Dict = {
       label: 'Benefits',
       title: 'What your production gains',
       items: [
-        { icon: 'gauge', title: 'Higher productivity', text: 'Less machine downtime caused by the absence of an operator at the infeed.' },
+        { icon: 'gauge', title: 'Higher productivity', text: 'Less machine downtime caused by no one being at the infeed.' },
         { icon: 'users', title: 'Optimised staffing', text: 'Fewer people needed to run each work area — and more of them available for skilled tasks.' },
         { icon: 'flow', title: 'Continuous production', text: 'Steady material supply that matches the machine’s capacity, shift after shift.' },
         { icon: 'coins', title: 'Lower operating costs', text: 'Reduced spending on manual labour and internal logistics.' },
@@ -174,7 +177,7 @@ const en: Dict = {
     },
     cta: {
       title: 'Let’s talk about automating your work area',
-      text: 'Send us a request — we’ll get in touch to understand your process and propose a configuration. Pricing is individual and depends on your plant’s needs.',
+      text: 'Send us a request — we’ll get in touch to understand your process and propose a configuration. Pricing is tailored to each project and depends on your plant’s needs.',
     },
   },
 
@@ -183,13 +186,13 @@ const en: Dict = {
     seo: {
       title: 'AEVUM Edge — robotic panel feeding system | AEVUM',
       description:
-        'AEVUM Edge is a robotic handling system that automatically feeds particleboard and MDF panels into edgebanding machines. Operating principle, components, specifications, integration.',
+        'AEVUM Edge: a robotic system that feeds particleboard and MDF panels into edgebanding machines. Operating principle, components, specifications, integration.',
     },
     hero: {
       eyebrow: 'Product',
       title: 'AEVUM Edge',
       subtitle: 'Robotic system for automatic feeding of furniture panels into edgebanding machines',
-      lead: 'AEVUM Edge automates the loading of panels into the machine and reduces production’s dependence on manual labour and on downtime caused by the absence of an operator at the infeed.',
+      lead: 'AEVUM Edge automates loading panels into the machine, reducing reliance on manual labour and cutting downtime when no one is at the infeed.',
       pilotCall: 'Now accepting pilot partners',
       stagesNav: 'Development stages',
     },
@@ -198,22 +201,22 @@ const en: Dict = {
       label: 'System overview',
       title: 'One module — the complete feeding cycle',
       paragraphs: [
-        'AEVUM Edge is a robotic handling system installed at the infeed of an edgebanding machine. It picks a panel from the stack, transfers it and places it on the infeed conveyor — with no operator involved.',
+        'AEVUM Edge is a robotic handling system installed at the infeed of an edgebanding machine. It picks a panel from the stack, transfers it and places it on the infeed conveyor — with no manual handling.',
         'The system is designed as a compact module that adapts to the layout of each specific work area. Our principle is automation without rebuilding the shop floor: the system works alongside your existing equipment.',
-        'Going forward, AEVUM Edge will be able to identify parts, track order completion, control feeding sequence and integrate with other production processes.',
+        'Going forward, AEVUM Edge will be able to identify parts, track order completion, control the feeding sequence and integrate with other production processes.',
       ],
     },
     explorer: {
       index: '02',
-      label: 'Design',
+      label: 'Anatomy',
       title: 'Key system modules',
-      lead: 'Tap a point on the image to learn about each module.',
+      lead: 'Select a point on the image to learn about each module.',
       hotspots: [
-        { id: 'gripper', title: 'Vacuum gripper', text: 'A set of suction cups holds flat workpieces securely without damaging the decorative surface.' },
-        { id: 'sensor', title: 'Sensor unit', text: 'A camera and sensors detect the panel position. Next: reading QR codes and barcodes for part identification.' },
-        { id: 'arm', title: 'Horizontal axis', text: 'Transfers the panel from the stack to the machine and positions it precisely above the conveyor.' },
+        { id: 'gripper', title: 'Vacuum gripper', text: 'A set of suction cups holds flat workpieces; the gripper is designed not to damage the decorative surface.' },
+        { id: 'sensor', title: 'Sensor unit', text: 'A camera and sensors detect the panel position. Planned: reading QR codes and barcodes for part identification.' },
+        { id: 'arm', title: 'Manipulator', text: 'Transfers the panel from the stack to the machine and positions it precisely above the conveyor.' },
         { id: 'axis', title: 'Vertical Z-axis', text: 'Raises and lowers the gripper — from the top of the stack to the feeding level.' },
-        { id: 'control', title: 'Control unit', text: 'An on-board computer and drive controller manage motion, sensors and emergency states.' },
+        { id: 'control', title: 'Control unit', text: 'An on-board computer and drive controller manage motion and sensors and handle emergency states.' },
         { id: 'base', title: 'Support base', text: 'A rigid base with adjustable feet for installation next to the machine.' },
         { id: 'feed', title: 'Infeed zone', text: 'The panel is placed on the edgebanding machine’s infeed conveyor.' },
         { id: 'stack', title: 'Material stack', text: 'A pallet of particleboard, MDF or other sheet materials.' },
@@ -224,7 +227,7 @@ const en: Dict = {
       label: 'Operating principle',
       title: 'How AEVUM Edge feeds panels',
       steps: [
-        { title: 'Preparation', text: 'A pallet with a stack of panels is placed in the working area. The operator selects a job on the control panel.' },
+        { title: 'Preparation', text: 'A pallet with a stack of panels is placed in the working area. The operator selects a job on the operator panel.' },
         { title: 'Position detection', text: 'Sensors detect the stack height and the position of the top panel.' },
         { title: 'Pick', text: 'The Z-axis lowers the vacuum gripper; the suction cups secure the panel.' },
         { title: 'Transfer', text: 'The manipulator moves the panel to the machine and orients it for feeding.' },
@@ -247,7 +250,7 @@ const en: Dict = {
         {
           title: 'Mechanics',
           items: [
-            { title: 'Base platform', text: 'Stationary or mobile — moving between 2–4 working positions.' },
+            { title: 'Base platform', text: 'Stationary, or mobile and moving between 2–4 workstations.' },
             { title: 'SCARA-type manipulator', text: 'Horizontal movement and rotation of the part.' },
             { title: 'Vertical Z-axis', text: 'Raising and lowering the gripper.' },
             { title: 'Vacuum gripper', text: 'Picking flat workpieces with suction cups.' },
@@ -264,7 +267,7 @@ const en: Dict = {
           title: 'Control',
           items: [
             { title: 'On-board computer', text: 'Main computing module: cycle logic, planning, communication.' },
-            { title: 'Drive controller', text: 'Control of motors, sensors and emergency states.' },
+            { title: 'Drive controller', text: 'Motor and sensor control, emergency-state handling.' },
             { title: 'Operator panel', text: 'Touchscreen for starting jobs and monitoring operation.' },
           ],
         },
@@ -282,9 +285,9 @@ const en: Dict = {
         { k: 'Materials', v: 'Particleboard, MDF and other furniture sheet materials' },
         { k: 'Gripping method', v: 'Vacuum system with suction cups' },
         { k: 'Working area', v: 'Adapts to the configuration of the production area' },
-        { k: 'Integration', v: 'Interaction with plant equipment and software' },
-        { k: 'Part identification', v: 'Planned functionality', future: true },
-        { k: 'Order tracking', v: 'Planned functionality', future: true },
+        { k: 'Integration', v: 'Synchronisation with the edgebanding machine; data exchange with plant software (ERP/MES) on the roadmap' },
+        { k: 'Part identification', v: 'Future feature', future: true },
+        { k: 'Order tracking', v: 'Future feature', future: true },
         { k: 'Payload', v: '', pending: true },
         { k: 'Cycle time', v: '', pending: true },
         { k: 'Positioning accuracy', v: '', pending: true },
@@ -297,9 +300,9 @@ const en: Dict = {
       label: 'Integration',
       title: 'Works with your production, not instead of it',
       items: [
-        { icon: 'link', title: 'Production equipment', text: 'Synchronised with the edgebander: feeds a panel when the machine is ready to accept it.' },
-        { icon: 'cpu', title: 'Software', text: 'Data exchange with plant systems. ERP/MES integration is on the development roadmap.' },
-        { icon: 'scan', title: 'Part identification', text: 'Reading QR codes and barcodes to track parts and orders — planned functionality.' },
+        { icon: 'link', title: 'Production equipment', text: 'Synchronised with the edgebanding machine: feeds a panel when the machine is ready to accept it.' },
+        { icon: 'cpu', title: 'Software', text: 'Data exchange with plant systems, including ERP/MES, is on the development roadmap.' },
+        { icon: 'scan', title: 'Part identification', text: 'Reading QR codes and barcodes to track parts and orders — a future feature.' },
         { icon: 'layers', title: 'Adjacent processes', text: 'The architecture lays the groundwork for automating neighbouring operations and areas.' },
       ],
     },
@@ -307,14 +310,14 @@ const en: Dict = {
       index: '07',
       label: 'Estimate',
       title: 'What does manual feeding cost your plant?',
-      lead: 'Enter the parameters of your work area to estimate the current cost of feeding panels by hand and the time your machines lose while waiting for an operator.',
+      lead: 'Enter the parameters of your work area to estimate the current cost of feeding panels by hand and the time your machines lose when no one is at the infeed.',
       fields: {
         machines: 'Number of edgebanding machines',
         shifts: 'Shifts per day',
         workers: 'Feeding operators (per machine per shift)',
         cost: 'Fully loaded monthly cost per operator',
         costHint: 'salary + taxes and contributions',
-        downtime: 'Downtime due to absent operator, min per shift',
+        downtime: 'Downtime with no one at the infeed, min per 8-hour shift',
         days: 'Working days per year',
         currency: 'Currency',
       },
@@ -324,8 +327,8 @@ const en: Dict = {
         share: 'Share of working time lost to downtime',
         perMachine: 'per machine',
       },
-      disclaimer: 'This estimate is indicative and does not constitute a commercial offer. We will prepare a precise assessment of impact and payback for your plant individually.',
-      cta: 'Get an individual estimate',
+      disclaimer: 'This estimate is indicative and is not a commercial offer. We will prepare a detailed impact and payback assessment tailored to your plant.',
+      cta: 'Get a tailored estimate',
       defaults: { cost: 1800, currency: 'EUR' },
     },
     future: {
@@ -353,7 +356,7 @@ const en: Dict = {
       ],
     },
     cta: {
-      title: 'Want to see AEVUM Edge in action?',
+      title: 'Want to see the AEVUM Edge prototype?',
       text: 'Request a demo or download the product overview. We’ll walk you through the system’s capabilities and discuss your work area.',
     },
   },
@@ -361,14 +364,14 @@ const en: Dict = {
   /* ------------------------------------------------------------------ */
   technology: {
     seo: {
-      title: 'Technology — robotics and automation for furniture production | AEVUM',
+      title: 'Technology — robotics for furniture production | AEVUM',
       description:
         'AEVUM technology areas: robotic systems, production process automation, intelligent control and software for furniture manufacturing.',
     },
     hero: {
       eyebrow: 'Technology',
-      title: 'Engineering that works on a real shop floor',
-      lead: 'We combine mechanics, sensing and software to make robotics accessible to furniture manufacturers of any size.',
+      title: 'Engineering for the real shop floor',
+      lead: 'We combine mechanics, sensing and software to make robotics affordable not only for large plants.',
     },
     areas: {
       index: '01',
@@ -397,7 +400,7 @@ const en: Dict = {
           icon: 'compass',
           title: 'Future directions',
           text: 'Growing the platform from a single operation to a connected production flow.',
-          points: ['Part-level order tracking', 'Sorting and buffering', 'ERP / MES integration', 'Product variants for other processes'],
+          points: ['Part-level order tracking', 'Sorting and buffering', 'ERP/MES integration', 'Product variants for other processes'],
         },
       ],
     },
@@ -406,7 +409,7 @@ const en: Dict = {
       label: 'Principles',
       title: 'AEVUM engineering principles',
       items: [
-        { title: 'Accessibility', text: 'Our goal is to cut the cost of robots and their integration by 5–10× compared with conventional industrial solutions.' },
+        { title: 'Affordability', text: 'Our goal is to cut the cost of robots and their integration by 5–10× compared with typical industrial solutions.' },
         { title: 'Fast payback', text: 'We design for an investment payback of roughly 6–8 months. This is a target that we will validate in real production environments.' },
         { title: 'Compatibility', text: 'The system works alongside existing equipment and doesn’t require rebuilding the shop floor.' },
         { title: 'Modularity', text: 'From a single work area to adjacent processes — without replacing the base platform.' },
@@ -439,7 +442,7 @@ const en: Dict = {
     },
     hero: {
       eyebrow: 'Company',
-      title: 'Making robotics accessible to furniture manufacturing',
+      title: 'Making robotics affordable for furniture manufacturing',
       lead: 'AEVUM is a Ukrainian technology company developing robotic systems and solutions for automating furniture production.',
     },
     mission: {
@@ -457,7 +460,7 @@ const en: Dict = {
       items: [
         { title: 'We start on the shop floor', text: 'We study furniture plants, talk to their people and analyse real processes and pain points before we design anything.' },
         { title: 'We iterate with prototypes', text: 'We test ideas in hardware as early as possible: from CAD designs to a working mechanism.' },
-        { title: 'We test with partners', text: 'The final system is validated directly in furniture production together with our pilot partners.' },
+        { title: 'We test with partners', text: 'The final system will be validated directly in furniture production together with our pilot partners.' },
         { title: 'We speak in numbers', text: 'We set measurable goals — cost, payback, productivity — and publish only verified results.' },
       ],
     },
@@ -465,7 +468,7 @@ const en: Dict = {
       index: '03',
       label: 'Team',
       title: 'The people behind AEVUM',
-      lead: 'Engineers and entrepreneurs who combine robotics, software and a deep understanding of furniture production.',
+      lead: 'Engineers and entrepreneurs combining robotics, software and an understanding of furniture production.',
       joinTitle: 'Join the team',
       joinText: 'We are looking for engineers who want to build robots for real production.',
       joinCta: 'Write to us',
@@ -500,12 +503,12 @@ const en: Dict = {
 
   /* ------------------------------------------------------------------ */
   roadmap: [
-    { status: 'done', title: 'Production research', text: 'Analysis of processes in furniture plants and interviews with their teams.' },
+    { status: 'done', title: 'Field research in plants', text: 'Analysis of processes in furniture plants and interviews with their teams.' },
     { status: 'done', title: 'Concept & CAD', text: 'First 3D models, CAD designs and drawings of the robotic system.' },
     { status: 'done', title: 'Initial prototype', text: 'The first prototype of the robotic mechanism has been built.' },
     { status: 'progress', title: 'Complete system', text: 'Developing the system for in-plant testing and its full 3D visualisation.' },
     { status: 'next', title: 'Pilot testing', text: 'Testing directly in a furniture plant together with partners.' },
-    { status: 'planned', title: 'Production version', text: 'Publication of verified specifications, first commercial deployments.' },
+    { status: 'planned', title: 'Commercial version', text: 'Publication of verified specifications, first commercial deployments.' },
     { status: 'future', title: 'Product family', text: 'Part identification, order tracking and variants for other processes.' },
   ],
 
@@ -521,11 +524,11 @@ const en: Dict = {
       title: 'Tell us about your production',
       lead: 'Send us a request — we’ll get in touch to clarify the details and suggest the next step: a demo, a consultation or an individual proposal.',
     },
-    direct: 'Direct contacts',
+    direct: 'Contact details',
     next: {
       title: 'What happens next',
       steps: [
-        'We get in touch and clarify your task.',
+        'We get in touch and clarify your requirements.',
         'We discuss your work area, equipment and materials.',
         'We propose a format: a demo, a pilot or an individual proposal.',
       ],
@@ -552,7 +555,7 @@ const en: Dict = {
     machines: 'Number of edgebanding machines',
     machinesOptions: ['—', '1', '2–3', '4–10', '10+'],
     message: 'Message',
-    messagePlaceholder: 'Briefly describe your work area, materials and task',
+    messagePlaceholder: 'Briefly describe your work area, materials and requirements',
     consent: 'I agree to the processing of my personal data in accordance with the',
     consentLink: 'privacy policy',
     submit: 'Send request',
@@ -577,13 +580,13 @@ const en: Dict = {
     title: 'Privacy policy',
     updated: 'Updated: December 2026',
     sections: [
-      { h: 'Who we are', p: ['This website is operated by AEVUM (“we”). We are the controller of the personal data you provide through this website. For any questions about data processing, contact us at {email}.'] },
-      { h: 'What data we collect', p: ['Data you voluntarily provide in the request form: name, company, job title, country, email, phone, number of machines and message text.', 'If you consent to analytics cookies — anonymised website usage data (pages viewed, referral sources, device type) via Google Analytics.'] },
+      { h: 'Who we are', p: ['This website is operated by AEVUM ([legal entity name, registration number, address]; “we”). We are the controller of the personal data you provide through this website. For any questions about data processing, contact us at {email}.'] },
+      { h: 'What data we collect', p: ['Data you voluntarily provide in the request form: name, company, job title, country, email, phone, number of machines and message text. The site language and the address of the page the request was sent from may also be submitted automatically.', 'When you visit the website, the hosting provider may automatically record technical data (IP address, browser type, time of request) in server logs to keep the site running and secure.', 'If you consent to analytics cookies — website usage data (pages viewed, referral sources, device type, approximate location) via Google Analytics. This data is linked to a pseudonymous cookie identifier and is not used to identify you.'] },
       { h: 'Purpose and legal basis', p: ['We process data to respond to your request, prepare a proposal or arrange a demo (legal basis: steps taken at your request prior to entering into a contract, and your consent).', 'Analytics data is used to improve the website, only with your consent.'] },
-      { h: 'Data sharing', p: ['We do not sell personal data. Data may be processed by our technical providers (hosting, form processing, corporate email, a messenger used for request notifications, Google Analytics) solely for the purposes described above.'] },
+      { h: 'Data sharing', p: ['We do not sell personal data. Depending on the website configuration, your request is either submitted via a form-processing service (with a notification sent to a messenger) or prepared as an email in your own mail app and delivered to our corporate mailbox through your email provider.', 'Data may be processed by our technical providers (hosting, form processing, corporate email, a messenger used for request notifications, Google Analytics) solely for the purposes described above. Some providers (including Google) may process data outside Ukraine and the EU.'] },
       { h: 'Retention', p: ['Request data is kept for as long as needed to communicate with you, but no longer than 3 years after the last contact, unless the law requires otherwise.'] },
       { h: 'Your rights', p: ['You have the right to access, rectify or erase your data, restrict or object to processing, withdraw consent and lodge a complaint with a supervisory authority. To exercise these rights, write to {email}.'] },
-      { h: 'Cookies', p: ['The website uses strictly necessary technical mechanisms (for example, remembering your cookie choice). Analytics cookies are set only after your consent. You can change your decision by clearing the site data in your browser.'] },
+      { h: 'Cookies', p: ['The website stores two technical entries in your browser’s localStorage: aevum-consent (your analytics cookie choice) and aevum-theme (your light/dark theme choice). They contain no personal data and are not sent to any server.', 'Google Analytics cookies (_ga, _ga_*) are set only after your consent and are kept for up to 2 years. You can change your decision by clearing the site data in your browser; the consent banner will then appear again.'] },
     ],
   },
 
