@@ -17,12 +17,14 @@ const t = getDict(lang);
 const h = t.home;
 const L = (p: string) => localizePath(p, lang);
 
+// Точки на фото першого екрана; below — підказка відкривається під точкою (біля верхнього краю фото)
 const annotations = [
-  { key: 'axis', x: 55.5, y: 13, side: 'right' },
-  { key: 'gripper', x: 22, y: 40, side: 'left' },
-  { key: 'feed', x: 72, y: 44, side: 'right' },
-  { key: 'stack', x: 18, y: 66, side: 'left' },
+  { key: 'axis', x: 55.5, y: 13, side: 'right', below: true },
+  { key: 'gripper', x: 18.5, y: 40, side: 'right', below: false },
+  { key: 'feed', x: 72, y: 44, side: 'right', below: false },
+  { key: 'stack', x: 18, y: 66, side: 'left', below: false },
 ] as const;
+const hotspot = (key: string) => t.product.explorer.hotspots.find((x) => x.id === key);
 ---
 <BaseLayout lang={lang} path="/" title={h.seo.title} description={h.seo.description}>
   <!-- ============ HERO ============ -->
@@ -51,12 +53,18 @@ const annotations = [
           fetchpriority="high"
           class="hero__img"
         />
-        <div class="hero__annotations" aria-hidden="true">
+        <div class="hero__annotations" data-annos>
           {annotations.map((a) => (
-            <span class:list={['anno', `anno--${a.side}`]} style={`--x:${a.x}%;--y:${a.y}%`}>
-              <span class="anno__dot"></span>
-              <span class="anno__line"></span>
-              <span class="anno__label">{(h.hero.annotations as Record<string, string>)[a.key]}</span>
+            <span class:list={['anno', `anno--${a.side}`, { 'anno--below': a.below }]} style={`--x:${a.x}%;--xn:${a.x};--y:${a.y}%`} data-anno>
+              <button type="button" class="anno__btn" aria-describedby={`anno-tip-${a.key}`} aria-expanded="false">
+                <span class="anno__dot" aria-hidden="true"></span>
+                <span class="anno__line" aria-hidden="true"></span>
+                <span class="anno__label">{(h.hero.annotations as Record<string, string>)[a.key]}</span>
+              </button>
+              <span class="anno__tip" role="tooltip" id={`anno-tip-${a.key}`}>
+                <span class="anno__tip-title">{hotspot(a.key)?.title}</span>
+                <span class="anno__tip-text">{hotspot(a.key)?.text}</span>
+              </span>
             </span>
           ))}
         </div>
@@ -251,14 +259,28 @@ const annotations = [
     color: var(--muted);
   }
 
-  .hero__annotations { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1448 / 1086; pointer-events: none; }
+  .hero__annotations { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1448 / 1086; pointer-events: none; container-type: inline-size; }
   .anno {
     position: absolute;
     left: var(--x);
     top: var(--y);
+    translate: 0 -50%; /* центр точки — на координаті --y */
+    pointer-events: auto;
+  }
+  .anno:is(:hover, :focus-within, .is-open) { z-index: 3; }
+  .anno__btn {
     display: flex;
     align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
   }
+  .anno__btn:focus-visible { outline: none; }
+  .anno__btn:focus-visible .anno__label { outline: 2px solid var(--accent); outline-offset: 2px; }
   .anno__dot {
     position: relative;
     width: 12px; height: 12px;
@@ -285,8 +307,38 @@ const annotations = [
     padding: 5px 9px;
     white-space: nowrap;
   }
-  .anno--left { flex-direction: row-reverse; }
-  .anno--left .anno__dot { order: 0; }
+  .anno--left .anno__btn { flex-direction: row-reverse; }
+  .anno__label, .anno__dot { transition: background-color 0.2s, transform 0.25s var(--ease); }
+  .anno:is(:hover, :focus-within, .is-open) .anno__label { background: var(--accent-fill); }
+  .anno:is(:hover, :focus-within, .is-open) .anno__dot { transform: scale(1.25); }
+
+  /* Підказка з поясненням: над точкою (або під нею), вирівняна за зовнішнім краєм підпису */
+  .anno__tip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    width: 270px;
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.16);
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0s 0.25s;
+  }
+  /* «місток», щоб курсор міг перейти з точки на підказку */
+  .anno__tip::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+  .anno--right .anno__tip { right: 0; }
+  .anno--left .anno__tip { left: 0; }
+  .anno--below .anno__tip { bottom: auto; top: calc(100% + 12px); transform: translateY(-6px); border-top: 1px solid var(--line); border-bottom: 2px solid var(--accent); }
+  .anno--below .anno__tip::after { top: auto; bottom: 100%; }
+  .anno:is(:hover, :focus-within, .is-open) .anno__tip { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .anno__tip-title { font-size: var(--fs-sm); font-weight: 650; color: var(--ink); }
+  .anno__tip-text { font-size: 13px; line-height: 1.5; color: var(--muted); }
   .anno { animation: anno-in 0.8s var(--ease) both; animation-delay: 0.9s; }
   .anno:nth-child(2) { animation-delay: 1.05s; }
   .anno:nth-child(3) { animation-delay: 1.2s; }
@@ -294,7 +346,13 @@ const annotations = [
   @keyframes anno-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @media (max-width: 760px) {
     .anno__line, .anno__label { display: none; }
+    .anno__btn { padding: 10px; margin: -10px; }
+    /* на вузьких екранах підказка — на всю ширину фото */
+    .anno .anno__tip { left: calc(10px - var(--xn) * 1cqw); right: auto; width: calc(100cqw - 20px); bottom: 20px; }
+    .anno--below .anno__tip { top: 20px; bottom: auto; }
+    .anno__tip::after { display: none; } /* «місток» потрібен лише для миші */
   }
+  @media (prefers-reduced-motion: reduce) { .anno__tip { transition: none; } }
 
   /* ---------- STATS ---------- */
   .stats { margin-top: clamp(48px, 6vw, 80px); }
@@ -465,6 +523,31 @@ const annotations = [
 
 <script>
   import { countUpText, reducedMotion } from '../scripts/countup';
+
+  // Точки на фото: на сенсорних екранах підказка відкривається тапом; закриття — тап поза нею або Esc
+  const annos = [...document.querySelectorAll<HTMLElement>('[data-anno]')];
+  const closeAnnos = (except?: HTMLElement) => annos.forEach((a) => {
+    if (a === except) return;
+    a.classList.remove('is-open');
+    a.querySelector('button')?.setAttribute('aria-expanded', 'false');
+  });
+  annos.forEach((a) => {
+    const btn = a.querySelector('button');
+    btn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !a.classList.contains('is-open');
+      closeAnnos(a);
+      a.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    a.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return; // на сенсорних екранах закриваємо лише тапом
+      a.classList.remove('is-open');
+      btn?.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', () => closeAnnos());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAnnos(); (document.activeElement as HTMLElement | null)?.closest('[data-anno]') && (document.activeElement as HTMLElement).blur(); } });
   // Цифри в плашці показників: відлік з 0, коли плашка помітно з'явилась і завершила reveal
   document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => {
     const cell = el.closest<HTMLElement>('[data-reveal]');

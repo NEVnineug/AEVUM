@@ -102,6 +102,10 @@ const n = t.roadmap.length;
     /* Відкритий опис трохи ширший за свою колонку (останній — у межах своєї), тож рядків менше;
        відкритий пункт — поверх сусіднього, щоб курсор на описі не «перемикав» етап */
     .roadmap--collapsible .roadmap__step.is-open { z-index: 2; }
+    /* Увага — на етапі з коробкою: решта напівпрозорі (ціль переїзду — трохи яскравіша) */
+    .roadmap--collapsible :is(.roadmap__body, .roadmap__marker span) { transition: opacity 0.35s var(--ease), transform 0.3s var(--ease); }
+    .roadmap--collapsible .roadmap__step:not(.is-open) :is(.roadmap__body, .roadmap__marker span) { opacity: 0.4; }
+    .roadmap--collapsible .roadmap__step.is-target:not(.is-open) :is(.roadmap__body, .roadmap__marker span) { opacity: 0.7; }
     .roadmap--collapsible .roadmap__more { width: min(calc(140% + var(--gap-r)), 250px); }
     .roadmap--collapsible .roadmap__step:last-child .roadmap__more { width: calc(100% + var(--gap-r)); }
     .roadmap--collapsible .roadmap__text { max-width: none; line-height: 1.5; }
@@ -115,7 +119,7 @@ const n = t.roadmap.length;
     .roadmap--collapsible .roadmap__step.is-open .roadmap__more > p { clip-path: inset(0 0 -4px 0); opacity: 1; transform: none; }
     .roadmap--collapsible .roadmap__title { transition: color 0.25s; }
     .roadmap--collapsible .roadmap__step.is-open .roadmap__title { color: var(--accent); }
-    .roadmap--collapsible .roadmap__marker span { transition: transform 0.3s var(--ease); }
+    .roadmap--collapsible .roadmap__marker span { transition: transform 0.3s var(--ease), opacity 0.35s var(--ease); }
     .roadmap--collapsible .roadmap__step.is-open .roadmap__marker span { transform: rotate(45deg) scale(1.25); }
     .roadmap--collapsible .roadmap__step.is-target:not(.is-open) .roadmap__marker span { animation: rm-pulse 0.9s var(--ease) infinite; }
     .roadmap--collapsible .roadmap__step:focus-visible .roadmap__title { text-decoration: underline; text-underline-offset: 4px; }
