@@ -303,13 +303,14 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
     </svg>
   </div>
 
-  <figcaption class="ap-art__cap">
+  <figcaption class="ap-art__foot">
+  <div class="ap-art__cap">
     {titles.map((title, i) => (
       <span class:list={['ap-art__title', { 'is-active': i === 0 }]} data-ap-cap>
         <span class="mono">{pad(i)} / {pad(titles.length - 1)}</span>{title}
       </span>
     ))}
-  </figcaption>
+  </div>
   <div class="ap-art__segs">
     {titles.map((title, i) => (
       <button type="button" class:list={['ap-art__seg', { 'is-active': i === 0 }]} data-ap-seg aria-label={`${pad(i)} · ${title}`} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -317,6 +318,7 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
       </button>
     ))}
   </div>
+  </figcaption>
 </figure>
 
 <style>
