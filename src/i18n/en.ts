@@ -21,6 +21,7 @@ const en: Dict = {
     close: 'Close',
     demo: 'Request a demo',
     skip: 'Skip to main content',
+    loading: 'Loading…',
     language: 'Language',
     theme: 'Colour theme',
     themeDark: 'Dark theme',

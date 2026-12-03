@@ -91,13 +91,37 @@ const orgJsonLd = {
       (function () {
         var root = document.documentElement;
         window.addEventListener('pagereveal', function (e) {
+          var pre = 0;
+          try { pre = Number(sessionStorage.getItem('aevum-vt-pre')) || 0; sessionStorage.removeItem('aevum-vt-pre'); } catch (err) {}
           if (!e.viewTransition) return;
+          // попередній крок (сторінка вже зменшилась і розмилась, поки вантажилась нова) — див. PageTransition
+          if (pre && Date.now() - pre < 10000) root.classList.add('vt-pre');
+          // Напрямок — за порядком сторінок у меню: сторінка правіше → їде справа наліво,
+          // лівіше → зліва направо. Інакше (та сама сторінка, невідома) — «назад» в історії дзеркально.
+          var ORDER = ['', 'product', 'technology', 'about', 'contact', 'privacy'];
+          var rank = function (url) {
+            try {
+              var parts = new URL(url, location.href).pathname.split('/').filter(Boolean);
+              var slug = '';
+              for (var i = parts.length - 1; i >= 0; i--) {
+                if (ORDER.indexOf(parts[i]) > 0) { slug = parts[i]; break; }
+              }
+              return ORDER.indexOf(slug);
+            } catch (err) { return -1; }
+          };
           try {
             var a = window.navigation && navigation.activation;
-            if (a && a.navigationType === 'traverse' && a.from && a.entry && a.from.index > a.entry.index) root.classList.add('vt-back');
+            var fromUrl = a && a.from ? a.from.url : document.referrer;
+            var r0 = fromUrl ? rank(fromUrl) : -1;
+            var r1 = rank(location.href);
+            if (r0 >= 0 && r1 >= 0 && r0 !== r1) {
+              if (r1 < r0) root.classList.add('vt-back');
+            } else if (a && a.navigationType === 'traverse' && a.from && a.entry && a.from.index > a.entry.index) {
+              root.classList.add('vt-back');
+            }
           } catch (err) {}
           root.classList.add('vt-in');
-          e.viewTransition.finished.finally(function () { root.classList.remove('vt-in', 'vt-back'); });
+          e.viewTransition.finished.finally(function () { root.classList.remove('vt-in', 'vt-back', 'vt-pre'); });
         });
         window.addEventListener('pageswap', function (e) {
           if (e.viewTransition && root.dataset.vtSkip) e.viewTransition.skipTransition();
@@ -117,7 +141,7 @@ const orgJsonLd = {
     {!bare && !noindex && <NextPage lang={lang} path={path} />}
     {!bare && <Footer lang={lang} path={path} />}
     {!bare && <SectionNav lang={lang} />}
-    {!bare && <PageTransition />}
+    {!bare && <PageTransition lang={lang} />}
     {!bare && site.gaMeasurementId && <CookieConsent lang={lang} gaId={site.gaMeasurementId} />}
 
     <script>
