@@ -70,7 +70,7 @@ const t = getDict(lang);
       var url;
       try { url = new URL(a.href, location.href); } catch (err) { return; }
       if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
-      if (url.pathname === location.pathname && url.search === location.search) return; // якір на цій же сторінці
+      if (url.pathname === location.pathname) return; // та сама сторінка (або якір на ній) — без анімації
       if (/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !/\.html?$/i.test(url.pathname)) return; // файли (PDF тощо)
       leave();
     });

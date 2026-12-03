@@ -94,6 +94,12 @@ const orgJsonLd = {
           var pre = 0;
           try { pre = Number(sessionStorage.getItem('aevum-vt-pre')) || 0; sessionStorage.removeItem('aevum-vt-pre'); } catch (err) {}
           if (!e.viewTransition) return;
+          // та сама сторінка (клік по пункту меню поточної сторінки тощо) — без анімації
+          try {
+            var a0 = window.navigation && navigation.activation;
+            var from0 = a0 && a0.from ? a0.from.url : '';
+            if (from0 && new URL(from0).pathname === location.pathname) { e.viewTransition.skipTransition(); return; }
+          } catch (err) {}
           // попередній крок (сторінка вже зменшилась і розмилась, поки вантажилась нова) — див. PageTransition
           if (pre && Date.now() - pre < 10000) root.classList.add('vt-pre');
           // Напрямок — за порядком сторінок у меню: сторінка правіше → їде справа наліво,
@@ -124,7 +130,10 @@ const orgJsonLd = {
           e.viewTransition.finished.finally(function () { root.classList.remove('vt-in', 'vt-back', 'vt-pre'); });
         });
         window.addEventListener('pageswap', function (e) {
-          if (e.viewTransition && root.dataset.vtSkip) e.viewTransition.skipTransition();
+          // перемикання мови або перехід на ту саму сторінку — без анімації
+          var same = false;
+          try { same = !!(e.activation && e.activation.entry && new URL(e.activation.entry.url).pathname === location.pathname); } catch (err) {}
+          if (e.viewTransition && (root.dataset.vtSkip || same)) e.viewTransition.skipTransition();
           delete root.dataset.vtSkip;
         });
         window.addEventListener('pageshow', function () { delete root.dataset.vtSkip; });
