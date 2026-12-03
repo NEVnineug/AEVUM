@@ -83,11 +83,12 @@ const n = t.roadmap.length;
   /* Compact: горизонтальна шкала на широких екранах */
   @media (min-width: 1100px) {
     .roadmap--compact { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-    .roadmap--compact .roadmap__step { grid-template-columns: 1fr; gap: 20px; padding-bottom: 0; padding-right: 20px; }
+    .roadmap--compact .roadmap__step { --gap-r: 14px; grid-template-columns: 1fr; gap: 18px; padding-bottom: 0; padding-right: var(--gap-r); }
     .roadmap--compact .roadmap__marker { justify-content: flex-start; height: 22px; }
-    .roadmap--compact .roadmap__marker::before { top: 11px; bottom: auto; left: 18px; right: -20px; width: auto; height: 1px; }
+    .roadmap--compact .roadmap__marker::before { top: 11px; bottom: auto; left: 18px; right: calc(var(--gap-r) * -1); width: auto; height: 1px; }
     .roadmap--compact .roadmap__step:last-child .roadmap__marker::before { display: block; right: 0; background: repeating-linear-gradient(to right, var(--line-strong) 0 4px, transparent 4px 8px); }
-    .roadmap--compact .roadmap__title { font-size: var(--fs-base); flex-direction: column; align-items: stretch; gap: 4px; }
+    .roadmap--compact .roadmap__title { font-size: 15px; line-height: 1.3; letter-spacing: -0.015em; flex-direction: column; align-items: stretch; gap: 4px; }
+    .roadmap--compact .roadmap__body { gap: 6px; }
     .roadmap--compact .roadmap__text { font-size: 13px; }
   }
 
@@ -97,6 +98,12 @@ const n = t.roadmap.length;
 
   @media (hover: hover) and (min-width: 1100px) {
     .roadmap--collapsible .roadmap__step { cursor: default; outline: none; }
+    /* Відкритий опис займає ширину двох колонок (останній — у межах своєї), тож рядків менше;
+       відкритий пункт — поверх сусіднього, щоб курсор на описі не «перемикав» етап */
+    .roadmap--collapsible .roadmap__step.is-open { z-index: 2; }
+    .roadmap--collapsible .roadmap__more { width: calc(200% + var(--gap-r)); }
+    .roadmap--collapsible .roadmap__step:last-child .roadmap__more { width: calc(100% + var(--gap-r)); }
+    .roadmap--collapsible .roadmap__text { max-width: none; line-height: 1.5; }
     /* Описи займають місце завжди (висота ряду не стрибає), а «розгортаються» маскою зверху вниз */
     .roadmap--collapsible .roadmap__more > p {
       clip-path: inset(0 0 100% 0);
@@ -221,6 +228,7 @@ const n = t.roadmap.length;
    * Наведення/фокус на інший етап: опис закривається → захват опускається, вмикає вакуум і піднімає коробку →
    * візок їде до потрібного етапу → коробка опускається на піддон → відкривається опис.
    * Якщо під час руху курсор переходить на інший етап, візок змінює ціль на ходу.
+   * Без взаємодії етапи перемикаються самі по черзі (1 → 2 → … → 7 → 1).
    */
   import { reducedMotion } from '../scripts/countup';
 
@@ -309,6 +317,19 @@ const n = t.roadmap.length;
       rig.classList.remove('is-moving');
       running = false;
       if (target !== at) run();
+      else schedule();
+    };
+
+    /* Автопрогравання: кожні кілька секунд — до наступного етапу.
+       Пауза, поки курсор/фокус на шкалі або блок поза екраном. */
+    const AUTO_MS = 3200;
+    let timer = 0;
+    let hovered = false;
+    let visible = false;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (hovered || !visible || running || !mq.matches || reducedMotion()) return;
+      timer = window.setTimeout(() => go((at + 1) % steps.length), AUTO_MS);
     };
 
     const go = (i: number) => {
@@ -323,6 +344,17 @@ const n = t.roadmap.length;
       setTarget(i);
       run();
     };
+
+    // пауза: курсор над шкалою або фокус із клавіатури (фокус після кліку мишею не тримає паузу)
+    let focused = false;
+    const sync = () => { hovered = hoverIn || focused; if (hovered) clearTimeout(timer); else schedule(); };
+    let hoverIn = false;
+    root.addEventListener('mouseenter', () => { hoverIn = true; sync(); });
+    root.addEventListener('mouseleave', () => { hoverIn = false; sync(); });
+    root.addEventListener('focusin', (e) => { focused = (e.target as Element).matches(':focus-visible'); sync(); });
+    root.addEventListener('focusout', () => { focused = false; sync(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }, { threshold: 0.35 }).observe(root);
+    mq.addEventListener('change', schedule);
 
     steps.forEach((s, i) => {
       s.addEventListener('mouseenter', () => go(i));
