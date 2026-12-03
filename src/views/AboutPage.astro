@@ -139,7 +139,7 @@ const L = (path: string) => localizePath(path, lang);
   .ahero__meta dd { text-align: right; }
 
   .mv { display: grid; gap: 40px; }
-  @media (min-width: 960px) { .mv { grid-template-columns: 3fr 4.5fr 4.5fr; gap: 48px; } }
+  @media (min-width: 900px) { .mv { grid-template-columns: 1fr 1fr; gap: 40px 64px; } .mv__label { grid-column: 1 / -1; } }
   .mv__item { border-top: 1px solid var(--ink); padding-top: 28px; }
   .mv__title { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
   .mv__text { margin-top: 20px; font-size: var(--fs-xl); font-weight: 550; letter-spacing: -0.02em; line-height: 1.3; }

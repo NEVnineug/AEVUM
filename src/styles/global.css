@@ -220,16 +220,17 @@ p { text-wrap: pretty; }
   --muted: var(--dark-muted);
 }
 
-/* Section header: mono index on the left, title + lead on the right */
+/* Section header: mono label above the title, everything left-aligned.
+   Optional line art (components/LineArt.astro) sits on the right on wide screens. */
 .section-head {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px 48px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 64px;
+  align-items: end;
   margin-bottom: clamp(40px, 5vw, 72px);
 }
-@media (min-width: 960px) {
-  .section-head { grid-template-columns: minmax(200px, 3fr) 9fr; }
-}
+.section-head__main { min-width: 0; }
+.section-head__main > .label { margin-bottom: 18px; }
 .section-head__title { font-size: var(--fs-2xl); max-width: 22ch; }
 .section-head__lead {
   margin-top: 20px;
@@ -238,27 +239,10 @@ p { text-wrap: pretty; }
   max-width: 62ch;
   line-height: 1.55;
 }
-
-/* Лінійні анімації в лівій колонці (components/LineArt.astro) — лише коли колонка є */
-.section-head__art, .art-rail { display: none; }
+.section-head__art { display: none; }
 @media (min-width: 960px) {
-  .section-head__art { display: block; margin-top: 44px; }
-  .art-host { position: relative; }
-  .art-rail {
-    display: block;
-    position: absolute;
-    left: var(--gutter);
-    top: 64px;
-    bottom: 0;
-    width: calc((100% - 2 * var(--gutter) - 48px) * 0.25);
-    pointer-events: none;
-  }
-  .art-rail__inner { position: sticky; top: calc(var(--header-h) + 48px); }
-}
-
-/* Content aligned with the right column of .section-head */
-@media (min-width: 960px) {
-  .offset { padding-left: calc((100% - 48px) * 0.25 + 48px); }
+  .section-head--art { grid-template-columns: minmax(0, 1fr) 180px; }
+  .section-head__art { display: block; justify-self: end; width: 180px; }
 }
 
 /* Mono label: "01 — Проблема" */

@@ -2,7 +2,6 @@
 import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
-import ArtRail from '../components/ArtRail.astro';
 import StageTicker from '../components/StageTicker.astro';
 import SystemExplorer from '../components/SystemExplorer.astro';
 import ProcessDiagram from '../components/ProcessDiagram.astro';
@@ -186,10 +185,9 @@ const quick = [
 
   <!-- ============ FAQ ============ -->
   <section class="section section--white">
-    <div class="container art-host">
-      <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} />
-      <ArtRail name="magnifier" />
-      <div class="offset"><div class="faq">
+    <div class="container">
+      <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} art="magnifier" />
+      <div><div class="faq">
         {p.faq.items.map((f, i) => (
           <details class="faq__item" data-reveal open={i === 0}>
             <summary>
