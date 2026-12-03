@@ -1,0 +1,404 @@
+---
+/**
+ * Мінімалістичні лінійні анімації для лівої колонки секцій.
+ * Лише лінії кольору тексту (currentColor): чорні у світлій темі, білі — у темній
+ * та в темних секціях. Анімація грає, лише коли малюнок видно на екрані;
+ * при «зменшеному русі» в системі показується статичний кадр.
+ */
+export type ArtName =
+  | 'idle' | 'cycle' | 'blueprint'
+  | 'modules' | 'link' | 'gauge' | 'magnifier'
+  | 'layers' | 'team' | 'arm';
+
+interface Props { name: ArtName; class?: string }
+const { name, class: className } = Astro.props;
+
+// --- gauge: поділки шкали
+const G = { cx: 100, cy: 128, r: 72 };
+const gaugeTicks = Array.from({ length: 13 }, (_, i) => {
+  const a = Math.PI - (i * Math.PI) / 12;
+  const major = i % 3 === 0;
+  const r2 = G.r - (major ? 12 : 7);
+  return {
+    x1: G.cx + G.r * Math.cos(a), y1: G.cy - G.r * Math.sin(a),
+    x2: G.cx + r2 * Math.cos(a), y2: G.cy - r2 * Math.sin(a),
+  };
+});
+
+// --- team: вузли та ребра трикутника
+const nodes = [
+  { x: 100, y: 46 },
+  { x: 44, y: 150 },
+  { x: 156, y: 150 },
+];
+const NR = 17;
+const edges = nodes.map((a, i) => {
+  const b = nodes[(i + 1) % nodes.length];
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+  const pad = NR + 5;
+  const x1 = a.x + ux * pad, y1 = a.y + uy * pad;
+  const x2 = b.x - ux * pad, y2 = b.y - uy * pad;
+  return { x1, y1, x2, y2, dx: x2 - x1, dy: y2 - y1 };
+});
+const r = (n: number) => Math.round(n * 10) / 10;
+
+// --- blueprint: елементи креслення, що домальовуються по черзі
+const bpParts = [
+  'M14 172H186',                         // підлога
+  'M78 160H122V172H78Z',                 // основа
+  'M94 50H106V160H94Z',                  // колона
+  'M24 40H176V50H24Z',                   // балка
+  'M40 34H64V56H40Z',                    // каретка
+  'M52 56V96',                           // вісь Z
+  'M34 96H70',                           // захват
+  'M38 96V101M52 96V101M66 96V101',      // присоски
+  'M28 104H76V109H28Z',                  // плита
+];
+---
+<div class:list={['lineart', `lineart--${name}`, className]} data-lineart aria-hidden="true">
+  <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false">
+    {name === 'idle' && (
+      <g>
+        <circle cx="46" cy="50" r="24" />
+        <path d="M46 26v5M70 50h-5M46 74v-5M22 50h5" />
+        <line x1="46" y1="50" x2="57" y2="50" />
+        <line class="idle-hand" x1="46" y1="50" x2="46" y2="32" />
+        <circle cx="46" cy="50" r="2" fill="currentColor" stroke="none" />
+
+        <path d="M96 96H182V160H96Z" />
+        <path d="M160 104H174V116H160Z" />
+        <path class="idle-pause" d="M165 107.5v5M169 107.5v5" />
+        <path d="M96 130H182" opacity="0.4" />
+
+        <path d="M30 118H96M30 124H96" />
+        {[40, 54, 68, 82].map((x) => <circle cx={x} cy="121" r="2.2" />)}
+        <path d="M36 124V160M90 124V160" />
+        <path d="M12 160H188" />
+
+        <path class="idle-ghost" d="M34 108H90V115H34Z" stroke-dasharray="3 3" />
+      </g>
+    )}
+
+    {name === 'cycle' && (
+      <g>
+        <path d="M40 60H160V150H40Z" stroke-dasharray="3 4" opacity="0.55" />
+        {[[40, 60], [160, 60], [160, 150], [40, 150]].map(([x, y]) => (
+          <rect x="-6" y="-6" width="12" height="12" transform={`translate(${x} ${y}) rotate(45)`} />
+        ))}
+        {[['a', 40, 60], ['b', 160, 60], ['c', 160, 150], ['d', 40, 150]].map(([k, x, y]) => (
+          <rect class={`cy-on cy-on--${k}`} x="-3" y="-3" width="6" height="6" transform={`translate(${x} ${y}) rotate(45)`} fill="currentColor" stroke="none" />
+        ))}
+        <g class="la-text">
+          <text x="22" y="44">01</text>
+          <text x="166" y="44">02</text>
+          <text x="166" y="174">03</text>
+          <text x="22" y="174">04</text>
+        </g>
+        <circle class="cy-dot" cx="40" cy="60" r="4" fill="currentColor" stroke="none" />
+      </g>
+    )}
+
+    {name === 'blueprint' && (
+      <g>
+        <path d="M14 18h8M18 14v8M178 18h8M182 14v8" opacity="0.45" />
+        {bpParts.map((d, i) => <path class="bp-l" d={d} pathLength="1" style={`--i:${i}`} />)}
+        <path class="bp-l bp-dim" d="M24 186H176M24 182v8M176 182v8" pathLength="1" style={`--i:${bpParts.length}`} />
+        <g class="la-text bp-t"><text x="122" y="28">PROTO·01</text></g>
+      </g>
+    )}
+
+    {name === 'modules' && (
+      <g>
+        <path class="md-frame" d="M28 72H172V128H28Z" stroke-dasharray="3 3" />
+        <path class="md-frame" d="M34 144H166M34 140v8M166 140v8" />
+        {[['a', 34, 'A', '-16px', '-42px'], ['b', 78, 'B', '0px', '52px'], ['c', 122, 'C', '16px', '-34px']].map(([k, x, l, dx, dy]) => (
+          <g class={`md md--${k}`} style={`--dx:${dx};--dy:${dy}`}>
+            <path d={`M${x} 78H${Number(x) + 44}V122H${x}Z`} />
+            <path d={`M${Number(x) + 6} 84h6M${Number(x) + 6} 84v6`} opacity="0.5" />
+            <text class="la-text la-text--lg" x={Number(x) + 22} y="104" text-anchor="middle">{l}</text>
+          </g>
+        ))}
+      </g>
+    )}
+
+    {name === 'link' && (
+      <g>
+        <path d="M14 66H70V134H14Z" />
+        <path d="M42 74V110M30 110H54M33 110v4M42 110v4M51 110v4" />
+        <path d="M20 134V160M64 134V160" />
+
+        <path d="M130 56H186V144H130Z" />
+        <path d="M166 64H178V74H166Z" />
+        <path d="M130 120H186" opacity="0.4" />
+        <path d="M136 144V160M180 144V160" />
+
+        <path d="M70 92H130M70 108H130" />
+        <path d="M10 160H190" />
+
+        <circle class="ln-p ln-p--r" cx="74" cy="92" r="2.6" fill="currentColor" stroke="none" />
+        <circle class="ln-p ln-p--r ln-p--2" cx="74" cy="92" r="2.6" fill="currentColor" stroke="none" />
+        <circle class="ln-p ln-p--l" cx="126" cy="108" r="2.6" fill="currentColor" stroke="none" />
+        <circle class="ln-p ln-p--l ln-p--2" cx="126" cy="108" r="2.6" fill="currentColor" stroke="none" />
+      </g>
+    )}
+
+    {name === 'gauge' && (
+      <g>
+        <path d={`M${G.cx - G.r} ${G.cy}A${G.r} ${G.r} 0 0 1 ${G.cx + G.r} ${G.cy}`} />
+        <path d={`M18 ${G.cy}H182`} opacity="0.45" />
+        {gaugeTicks.map((t) => <line x1={r(t.x1)} y1={r(t.y1)} x2={r(t.x2)} y2={r(t.y2)} />)}
+        <line class="ga-needle" x1={G.cx} y1={G.cy} x2={G.cx} y2={G.cy - 58} />
+        <circle cx={G.cx} cy={G.cy} r="6" />
+        <circle cx={G.cx} cy={G.cy} r="2" fill="currentColor" stroke="none" />
+        <path d="M66 148H134V170H66Z" />
+        <path class="ga-seg" d="M74 159h14" />
+        <path class="ga-seg ga-seg--2" d="M93 159h14" />
+        <path class="ga-seg ga-seg--3" d="M112 159h14" />
+      </g>
+    )}
+
+    {name === 'magnifier' && (
+      <g>
+        {[[44, 180], [70, 150], [96, 170], [122, 124], [148, 160], [174, 108]].map(([y, x2]) => (
+          <g>
+            <path d={`M20 ${y}h8M24 ${Number(y) - 4}v8`} />
+            <path d={`M38 ${y}H${x2}`} opacity="0.55" />
+          </g>
+        ))}
+        <g class="mg-lens">
+          <circle cx="0" cy="0" r="20" />
+          <path d="M14.5 14.5L30 30" stroke-width="3" />
+          <path d="M-9 -6a11 11 0 0 1 6 -5" opacity="0.6" />
+        </g>
+      </g>
+    )}
+
+    {name === 'layers' && (
+      <g>
+        <path d="M100 52V152" stroke-dasharray="2 3" opacity="0.6" />
+        {[['3', 52], ['2', 102], ['1', 152]].map(([k, y]) => (
+          <g>
+            <path d={`M40 ${y}L100 ${Number(y) - 25}L160 ${y}L100 ${Number(y) + 25}Z`} />
+            <path class={`ly-on ly-on--${k}`} d={`M76 ${y}L100 ${Number(y) - 10}L124 ${y}L100 ${Number(y) + 10}Z`} />
+            <text class="la-text" x="168" y={Number(y) + 3}>L{k}</text>
+          </g>
+        ))}
+        <circle class="ly-dot" cx="100" cy="152" r="3.5" fill="currentColor" stroke="none" />
+      </g>
+    )}
+
+    {name === 'team' && (
+      <g>
+        {edges.map((e) => <line x1={r(e.x1)} y1={r(e.y1)} x2={r(e.x2)} y2={r(e.y2)} />)}
+        {nodes.map((n) => (
+          <g>
+            <circle cx={n.x} cy={n.y} r={NR} />
+            <circle cx={n.x} cy={n.y - 5} r="4.5" />
+            <path d={`M${n.x - 8.5} ${n.y + 9}a8.5 8.5 0 0 1 17 0`} />
+          </g>
+        ))}
+        {edges.map((e, i) => (
+          <circle
+            class="tm-dot"
+            cx={r(e.x1)} cy={r(e.y1)} r="2.6"
+            fill="currentColor" stroke="none"
+            style={`--dx:${r(e.dx)}px;--dy:${r(e.dy)}px;--i:${i}`}
+          />
+        ))}
+      </g>
+    )}
+
+    {name === 'arm' && (
+      <g>
+        <path d="M84 146H116V160H84Z" />
+        <path d="M100 146V94" />
+        <g class="arm-j1">
+          <path d="M100 92H146" />
+          <g class="arm-j2">
+            <path d="M146 92H180M180 92V103M172 103H188" />
+          </g>
+          <circle cx="146" cy="92" r="4" />
+        </g>
+        <circle cx="100" cy="92" r="5" />
+        <path d="M8 168H192M8 180H192" />
+        <path class="arm-belt" d="M8 174H192" stroke-width="8" stroke-dasharray="1.5 14.5" />
+      </g>
+    )}
+  </svg>
+</div>
+
+<style>
+  .lineart { color: inherit; width: 100%; max-width: 180px; }
+  .lineart svg { width: 100%; height: auto; overflow: visible; }
+  .la-text { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; fill: currentColor; stroke: none; opacity: 0.7; }
+  .la-text--lg { font-size: 14px; opacity: 1; }
+  .la-text text { fill: currentColor; stroke: none; }
+
+  /* Анімація грає лише у видимій області */
+  .lineart:not(.is-playing) * { animation-play-state: paused !important; }
+
+  /* ---------- idle: верстат чекає ---------- */
+  .idle-hand { transform-origin: 46px 50px; animation: spin 8s linear infinite; }
+  .idle-pause { animation: blink 1.6s steps(1, end) infinite; }
+  .idle-ghost { opacity: 0.6; animation: ghost 8s ease-in-out infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes blink { 50% { opacity: 0.15; } }
+  @keyframes ghost {
+    0%, 15% { opacity: 0; transform: translateX(-10px); }
+    40%, 60% { opacity: 0.7; transform: none; }
+    85%, 100% { opacity: 0; transform: translateX(4px); }
+  }
+
+  /* ---------- cycle: 4 кроки подачі ---------- */
+  .cy-dot { animation: cy-move 8s ease-in-out infinite; }
+  .cy-on { opacity: 0; animation: cy-on 8s linear infinite; }
+  .cy-on--a { opacity: 1; animation-delay: -2s; }
+  .cy-on--b { animation-delay: 0s; }
+  .cy-on--c { animation-delay: -6s; }
+  .cy-on--d { animation-delay: -4s; }
+  @keyframes cy-move {
+    0% { transform: translate(0, 0); }
+    19%, 25% { transform: translate(120px, 0); }
+    44%, 50% { transform: translate(120px, 90px); }
+    69%, 75% { transform: translate(0, 90px); }
+    94%, 100% { transform: translate(0, 0); }
+  }
+  @keyframes cy-on {
+    0%, 18.9% { opacity: 0; }
+    19%, 25% { opacity: 1; }
+    25.1%, 100% { opacity: 0; }
+  }
+
+  /* ---------- blueprint: креслення домальовується ---------- */
+  .bp-l { stroke-dasharray: 1; stroke-dashoffset: 0; animation: bp-draw 10s ease-in-out infinite; animation-delay: calc(var(--i) * 0.22s); }
+  .bp-dim { opacity: 0.5; }
+  .bp-t { animation: bp-text 10s ease-in-out infinite; animation-delay: 2.4s; }
+  @keyframes bp-draw {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    28% { stroke-dashoffset: 0; }
+    80% { stroke-dashoffset: 0; opacity: 1; }
+    92% { stroke-dashoffset: 0; opacity: 0; }
+    100% { stroke-dashoffset: 1; opacity: 0; }
+  }
+  @keyframes bp-text {
+    0%, 20% { opacity: 0; }
+    30%, 70% { opacity: 0.7; }
+    80%, 100% { opacity: 0; }
+  }
+
+  /* ---------- modules: модулі збираються в систему ---------- */
+  .md { animation: md-join 9s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+  .md-frame { opacity: 0.5; animation: md-frame 9s ease infinite; }
+  @keyframes md-join {
+    0%, 12% { transform: translate(var(--dx), var(--dy)); }
+    38%, 72% { transform: translate(0, 0); }
+    92%, 100% { transform: translate(var(--dx), var(--dy)); }
+  }
+  @keyframes md-frame {
+    0%, 36% { opacity: 0; }
+    44%, 68% { opacity: 0.5; }
+    76%, 100% { opacity: 0; }
+  }
+
+  /* ---------- link: обмін сигналами з верстатом ---------- */
+  .ln-p { opacity: 0; animation: 2.4s linear infinite; }
+  .ln-p--r { animation-name: ln-r; }
+  .ln-p--l { animation-name: ln-l; animation-delay: -0.6s; }
+  .ln-p--r.ln-p--2 { animation-delay: -1.2s; }
+  .ln-p--l.ln-p--2 { animation-delay: -1.8s; }
+  @keyframes ln-r {
+    0% { transform: translateX(0); opacity: 0; }
+    12%, 88% { opacity: 1; }
+    100% { transform: translateX(52px); opacity: 0; }
+  }
+  @keyframes ln-l {
+    0% { transform: translateX(0); opacity: 0; }
+    12%, 88% { opacity: 1; }
+    100% { transform: translateX(-52px); opacity: 0; }
+  }
+
+  /* ---------- gauge: стрілка шкали ---------- */
+  .ga-needle { transform-origin: 100px 128px; transform: rotate(30deg); animation: ga-swing 7s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+  .ga-seg { animation: ga-seg 1.4s steps(1, end) infinite; }
+  .ga-seg--2 { animation-delay: -0.45s; }
+  .ga-seg--3 { animation-delay: -0.9s; }
+  @keyframes ga-swing {
+    0% { transform: rotate(-62deg); }
+    32% { transform: rotate(44deg); }
+    44% { transform: rotate(26deg); }
+    62%, 78% { transform: rotate(52deg); }
+    100% { transform: rotate(-62deg); }
+  }
+  @keyframes ga-seg { 50% { opacity: 0.2; } }
+
+  /* ---------- magnifier: лупа над рядками ---------- */
+  .mg-lens { transform: translate(110px, 70px); animation: mg-move 10s ease-in-out infinite; }
+  @keyframes mg-move {
+    0%, 6% { transform: translate(86px, 44px); }
+    22%, 28% { transform: translate(136px, 70px); }
+    44%, 50% { transform: translate(70px, 96px); }
+    66%, 72% { transform: translate(110px, 148px); }
+    88%, 94% { transform: translate(60px, 122px); }
+    100% { transform: translate(86px, 44px); }
+  }
+
+  /* ---------- layers: дані проходять між рівнями ---------- */
+  .ly-dot { animation: ly-move 7s ease-in-out infinite; }
+  .ly-on { opacity: 0; animation: 7s linear infinite; }
+  .ly-on--1 { opacity: 1; animation-name: ly-1; }
+  .ly-on--2 { animation-name: ly-2; }
+  .ly-on--3 { animation-name: ly-3; }
+  @keyframes ly-move {
+    0%, 10% { transform: translateY(0); }
+    25%, 35% { transform: translateY(-50px); }
+    50%, 60% { transform: translateY(-100px); }
+    75%, 85% { transform: translateY(-50px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes ly-1 { 0%, 10% { opacity: 1; } 12%, 98% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes ly-2 { 0%, 24% { opacity: 0; } 25%, 35% { opacity: 1; } 37%, 74% { opacity: 0; } 75%, 85% { opacity: 1; } 87%, 100% { opacity: 0; } }
+  @keyframes ly-3 { 0%, 49% { opacity: 0; } 50%, 60% { opacity: 1; } 62%, 100% { opacity: 0; } }
+
+  /* ---------- team: зв'язки між людьми ---------- */
+  .tm-dot { opacity: 0; animation: tm-move 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * -1.2s); }
+  @keyframes tm-move {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  }
+
+  /* ---------- arm: маніпулятор над конвеєром ---------- */
+  .arm-j1 { transform-origin: 100px 92px; transform: rotate(-30deg); animation: arm-1 8s ease-in-out infinite; }
+  .arm-j2 { transform-origin: 146px 92px; transform: rotate(40deg); animation: arm-2 8s ease-in-out infinite; }
+  .arm-belt { opacity: 0.6; animation: arm-belt 1.2s linear infinite; }
+  @keyframes arm-1 {
+    0%, 8% { transform: rotate(-28deg); }
+    42%, 54% { transform: rotate(-152deg); }
+    88%, 100% { transform: rotate(-28deg); }
+  }
+  @keyframes arm-2 {
+    0%, 8% { transform: rotate(48deg); }
+    42%, 54% { transform: rotate(-44deg); }
+    88%, 100% { transform: rotate(48deg); }
+  }
+  @keyframes arm-belt { to { stroke-dashoffset: -16; } }
+
+  /* Без анімацій — статичний повний кадр */
+  @media (prefers-reduced-motion: reduce) {
+    .lineart * { animation: none !important; }
+  }
+</style>
+
+<script>
+  const arts = document.querySelectorAll<HTMLElement>('[data-lineart]');
+  if (arts.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle('is-playing', e.isIntersecting)),
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    arts.forEach((a) => io.observe(a));
+  } else {
+    arts.forEach((a) => a.classList.add('is-playing'));
+  }
+</script>

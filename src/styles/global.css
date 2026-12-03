@@ -229,6 +229,23 @@ p { text-wrap: pretty; }
   line-height: 1.55;
 }
 
+/* Лінійні анімації в лівій колонці (components/LineArt.astro) — лише коли колонка є */
+.section-head__art, .art-rail { display: none; }
+@media (min-width: 960px) {
+  .section-head__art { display: block; margin-top: 44px; }
+  .art-host { position: relative; }
+  .art-rail {
+    display: block;
+    position: absolute;
+    left: var(--gutter);
+    top: 64px;
+    bottom: 0;
+    width: calc((100% - 2 * var(--gutter) - 48px) * 0.25);
+    pointer-events: none;
+  }
+  .art-rail__inner { position: sticky; top: calc(var(--header-h) + 48px); }
+}
+
 /* Content aligned with the right column of .section-head */
 @media (min-width: 960px) {
   .offset { padding-left: calc((100% - 48px) * 0.25 + 48px); }

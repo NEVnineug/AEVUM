@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
+import ArtRail from '../components/ArtRail.astro';
 import SystemExplorer from '../components/SystemExplorer.astro';
 import ProcessDiagram from '../components/ProcessDiagram.astro';
 import RoiCalculator from '../components/RoiCalculator.astro';
@@ -88,7 +89,7 @@ const quick = [
   <!-- ============ ARCHITECTURE ============ -->
   <section class="section section--alt">
     <div class="container">
-      <SectionHead index={p.architecture.index} label={p.architecture.label} title={p.architecture.title} lead={p.architecture.lead} />
+      <SectionHead index={p.architecture.index} label={p.architecture.label} title={p.architecture.title} lead={p.architecture.lead} art="modules" />
       <div class="arch">
         {p.architecture.groups.map((g, gi) => (
           <div class="arch__group" data-reveal style={`--d:${gi}`}>
@@ -145,7 +146,7 @@ const quick = [
   <!-- ============ INTEGRATION ============ -->
   <section class="section">
     <div class="container">
-      <SectionHead index={p.integration.index} label={p.integration.label} title={p.integration.title} />
+      <SectionHead index={p.integration.index} label={p.integration.label} title={p.integration.title} art="link" />
       <div class="cells cells--4 cells--hover">
         {p.integration.items.map((it, i) => (
           <article class="cell integ" data-reveal style={`--d:${i}`}>
@@ -161,7 +162,7 @@ const quick = [
   <!-- ============ CALCULATOR ============ -->
   <section class="section section--alt" id="calculator">
     <div class="container">
-      <SectionHead index={p.calculator.index} label={p.calculator.label} title={p.calculator.title} lead={p.calculator.lead} />
+      <SectionHead index={p.calculator.index} label={p.calculator.label} title={p.calculator.title} lead={p.calculator.lead} art="gauge" />
       <div data-reveal><RoiCalculator lang={lang} /></div>
     </div>
   </section>
@@ -184,8 +185,9 @@ const quick = [
 
   <!-- ============ FAQ ============ -->
   <section class="section section--white">
-    <div class="container">
+    <div class="container art-host">
       <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} />
+      <ArtRail name="magnifier" />
       <div class="offset"><div class="faq">
         {p.faq.items.map((f, i) => (
           <details class="faq__item" data-reveal open={i === 0}>

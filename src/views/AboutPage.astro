@@ -79,7 +79,7 @@ const L = (path: string) => localizePath(path, lang);
   <!-- TEAM -->
   <section class="section section--white" id="team">
     <div class="container">
-      <SectionHead index={p.team.index} label={p.team.label} title={p.team.title} lead={p.team.lead} />
+      <SectionHead index={p.team.index} label={p.team.label} title={p.team.title} lead={p.team.lead} art="team" />
       <TeamGrid lang={lang} />
     </div>
   </section>
@@ -97,7 +97,7 @@ const L = (path: string) => localizePath(path, lang);
   <!-- FUTURE OF INDUSTRY -->
   <section class="section section--dark">
     <div class="container">
-      <SectionHead index={p.future.index} label={p.future.label} title={p.future.title} />
+      <SectionHead index={p.future.index} label={p.future.label} title={p.future.title} art="arm" />
       <ol class="theses">
         {p.future.items.map((it, i) => (
           <li class="thesis" data-reveal style={`--d:${i}`}>
