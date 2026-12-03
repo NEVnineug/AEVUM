@@ -124,20 +124,20 @@ const areaColors = [
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 38%, transparent), color-mix(in srgb, var(--c1) 10%, transparent) 55%, transparent);
-    animation: area-flow 14s ease-in-out infinite;
+    animation: area-flow 30s ease-in-out infinite;
     animation-play-state: paused;
   }
   .area__blob:nth-child(2) {
     background: radial-gradient(closest-side, color-mix(in srgb, var(--c2) 30%, transparent), color-mix(in srgb, var(--c2) 8%, transparent) 55%, transparent);
-    animation-duration: 18s;
-    animation-delay: -6s;
+    animation-duration: 38s;
+    animation-delay: -12s;
     animation-direction: reverse;
   }
   .area__blob:nth-child(3) {
     width: 55%;
     background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 24%, transparent), transparent);
-    animation-duration: 22s;
-    animation-delay: -13s;
+    animation-duration: 46s;
+    animation-delay: -27s;
   }
   @keyframes area-flow {
     0%, 100% { left: -25%; top: -45%; }
