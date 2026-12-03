@@ -56,16 +56,16 @@ const fields = [
   <div class="calc__results" aria-live="polite">
     <div class="calc__result calc__result--main">
       <span class="calc__rlabel">{c.results.labour}</span>
-      <output class="calc__rvalue" data-out="labour">—</output>
-      <span class="calc__rsub"><output data-out="labourPer">—</output> {c.results.perMachine}</span>
+      <output class="sr-only" data-out="labour"></output><span class="calc__rvalue" aria-hidden="true" data-show="labour">—</span>
+      <span class="calc__rsub"><output class="sr-only" data-out="labourPer"></output><span aria-hidden="true" data-show="labourPer">—</span> {c.results.perMachine}</span>
     </div>
     <div class="calc__result">
       <span class="calc__rlabel">{c.results.hours}</span>
-      <output class="calc__rvalue" data-out="hours">—</output>
+      <output class="sr-only" data-out="hours"></output><span class="calc__rvalue" aria-hidden="true" data-show="hours">—</span>
     </div>
     <div class="calc__result">
       <span class="calc__rlabel">{c.results.share}</span>
-      <output class="calc__rvalue" data-out="share">—</output>
+      <output class="sr-only" data-out="share"></output><span class="calc__rvalue" aria-hidden="true" data-show="share">—</span>
       <span class="calc__bar" aria-hidden="true"><span data-out-bar></span></span>
     </div>
     <p class="note calc__note">{c.disclaimer}</p>
@@ -161,6 +161,8 @@ const fields = [
 </style>
 
 <script>
+  import { tween, onceVisible } from '../scripts/countup';
+
   document.querySelectorAll<HTMLElement>('[data-calc]').forEach((root) => {
     const locale = root.dataset.locale || 'uk';
     const inputs = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-calc-input]')];
@@ -172,7 +174,30 @@ const fields = [
       return Math.min(max, Math.max(0, v));
     };
     const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
+    const show = (k: string) => root.querySelector<HTMLElement>(`[data-show="${k}"]`)!;
     const bar = root.querySelector<HTMLElement>('[data-out-bar]')!;
+
+    /* Видимі числа «набігають»: уперше — від нуля, коли блок з'являється на екрані,
+       далі — плавно від попереднього значення до нового. */
+    type Key = 'labour' | 'labourPer' | 'hours' | 'share';
+    const shown: Record<Key, number> = { labour: 0, labourPer: 0, hours: 0, share: 0 };
+    const cancel: Partial<Record<Key, () => void>> = {};
+    let visible = false;
+    let last: { values: Record<Key, number>; fmt: Record<Key, (v: number) => string> } | null = null;
+
+    const paint = (duration: number) => {
+      if (!last) return;
+      const { values, fmt } = last;
+      (Object.keys(values) as Key[]).forEach((k) => {
+        cancel[k]?.();
+        cancel[k] = tween(shown[k], values[k], duration, (v) => {
+          shown[k] = v;
+          show(k).textContent = fmt[k](v);
+        });
+      });
+      bar.style.width = `${values.share * 100}%`;
+    };
+    onceVisible(root.querySelector('.calc__results') ?? root, () => { visible = true; paint(1200); });
 
     const calc = () => {
       const machines = num('machines');
@@ -191,11 +216,17 @@ const fields = [
       const n0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
       const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
 
-      out('labour').value = money.format(labour);
-      out('labourPer').value = money.format(machines ? labour / machines : 0);
-      out('hours').value = n0.format(hours);
-      out('share').value = pct.format(share);
-      bar.style.width = `${share * 100}%`;
+      const values: Record<Key, number> = { labour, labourPer: machines ? labour / machines : 0, hours, share };
+      const fmt: Record<Key, (v: number) => string> = {
+        labour: (v) => money.format(v),
+        labourPer: (v) => money.format(v),
+        hours: (v) => n0.format(v),
+        share: (v) => pct.format(v),
+      };
+      // остаточні значення одразу — для програм читання з екрана
+      (Object.keys(values) as Key[]).forEach((k) => { out(k).value = fmt[k](values[k]); });
+      last = { values, fmt };
+      if (visible) paint(450);
     };
 
     root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => {

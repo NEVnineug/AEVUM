@@ -68,7 +68,7 @@ const annotations = [
       <dl class="stats cells cells--3">
         {h.stats.map((s, i) => (
           <div class="cell stat" data-reveal style={`--d:${i}`}>
-            <dt class="stat__value">{s.value}</dt>
+            <dt class="stat__value"><span class="sr-only">{s.value}</span><span aria-hidden="true" data-countup>{s.value}</span></dt>
             <dd class="stat__label">{s.label}{i < 2 && <sup>*</sup>}</dd>
           </div>
         ))}
@@ -384,3 +384,8 @@ const annotations = [
 
   .stage__actions { margin-top: 32px; }
 </style>
+
+<script>
+  import { countUpText } from '../scripts/countup';
+  document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => countUpText(el));
+</script>

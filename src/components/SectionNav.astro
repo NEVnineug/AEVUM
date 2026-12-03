@@ -1,0 +1,137 @@
+---
+/**
+ * Бічна навігація секціями сторінки (лише на широких екранах).
+ * Пункти будуються з нумерованих підписів секцій (.label__index) у <main>;
+ * показується, якщо таких секцій щонайменше 4, і після першого екрана.
+ * Поточна секція підсвічується, при наведенні видно її назву.
+ */
+import { getDict, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+---
+<nav class="secnav" aria-label={t.nav.sections} data-secnav hidden>
+  <ol class="secnav__list"></ol>
+</nav>
+
+<style>
+  .secnav { display: none; }
+  @media (min-width: 1200px) {
+    .secnav {
+      display: block;
+      position: fixed;
+      right: 10px;
+      top: 50%;
+      z-index: 40;
+      transform: translate(8px, -50%);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0.35s;
+    }
+    .secnav[hidden] { display: none; }
+    .secnav.is-visible { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+  }
+  .secnav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(10px);
+  }
+  .secnav__list :global(a) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 24px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    transition: color 0.2s, background-color 0.2s;
+    border-radius: 2px;
+  }
+  .secnav__list :global(a:hover) { color: var(--ink); background: var(--bg-2); }
+  .secnav__list :global(a.is-active) { color: var(--on-accent); background: var(--accent-fill); }
+  .secnav__list :global(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* Назва секції — підказка ліворуч */
+  .secnav__list :global(.secnav__name) {
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translate(4px, -50%);
+    white-space: nowrap;
+    padding: 5px 9px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--on-ink);
+    border-radius: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .secnav__list :global(a:hover .secnav__name),
+  .secnav__list :global(a:focus-visible .secnav__name) { opacity: 1; transform: translate(0, -50%); }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-secnav]');
+  const list = nav?.querySelector('ol');
+  const items: { section: HTMLElement; link: HTMLAnchorElement }[] = [];
+
+  document.querySelectorAll<HTMLElement>('main .label__index').forEach((idx) => {
+    const section = idx.closest<HTMLElement>('section');
+    const label = idx.closest<HTMLElement>('.label');
+    if (!section || !label || items.some((i) => i.section === section)) return;
+    const num = idx.textContent?.trim() ?? '';
+    const name = (label.textContent ?? '').replace(num, '').trim();
+    if (!section.id) section.id = `s-${num}`;
+    const link = document.createElement('a');
+    link.href = `#${section.id}`;
+    link.innerHTML = `<span aria-hidden="true">${num}</span><span class="secnav__name"></span>`;
+    link.querySelector('.secnav__name')!.textContent = name;
+    link.setAttribute('aria-label', `${num} · ${name}`);
+    items.push({ section, link });
+  });
+
+  if (nav && list && items.length >= 4) {
+    items.forEach(({ link }) => {
+      const li = document.createElement('li');
+      li.append(link);
+      list.append(li);
+    });
+    nav.hidden = false;
+
+    // Поточна секція — та, що перетинає середину екрана
+    const setActive = (section: HTMLElement | null) => {
+      items.forEach(({ section: s, link }) => {
+        const on = s === section;
+        link.classList.toggle('is-active', on);
+        if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+      });
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target as HTMLElement); });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    items.forEach(({ section }) => io.observe(section));
+
+    // Показуємо після першого екрана; ховаємо на самому низу (футер)
+    const first = items[0].section;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const top = first.getBoundingClientRect().top;
+      const nearEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      nav.classList.toggle('is-visible', top < window.innerHeight * 0.5 && !nearEnd);
+      if (top > window.innerHeight * 0.5) setActive(null);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>

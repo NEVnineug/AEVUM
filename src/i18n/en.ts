@@ -25,6 +25,7 @@ const en: Dict = {
     theme: 'Colour theme',
     themeDark: 'Dark theme',
     themeLight: 'Light theme',
+    sections: 'Page sections',
   },
 
   common: {

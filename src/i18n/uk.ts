@@ -23,6 +23,7 @@ const uk = {
     theme: 'Тема оформлення',
     themeDark: 'Темна тема',
     themeLight: 'Світла тема',
+    sections: 'Розділи сторінки',
   },
 
   common: {
