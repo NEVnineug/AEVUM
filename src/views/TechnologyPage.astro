@@ -10,6 +10,13 @@ const { lang } = Astro.props;
 const t = getDict(lang);
 const p = t.technology;
 const layerCodes = ['L3', 'L2', 'L1'];
+/* Кольори фону напрямків при наведенні (по два на картку: основний і другорядний) */
+const areaColors = [
+  ['#1846f5', '#19a7c9'], // роботизовані системи — синій / бірюзовий
+  ['#14a38b', '#5fbf3a'], // автоматизація — смарагдовий / зелений
+  ['#7b5cf0', '#c04bd6'], // керування та ПЗ — фіолетовий / пурпуровий
+  ['#e08a10', '#e0573b'], // майбутні напрямки — бурштиновий / кораловий
+];
 ---
 <BaseLayout lang={lang} path="/technology" title={p.seo.title} description={p.seo.description}>
   <section class="page-hero">
@@ -26,7 +33,13 @@ const layerCodes = ['L3', 'L2', 'L1'];
       <SectionHead index={p.areas.index} label={p.areas.label} title={p.areas.title} />
       <div class="areas">
         {p.areas.items.map((a, i) => (
-          <article class="area" data-reveal style={`--d:${i % 2}`}>
+          <article class="area" data-reveal style={`--d:${i % 2};--c1:${areaColors[i % 4][0]};--c2:${areaColors[i % 4][1]}`}>
+            <div class="area__bg" aria-hidden="true">
+              <span class="area__blob"></span>
+              <span class="area__blob"></span>
+              <span class="area__blob"></span>
+              <span class="area__art"><Icon name={a.icon} size={260} /></span>
+            </div>
             <div class="area__head">
               <Icon name={a.icon} size={44} class="area__icon" />
               <span class="mono area__num">T—{String(i + 1).padStart(2, '0')}</span>
@@ -82,21 +95,78 @@ const layerCodes = ['L3', 'L2', 'L1'];
   .areas { display: grid; gap: 24px; }
   @media (min-width: 900px) { .areas { grid-template-columns: 1fr 1fr; } }
   .area {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--line);
     padding: clamp(28px, 3.5vw, 48px);
     display: flex;
     flex-direction: column;
     gap: 16px;
-    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+    transition: background-color 0.45s var(--ease), border-color 0.45s var(--ease), color 0.45s var(--ease),
+      opacity 0.7s var(--ease), transform 0.7s var(--ease); /* + поява блоку (data-reveal) */
+    transition-delay: 0s, 0s, 0s, calc(var(--d, 0) * 80ms), calc(var(--d, 0) * 80ms);
   }
-  .area:hover { border-color: var(--ink); }
   .area__head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
   .area__head :global(svg) { color: var(--accent); }
-  .area__num { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+  .area__num { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; transition: color 0.45s; }
   .area__title { font-size: var(--fs-xl); }
-  .area__text { color: var(--muted); }
-  .area__list { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+  .area__text { color: var(--muted); transition: color 0.45s; }
+  .area__list { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--fs-sm); transition: border-color 0.45s; }
+
+  /* Наведення: картка стає чорною, у фоні — ледь помітні градієнти кольорів напрямку, що повільно перетікають,
+     і велика лінійна іконка напрямку */
+  .area__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); }
+  .area__blob {
+    position: absolute;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 38%, transparent), color-mix(in srgb, var(--c1) 10%, transparent) 55%, transparent);
+    animation: area-flow 14s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  .area__blob:nth-child(2) {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c2) 30%, transparent), color-mix(in srgb, var(--c2) 8%, transparent) 55%, transparent);
+    animation-duration: 18s;
+    animation-delay: -6s;
+    animation-direction: reverse;
+  }
+  .area__blob:nth-child(3) {
+    width: 55%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 24%, transparent), transparent);
+    animation-duration: 22s;
+    animation-delay: -13s;
+  }
+  @keyframes area-flow {
+    0%, 100% { left: -25%; top: -45%; }
+    25% { left: 55%; top: -35%; }
+    50% { left: 60%; top: 40%; }
+    75% { left: -20%; top: 45%; }
+  }
+  .area__art {
+    position: absolute;
+    right: -40px; bottom: -50px;
+    color: #fff;
+    opacity: 0.06;
+    transform: rotate(-8deg) scale(0.92);
+    transition: transform 1.2s var(--ease);
+  }
+  .area__art :global(svg) { stroke-width: 0.35; }
+
+  .area:is(:hover, :focus-within) { background: var(--dark); border-color: var(--dark); color: #fff; }
+  .area:is(:hover, :focus-within) .area__bg { opacity: 1; }
+  .area:is(:hover, :focus-within) .area__blob { animation-play-state: running; }
+  .area:is(:hover, :focus-within) .area__art { transform: rotate(0deg) scale(1); }
+  .area:is(:hover, :focus-within) :is(.area__text, .area__num) { color: var(--dark-muted); }
+  .area:is(:hover, :focus-within) .area__head :global(svg) { color: color-mix(in srgb, var(--c1) 55%, #fff); }
+  .area:is(:hover, :focus-within) .area__list { border-top-color: rgb(255 255 255 / 0.14); }
+  .area:is(:hover, :focus-within) .area__list :global(li::before) { border-color: color-mix(in srgb, var(--c1) 55%, #fff); background: linear-gradient(color-mix(in srgb, var(--c1) 55%, #fff), color-mix(in srgb, var(--c1) 55%, #fff)) center / 6px 6px no-repeat; }
+  @media (prefers-reduced-motion: reduce) {
+    .area__blob { animation: none; }
+    .area__art { transition: none; }
+  }
 
   .principle { min-height: 220px; }
   .principle__num {
