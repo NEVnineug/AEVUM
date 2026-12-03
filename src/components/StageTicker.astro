@@ -1,0 +1,252 @@
+---
+/**
+ * Плашка «Етап розробки» в першому екрані сторінки продукту.
+ * Етапи з t.roadmap змінюються по черзі: кожен має лінійну ілюстрацію, що домальовується,
+ * статус і назву. Починає з поточного етапу (status: 'progress') і затримується на ньому довше.
+ * Пауза — при наведенні/фокусі та коли плашку не видно; сегменти внизу клікабельні.
+ */
+import { getDict, localizePath, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const stages = t.roadmap;
+const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s] ?? s;
+const current = Math.max(0, stages.findIndex((s) => s.status === 'progress'));
+
+/* Ілюстрації етапів (viewBox 0 0 160 80): масиви контурів, що домальовуються по черзі */
+const gantry = (x: number, s = 1) => [
+  `M${x} 22H${x + 36 * s}V26H${x}Z`,
+  `M${x + 14 * s} 26H${x + 18 * s}V64H${x + 14 * s}Z`,
+  `M${x + 8 * s} 64H${x + 24 * s}V70H${x + 8 * s}Z`,
+  `M${x + 6 * s} 26V38M${x} 38H${x + 12 * s}`,
+];
+const art: string[][] = [
+  // 1. Дослідження виробництв: цех + лупа з графіком
+  [
+    'M6 70H154',
+    'M14 70V36L32 24V36L50 24V36L68 24V36H90V70',
+    'M26 70V54H40V70M54 50H78V60H54Z',
+    'M120 38m-16 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0',
+    'M131.5 49.5L144 62',
+    'M112 45V39M118 45V33M124 45V37M130 45V31',
+  ],
+  // 2. Концепція та CAD: аркуш креслення + циркуль
+  [
+    'M18 8H102V72H18Z',
+    'M72 60H102M72 60V72',
+    'M32 22H78V46H32Z',
+    'M55 34m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M55 26V42M47 34H63',
+    'M32 52H78M32 49V55M78 49V55',
+    'M128 10L116 66M128 10L140 66M119 50H137',
+  ],
+  // 3. Початковий прототип: порталь з захватом
+  [
+    'M6 70H154',
+    'M62 62H98V70H62Z',
+    'M76 20H84V62H76Z',
+    'M28 14H132V20H28Z',
+    'M40 10H56V26H40Z',
+    'M48 26V44M36 44H60M40 44V48M48 44V48M56 44V48',
+  ],
+  // 4. Повноцінна система: стос + робот + верстат з конвеєром
+  [
+    'M4 70H156',
+    'M6 58H26M6 62H26M6 66H26',
+    'M38 64H54V70H38Z',
+    'M44 26H48V64H44Z',
+    'M8 22H70V26H8Z',
+    'M16 26V38M8 38H24',
+    'M8 41H25',
+    'M86 40H152V70H86Z',
+    'M138 46H148V54H138Z',
+    'M60 46H86M60 50H86M66 50V70',
+  ],
+  // 5. Пілотні випробування: цех з системою + позначка «перевірено»
+  [
+    'M4 70H156',
+    'M8 70V32L28 20V32L48 20V32L68 20V32H112V70',
+    'M24 64V40M16 38H44M38 40V50M32 50H44',
+    'M58 50H104V70H58Z',
+    'M136 38m-14 0a14 14 0 1 0 28 0a14 14 0 1 0 -28 0',
+    'M129 38L134 43L143 33',
+  ],
+  // 6. Серійна версія: три однакові системи
+  [
+    'M4 70H156',
+    ...gantry(10),
+    ...gantry(62),
+    ...gantry(114),
+  ],
+  // 7. Лінійка рішень: модуль розгалужується на нові функції
+  [
+    'M16 40m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M20 40H62',
+    'M62 28H94V52H62Z',
+    'M70 36H86M70 44H80',
+    'M94 40H108M108 18V62M108 18H122M108 40H122M108 62H122',
+    'M122 10H140V26H122ZM126 14H131V19H126Z',
+    'M122 32H140V48H122ZM126 35V45M129.5 35V45M134 35V45',
+    'M131 62m-8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M131 62m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+  ],
+];
+---
+<div class="st" data-stage-ticker data-current={current} role="group" aria-label={t.product.hero.stagesNav}>
+  <div class="st__stage" aria-hidden="true">
+    {stages.map((_, i) => (
+      <svg class:list={['st__art', { 'is-active': i === current }]} data-st-slide viewBox="0 0 160 80" fill="none" stroke="currentColor" stroke-width="0.75">
+        {(art[i] ?? art[art.length - 1]).map((d, k) => <path d={d} pathLength="1" style={`--k:${k}`} />)}
+      </svg>
+    ))}
+  </div>
+
+  <div class="st__text">
+    {stages.map((s, i) => (
+      <div class:list={['st__item', { 'is-active': i === current }]} data-st-slide aria-hidden={i === current ? undefined : 'true'}>
+        <div class="st__meta">
+          <span class="st__count mono">{String(i + 1).padStart(2, '0')} / {String(stages.length).padStart(2, '0')}</span>
+          <span class={`status status--${s.status}`}>{statusLabel(s.status)}</span>
+        </div>
+        <p class="st__title">{s.title}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="st__bar">
+    {stages.map((s, i) => (
+      <button
+        type="button"
+        class:list={['st__seg', `st__seg--${s.status}`, { 'is-active': i === current }]}
+        data-st-seg
+        data-dur={i === current ? 6000 : 3400}
+        aria-label={`${String(i + 1).padStart(2, '0')} · ${s.title} — ${statusLabel(s.status)}`}
+        aria-pressed={i === current ? 'true' : 'false'}
+      ><span class="st__fill"></span></button>
+    ))}
+  </div>
+
+  <a class="st__cta" href={localizePath('/contact', lang) + '?type=pilot#form'}>
+    <span class="status status--progress"></span>{t.product.hero.pilotCall}
+  </a>
+</div>
+
+<style>
+  .st { display: grid; gap: 12px; }
+
+  /* Ілюстрації */
+  .st__stage { position: relative; aspect-ratio: 160 / 80; color: var(--ink); margin: 4px 0 2px; }
+  .st__art { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.45s var(--ease); }
+  .st__art path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .st__art.is-active { opacity: 1; }
+  .st__art.is-active path { animation: st-draw 0.9s var(--ease) both; animation-delay: calc(var(--k) * 0.09s); }
+  @keyframes st-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  /* Текст: плавна зміна */
+  .st__text { display: grid; }
+  .st__item { grid-area: 1 / 1; display: grid; gap: 6px; opacity: 0; transform: translateY(6px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); visibility: hidden; }
+  .st__item.is-active { opacity: 1; transform: none; visibility: visible; }
+  .st__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .st__count { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); }
+  .st__title { font-weight: 650; font-size: var(--fs-md); letter-spacing: -0.01em; line-height: 1.25; }
+
+  /* Сегменти етапів */
+  .st__bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px; }
+  .st__seg {
+    position: relative;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .st__seg::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 7px;
+    height: 2px;
+    background: var(--line-strong);
+    transition: height 0.2s, top 0.2s;
+  }
+  .st__seg--done::before { background: var(--ink); }
+  .st__seg--progress::before { background: var(--signal); }
+  .st__seg:hover::before, .st__seg.is-active::before { top: 6px; height: 4px; }
+  .st__seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .st__fill {
+    position: absolute;
+    left: 0; right: 0; top: 6px;
+    height: 4px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .st__seg.is-active .st__fill { opacity: 0.85; animation: st-timer var(--dur, 3400ms) linear forwards; }
+  @keyframes st-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* Пауза: наведення, фокус, поза екраном */
+  .st:hover .st__fill, .st:focus-within .st__fill, .st.is-paused .st__fill { animation-play-state: paused; }
+
+  .st__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    justify-self: start;
+    border-bottom: 1px solid transparent;
+  }
+  .st__cta:hover { color: var(--accent); border-bottom-color: currentColor; }
+  .st__cta .status { gap: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .st__art.is-active path { animation: none; }
+    .st__seg.is-active .st__fill { animation: none; opacity: 0; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-stage-ticker]').forEach((root) => {
+    const arts = [...root.querySelectorAll<SVGElement>('.st__art')];
+    const items = [...root.querySelectorAll<HTMLElement>('.st__item')];
+    const segs = [...root.querySelectorAll<HTMLButtonElement>('[data-st-seg]')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = Number(root.dataset.current) || 0;
+
+    const show = (i: number) => {
+      index = (i + segs.length) % segs.length;
+      arts.forEach((a, k) => a.classList.toggle('is-active', k === index));
+      items.forEach((it, k) => {
+        it.classList.toggle('is-active', k === index);
+        if (k === index) it.removeAttribute('aria-hidden'); else it.setAttribute('aria-hidden', 'true');
+      });
+      segs.forEach((s, k) => {
+        s.classList.remove('is-active');
+        s.setAttribute('aria-pressed', String(k === index));
+      });
+      const seg = segs[index];
+      seg.style.setProperty('--dur', `${seg.dataset.dur ?? 3400}ms`);
+      void seg.offsetWidth; // перезапуск таймера
+      seg.classList.add('is-active');
+      // перезапуск малювання ілюстрації
+      const art = arts[index];
+      art.classList.remove('is-active');
+      void (art as unknown as HTMLElement).getBoundingClientRect();
+      art.classList.add('is-active');
+    };
+
+    segs.forEach((s, k) => {
+      s.style.setProperty('--dur', `${s.dataset.dur ?? 3400}ms`);
+      s.addEventListener('click', () => show(k));
+      s.querySelector('.st__fill')?.addEventListener('animationend', () => {
+        if (!reduce && k === index) show(index + 1);
+      });
+    });
+
+    const io = new IntersectionObserver(([e]) => root.classList.toggle('is-paused', !e.isIntersecting));
+    io.observe(root);
+    show(index);
+  });
+</script>

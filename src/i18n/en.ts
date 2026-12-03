@@ -190,6 +190,8 @@ const en: Dict = {
       title: 'AEVUM Edge',
       subtitle: 'Robotic system for automatic feeding of furniture panels into edgebanding machines',
       lead: 'AEVUM Edge automates the loading of panels into the machine and reduces production’s dependence on manual labour and on downtime caused by the absence of an operator at the infeed.',
+      pilotCall: 'Now accepting pilot partners',
+      stagesNav: 'Development stages',
     },
     overview: {
       index: '01',
