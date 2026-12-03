@@ -7,10 +7,14 @@
  * - Або 'mailto' (GitHub Pages та інший хостинг без обробки форм): відкриває поштову
  *   програму відвідувача з готовим листом на site.contacts.email.
  * Тема звернення підставляється з параметра ?type=demo|quote|pilot|investor|partner|other
+ *
+ * Перевірка полів — src/scripts/form/*: пояснює, чого саме бракує, пропонує виправлення,
+ * форматує телефон під код країни, підказує країни й поштові домени. Повідомлення — t.form.v.
  */
 import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { getDict, localizePath, type Locale } from '../i18n';
+import { countries, PRIORITY } from '../scripts/form/countries';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -19,6 +23,23 @@ const f = t.form;
 const isNetlify = site.form.provider === 'netlify';
 const isEndpoint = site.form.provider === 'endpoint';
 const types = Object.entries(f.types);
+
+const all = countries(lang);
+const common = PRIORITY.map((c) => all.find((x) => x.code === c)!).filter(Boolean);
+const defaultCc = lang === 'uk' ? 'UA' : '';
+const ccOf = (code: string) => all.find((c) => c.code === code);
+
+// тексти для скрипта
+const msgs = {
+  lang,
+  v: f.v,
+  counter: f.counter,
+  summary: f.summary,
+  countryNoResults: f.countryNoResults,
+  countryCommon: f.countryCommon,
+};
+
+const LIMITS = { name: 80, company: 120, position: 80, email: 254, phone: 24, country: 60, message: 2000 };
 ---
 <form
   class="cform"
@@ -40,6 +61,12 @@ const types = Object.entries(f.types);
   <p class="cform__hp" aria-hidden="true">
     <label>Leave empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
   </p>
+  <script type="application/json" data-form-msgs set:html={JSON.stringify(msgs)} />
+
+  <p class="cform__draft" data-draft hidden>
+    <span>{f.draftRestored}</span>
+    <button type="button" class="cform__link" data-draft-clear>{f.draftClear}</button>
+  </p>
 
   <fieldset class="cform__types">
     <legend class="cform__label">{f.type}</legend>
@@ -54,50 +81,94 @@ const types = Object.entries(f.types);
   </fieldset>
 
   <div class="cform__grid">
-    <label class="field">
-      <span class="cform__label">{f.name} <em>*</em></span>
-      <input name="name" type="text" autocomplete="name" required />
-      <span class="field__err" data-err-required={f.required}></span>
-    </label>
-    <label class="field">
-      <span class="cform__label">{f.company} <em>*</em></span>
-      <input name="company" type="text" autocomplete="organization" required />
-      <span class="field__err" data-err-required={f.required}></span>
-    </label>
-    <label class="field">
-      <span class="cform__label">{f.position}</span>
-      <input name="position" type="text" autocomplete="organization-title" />
-    </label>
-    <label class="field">
-      <span class="cform__label">{f.country}</span>
-      <input name="country" type="text" autocomplete="country-name" />
-    </label>
-    <label class="field">
-      <span class="cform__label">{f.email} <em>*</em></span>
-      <input name="email" type="email" autocomplete="email" required />
-      <span class="field__err" data-err-required={f.required} data-err-type={f.invalidEmail}></span>
-    </label>
-    <label class="field">
-      <span class="cform__label">{f.phone}</span>
-      <input name="phone" type="tel" autocomplete="tel" />
-    </label>
-    <label class="field field--full">
-      <span class="cform__label">{f.machines}</span>
-      <select name="machines">
+    <div class="field" data-field="name" data-label={f.name}>
+      <label class="cform__label" for="f-name">{f.name} <em aria-hidden="true">*</em></label>
+      <input id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false"
+        maxlength={LIMITS.name + 20} required aria-required="true" aria-describedby="f-name-msg" data-main />
+      <p class="field__msg" id="f-name-msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="company" data-label={f.company}>
+      <label class="cform__label" for="f-company">{f.company} <em aria-hidden="true">*</em></label>
+      <input id="f-company" name="company" type="text" autocomplete="organization" spellcheck="false"
+        maxlength={LIMITS.company + 20} required aria-required="true" aria-describedby="f-company-msg" data-main />
+      <p class="field__msg" id="f-company-msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="position" data-label={f.position}>
+      <label class="cform__label" for="f-position">{f.position}</label>
+      <input id="f-position" name="position" type="text" autocomplete="organization-title"
+        maxlength={LIMITS.position + 20} aria-describedby="f-position-msg" data-main />
+      <p class="field__msg" id="f-position-msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="country" data-label={f.country}>
+      <label class="cform__label" for="f-country">{f.country}</label>
+      <input id="f-country" name="country" type="text" autocomplete="off" spellcheck="false"
+        placeholder={f.countryPlaceholder} maxlength={LIMITS.country} aria-describedby="f-country-msg" data-main />
+      <input type="hidden" name="country_code" value="" data-country-code />
+      <p class="field__msg" id="f-country-msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="email" data-label={f.email}>
+      <label class="cform__label" for="f-email">{f.email} <em aria-hidden="true">*</em></label>
+      <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false"
+        maxlength={LIMITS.email} required aria-required="true" aria-describedby="f-email-msg" placeholder="name@company.com" data-main />
+      <p class="field__msg" id="f-email-msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="phone" data-label={f.phone}>
+      <label class="cform__label" for="f-phone">{f.phone}</label>
+      <div class="phone">
+        <div class="phone__cc">
+          <span class="phone__view" aria-hidden="true">
+            <b data-cc-code>{defaultCc || '—'}</b>
+            <span data-cc-dial>{defaultCc ? `+${ccOf(defaultCc)?.dial}` : '+'}</span>
+            <svg viewBox="0 0 10 6" width="10" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </span>
+          <select id="f-phone-cc" name="phone_country" aria-label={f.phoneCountry} data-phone-cc>
+            <option value="" selected={!defaultCc}>{f.phoneNone}</option>
+            <optgroup label={f.phoneCommon}>
+              {common.map((c) => <option value={c.code} selected={c.code === defaultCc}>{c.name} +{c.dial}</option>)}
+            </optgroup>
+            <optgroup label={f.phoneAll}>
+              {all.map((c) => <option value={c.code}>{c.name} +{c.dial}</option>)}
+            </optgroup>
+          </select>
+        </div>
+        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+          maxlength={LIMITS.phone} aria-describedby="f-phone-msg" data-main />
+      </div>
+      <p class="field__msg" id="f-phone-msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field field--full" data-field="machines" data-label={f.machines}>
+      <label class="cform__label" for="f-machines">{f.machines}</label>
+      <select id="f-machines" name="machines" data-main>
         {f.machinesOptions.map((o, i) => <option value={i === 0 ? '' : o}>{o}</option>)}
       </select>
-    </label>
-    <label class="field field--full">
-      <span class="cform__label">{f.message}</span>
-      <textarea name="message" rows="5" placeholder={f.messagePlaceholder}></textarea>
-    </label>
+    </div>
+
+    <div class="field field--full" data-field="message" data-label={f.message}>
+      <div class="field__top">
+        <label class="cform__label" for="f-message">{f.message} <em aria-hidden="true" data-msg-req hidden>*</em></label>
+        <span class="field__count mono" data-count aria-hidden="true"></span>
+      </div>
+      <textarea id="f-message" name="message" rows="5" placeholder={f.messagePlaceholder}
+        maxlength={LIMITS.message} aria-describedby="f-message-msg" data-main></textarea>
+      <p class="field__msg" id="f-message-msg" aria-live="polite"></p>
+    </div>
   </div>
 
-  <label class="consent">
-    <input type="checkbox" name="consent" value="yes" required />
-    <span>{f.consent} <a href={localizePath('/privacy', lang)} target="_blank">{f.consentLink}</a>. <em>*</em></span>
-  </label>
-  <span class="field__err consent__err" data-consent-err data-err-required={f.required}></span>
+  <div class="field field--consent" data-field="consent" data-label={f.consentShort}>
+    <label class="consent">
+      <input type="checkbox" name="consent" value="yes" required aria-required="true" aria-describedby="f-consent-msg" data-main />
+      <span>{f.consent} <a href={localizePath('/privacy', lang)} target="_blank">{f.consentLink}</a>. <em aria-hidden="true">*</em></span>
+    </label>
+    <p class="field__msg" id="f-consent-msg" aria-live="polite"></p>
+  </div>
+
+  <div class="cform__summary" role="alert" data-summary hidden></div>
 
   <button class="btn btn--accent cform__submit" type="submit" data-submit data-sending={f.sending}>
     <span data-submit-label>{f.submit}</span><Icon name="arrow" />
@@ -133,6 +204,18 @@ const types = Object.entries(f.types);
   }
   .cform__label em, .consent em { color: var(--accent); font-style: normal; }
 
+  .cform__draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 12px 16px;
+    border: 1px dashed var(--line-strong);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+  .cform__link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
   .cform__types { border: 0; padding: 0; margin: 0; min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { position: relative; cursor: pointer; }
@@ -153,8 +236,11 @@ const types = Object.entries(f.types);
 
   .cform__grid { display: grid; gap: 22px 24px; }
   @media (min-width: 640px) { .cform__grid { grid-template-columns: 1fr 1fr; } .field--full { grid-column: 1 / -1; } }
-  .field { display: flex; flex-direction: column; }
-  .field input, .field select, .field textarea {
+  .field { --warn-ink: color-mix(in oklab, var(--signal) 52%, var(--ink)); display: flex; flex-direction: column; min-width: 0; }
+  .field__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .field__count { font-size: 11px; color: var(--muted); transition: color 0.2s; }
+  .field__count.is-near { color: var(--warn-ink); }
+  .field input:not([type='checkbox']), .field select, .field textarea {
     width: 100%;
     min-height: 50px;
     padding: 12px 14px;
@@ -166,15 +252,121 @@ const types = Object.entries(f.types);
   }
   .field textarea { resize: vertical; min-height: 130px; }
   .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-2); }
-  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .field.is-invalid input { border-color: var(--danger); }
-  .field__err { color: var(--danger); font-size: 13px; min-height: 0; margin-top: 6px; }
-  .field__err:empty { display: none; }
+  .field :is(input, select, textarea):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field.is-valid :is(input, textarea):not(:focus) { border-color: color-mix(in oklab, var(--ok) 55%, var(--line-strong)); }
+  .field.is-warn :is(input, textarea):not(:focus) { border-color: color-mix(in oklab, var(--signal) 70%, var(--line-strong)); }
+  .field.is-error :is(input, textarea, .phone):not(:focus) { border-color: var(--danger); }
+  .field.is-error :is(input, textarea):focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 18%, transparent); border-color: var(--danger); }
+
+  /* Повідомлення під полем */
+  .field__msg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 7px 0 0; font-size: 13px; line-height: 1.45; }
+  .field__msg:empty { display: none; }
+  .field.is-error .field__msg { color: var(--danger-ink); }
+  .field.is-warn .field__msg { color: var(--warn-ink); }
+  .field__msg :global(.field__icon) { flex: none; width: 14px; height: 14px; translate: 0 2px; margin-right: -4px; }
+  .field__msg :global(.field__fix) {
+    padding: 2px 9px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .field__msg :global(.field__fix:hover) { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .field__msg :global(.field__fix:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Телефон: код країни + номер */
+  .phone {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .phone:hover { border-color: var(--ink-2); }
+  .phone:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field.is-valid .phone:not(:focus-within) { border-color: color-mix(in oklab, var(--ok) 55%, var(--line-strong)); }
+  .field.is-warn .phone:not(:focus-within) { border-color: color-mix(in oklab, var(--signal) 70%, var(--line-strong)); }
+  .field .phone input, .field .phone select { border: 0 !important; box-shadow: none !important; background: transparent; }
+  .phone__cc { position: relative; display: grid; border-right: 1px solid var(--line); }
+  .phone__view {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px 0 14px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .phone__view b { font-weight: 600; min-width: 2ch; }
+  .phone__view svg { color: var(--muted); }
+  .phone__cc.is-flash .phone__view { animation: cc-flash 0.9s var(--ease); }
+  @keyframes cc-flash { 0%, 40% { color: var(--accent); } }
+  .field .phone__cc select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .phone__cc:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* Підказки (країни, домени пошти) */
+  .field :global(.combo) { position: relative; }
+  .field :global(.combo__list) {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 16px 36px rgb(0 0 0 / 0.14);
+  }
+  .field :global(.combo__title) { padding: 8px 10px 6px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .field :global(.combo__empty) { padding: 10px; font-size: var(--fs-sm); color: var(--muted); }
+  .field :global(.combo__opt) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+  .field :global(.combo__opt:hover), .field :global(.combo__opt.is-active) { background: var(--accent-soft); }
+  .field :global(.combo__badge) { flex: none; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
 
   .consent { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
   .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
   .consent a { text-decoration: underline; text-underline-offset: 3px; }
-  .consent__err { margin-top: -18px; }
+  .field--consent .field__msg { margin-left: 34px; }
+
+  .cform__summary {
+    padding: 14px 18px;
+    border: 1px solid var(--danger);
+    border-left-width: 4px;
+    background: var(--danger-bg);
+    color: var(--danger-ink);
+    font-size: var(--fs-sm);
+  }
+  .cform__summary :global(p) { font-weight: 600; margin-bottom: 6px; }
+  .cform__summary :global(ul) { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+  .cform__summary :global(a) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
   .cform__submit { justify-self: start; }
   @media (max-width: 520px) { .cform__submit { justify-self: stretch; } }
@@ -191,108 +383,6 @@ const types = Object.entries(f.types);
 </style>
 
 <script>
-  document.querySelectorAll<HTMLFormElement>('[data-form]').forEach((form) => {
-    const params = new URLSearchParams(location.search);
-    const type = params.get('type');
-    if (type) {
-      const radio = form.querySelector<HTMLInputElement>(`input[name="type"][value="${CSS.escape(type)}"]`);
-      if (radio) radio.checked = true;
-    }
-    const page = form.querySelector<HTMLInputElement>('[data-page]');
-    if (page) page.value = location.href;
-
-    const status = form.querySelector<HTMLElement>('[data-status]')!;
-    const success = form.querySelector<HTMLElement>('[data-success]')!;
-    const error = form.querySelector<HTMLElement>('[data-error]')!;
-    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
-    const defaultLabel = submitLabel.textContent;
-
-    const showSuccess = () => {
-      form.classList.add('is-sent');
-      status.hidden = false;
-      success.hidden = false;
-      error.hidden = true;
-      status.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    };
-    if (params.get('sent') === '1') showSuccess();
-
-    const validate = () => {
-      let ok = true;
-      form.querySelectorAll<HTMLInputElement>('.field input[required]').forEach((input) => {
-        const field = input.closest('.field')!;
-        const err = field.querySelector<HTMLElement>('.field__err');
-        let msg = '';
-        if (!input.value.trim()) msg = err?.dataset.errRequired ?? '';
-        else if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) msg = err?.dataset.errType ?? '';
-        field.classList.toggle('is-invalid', !!msg);
-        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
-        if (err) err.textContent = msg;
-        if (msg && ok) { input.focus(); ok = false; }
-      });
-      const consent = form.querySelector<HTMLInputElement>('input[name="consent"]')!;
-      const cErr = form.querySelector<HTMLElement>('[data-consent-err]')!;
-      cErr.textContent = consent.checked ? '' : cErr.dataset.errRequired ?? '';
-      if (!consent.checked) ok = false;
-      return ok;
-    };
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!validate()) return;
-      submit.disabled = true;
-      submitLabel.textContent = submit.dataset.sending ?? '…';
-      const data = new FormData(form);
-      if (form.dataset.provider === 'mailto') {
-        // Без сервера: збираємо лист із заповнених полів і відкриваємо поштову програму
-        const lines: string[] = [];
-        const typeLabel = form.querySelector<HTMLInputElement>('input[name="type"]:checked')?.nextElementSibling?.textContent?.trim() ?? '';
-        if (typeLabel) lines.push(`${form.querySelector('.cform__types legend')?.textContent?.trim()}: ${typeLabel}`);
-        form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('.field input, .field select, .field textarea').forEach((el) => {
-          const value = el.value.trim();
-          if (!value) return;
-          const label = el.closest('.field')?.querySelector('.cform__label')?.firstChild?.textContent?.trim() ?? el.name;
-          lines.push(el.tagName === 'TEXTAREA' ? `\n${label}:\n${value}` : `${label}: ${value}`);
-        });
-        const subject = `${form.dataset.mailtoSubject} — ${typeLabel} — ${String(data.get('company') ?? '').trim()}`;
-        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-        form.querySelectorAll<HTMLElement>('[data-success-title], [data-success-text]').forEach((el) => {
-          el.textContent = el.dataset.mailtoText ?? el.textContent;
-        });
-        form.querySelector<HTMLElement>('[data-mailto-fallback]')!.hidden = false;
-        showSuccess();
-        submit.disabled = false;
-        submitLabel.textContent = defaultLabel;
-        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_type: data.get('type'), method: 'mailto' });
-        return;
-      }
-      try {
-        let res: Response;
-        if (form.dataset.provider === 'endpoint' && form.dataset.endpoint) {
-          res = await fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-        } else {
-          const body = new URLSearchParams(data as unknown as Record<string, string>).toString();
-          res = await fetch(import.meta.env.BASE_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-        }
-        if (!res.ok) throw new Error(String(res.status));
-        form.reset();
-        showSuccess();
-        // подія для аналітики (якщо GA ввімкнено)
-        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_type: data.get('type') });
-      } catch {
-        status.hidden = false;
-        error.hidden = false;
-      } finally {
-        submit.disabled = false;
-        submitLabel.textContent = defaultLabel;
-      }
-    });
-
-    form.querySelector('[data-again]')?.addEventListener('click', () => {
-      form.classList.remove('is-sent');
-      status.hidden = true;
-      success.hidden = true;
-      history.replaceState(null, '', location.pathname + '#form');
-    });
-  });
+  import { initContactForm } from '../scripts/form/controller';
+  document.querySelectorAll<HTMLFormElement>('[data-form]').forEach(initContactForm);
 </script>
