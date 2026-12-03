@@ -6,7 +6,13 @@
 - **Технології:** [Astro](https://astro.build) (статичний сайт), чистий CSS, мінімум JavaScript
 - **Мови:** українська (основна, `/`) та англійська (`/en/`), архітектура готова до польської
 - **Стиль:** світлий індустріальний, естетика інженерного креслення
-- **Хостинг:** будь-який статичний (налаштовано під Netlify: форма заявок + Telegram)
+- **Хостинг:** GitHub Pages (публікується автоматично) або Netlify (форма заявок + Telegram)
+
+**Переглянути сайт:** https://nevnineug.github.io/AEVUM/
+
+> У репозиторії лежить **вихідний код**, а не готові сторінки, тому файлу `index.html` тут немає.
+> Готовий сайт (з `index.html` для кожної сторінки) збирається командою `npm run build` у теку `dist/`.
+> На GitHub це робиться автоматично — див. розділ «GitHub Pages» нижче.
 
 ## Сторінки
 
@@ -123,9 +129,32 @@ npm run build && npm run pdf && npm run build
 
 Сторінки `/pl/...` з’являться автоматично, перемикач мов оновиться сам.
 
+## GitHub Pages
+
+Сайт публікується автоматично через GitHub Actions (`.github/workflows/deploy-pages.yml`)
+після кожного push у головну гілку. Адреса: **https://nevnineug.github.io/AEVUM/**
+
+- **Перше налаштування (один раз):** *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
+- **Хід публікації:** вкладка **Actions** → «Deploy to GitHub Pages» (зелена галочка = сайт оновлено, ~1–2 хв).
+- **Запустити вручну:** Actions → «Deploy to GitHub Pages» → **Run workflow**.
+- **Свій домен:** *Settings → Pages → Custom domain*. Підпапка `/AEVUM` і адреса сайту в SEO-тегах
+  підлаштуються автоматично під час наступної публікації.
+
+**Форма заявок на GitHub Pages.** GitHub Pages не вміє приймати форми, тому там форма за замовчуванням
+відкриває поштову програму відвідувача з уже заповненим листом на email із `src/config/site.ts`.
+Щоб заявки надходили напряму (і їх можна було пересилати в Telegram/CRM), зареєструйтеся у
+[Formspree](https://formspree.io) чи [Web3Forms](https://web3forms.com) і в
+*Settings → Secrets and variables → Actions → Variables* додайте:
+`FORM_PROVIDER` = `endpoint` і `FORM_ENDPOINT` = адреса форми (наприклад, `https://formspree.io/f/xxxxxxx`).
+
+Підпапка й адреса сайту задаються змінними `BASE_PATH` і `SITE_URL` під час збірки
+(див. `src/config/site-url.mjs`); локально й на Netlify сайт працює з кореня `/`.
+
 ## Деплой
 
-**Netlify (рекомендовано):** підключіть репозиторій — налаштування збірки вже є в `netlify.toml`.
+**GitHub Pages:** див. розділ вище.
+
+**Netlify:** підключіть репозиторій — налаштування збірки вже є в `netlify.toml`.
 
 **Інші варіанти:** Cloudflare Pages, Vercel, GitHub Pages чи будь-який хостинг статики —
 команда збірки `npm run build`, тека публікації `dist`. Для форми в цьому випадку використайте
@@ -157,5 +186,6 @@ src/
   styles/global.css    дизайн-система
 public/                favicon, OG-зображення, PDF, логотипи
 netlify/functions/     пересилання заявок у Telegram
+.github/workflows/     автоматична публікація на GitHub Pages
 scripts/               генерація PDF і брендових файлів
 ```

@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
-import { getDict } from '../i18n';
+import { getDict, localizePath } from '../i18n';
 const uk = getDict('uk');
 const en = getDict('en');
 ---
@@ -15,12 +15,12 @@ const en = getDict('en');
         <div lang="uk">
           <h1 class="nf__title">{uk.notFound.title}</h1>
           <p class="lead">{uk.notFound.text}</p>
-          <a class="btn" href="/">{uk.notFound.back}<Icon name="arrow" /></a>
+          <a class="btn" href={localizePath('/', 'uk')}>{uk.notFound.back}<Icon name="arrow" /></a>
         </div>
         <div lang="en">
           <h2 class="nf__title">{en.notFound.title}</h2>
           <p class="lead">{en.notFound.text}</p>
-          <a class="btn btn--ghost" href="/en/">{en.notFound.back}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={localizePath('/', 'en')}>{en.notFound.back}<Icon name="arrow" /></a>
         </div>
       </div>
     </div>

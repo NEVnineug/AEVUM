@@ -5,6 +5,7 @@
  * Усі тексти сторінок — у src/i18n/uk.ts та src/i18n/en.ts.
  * Команда — у src/data/team.ts.
  */
+import { withBase } from '../i18n';
 export { SITE_URL } from './site-url.mjs';
 
 export const site = {
@@ -32,17 +33,20 @@ export const site = {
   /**
    * Обробка форми заявки:
    *  - 'netlify'  — Netlify Forms (заявки на e-mail + функція для Telegram);
-   *  - 'endpoint' — POST на довільну адресу (Formspree, Web3Forms, власний API, CRM).
+   *  - 'endpoint' — POST на довільну адресу (Formspree, Web3Forms, власний API, CRM);
+ *  - 'mailto'   — без сервера: відкриває поштову програму відвідувача із заповненим листом
+ *                 на contacts.email (використовується на GitHub Pages, де форми не приймаються).
+ * Значення можна задати змінними середовища PUBLIC_FORM_PROVIDER / PUBLIC_FORM_ENDPOINT.
    */
   form: {
-    provider: 'netlify' as 'netlify' | 'endpoint',
-    endpoint: '',
+    provider: (import.meta.env.PUBLIC_FORM_PROVIDER || 'netlify') as 'netlify' | 'endpoint' | 'mailto',
+    endpoint: (import.meta.env.PUBLIC_FORM_ENDPOINT || '') as string,
     netlifyFormName: 'lead',
   },
 
   /** PDF-презентації продукту (лежать у public/downloads) */
   downloads: {
-    uk: '/downloads/aevum-edge-overview-uk.pdf',
-    en: '/downloads/aevum-edge-overview-en.pdf',
+    uk: withBase('/downloads/aevum-edge-overview-uk.pdf'),
+    en: withBase('/downloads/aevum-edge-overview-en.pdf'),
   } as Record<string, string>,
 } as const;

@@ -19,12 +19,20 @@ export function localeStaticPaths() {
   }));
 }
 
-/** Повертає локалізований шлях: localizePath('/product', 'en') → '/en/product/' */
+/** Підпапка сайту з astro.config (base): '/' або, напр., '/AEVUM/' для GitHub Pages */
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+/** Додає підпапку сайту до шляху файла з public/: withBase('/og.jpg') → '/AEVUM/og.jpg' */
+export function withBase(path: string): string {
+  return BASE + path.replace(/^\//, '');
+}
+
+/** Повертає локалізований шлях: localizePath('/product', 'en') → '/en/product/' (з урахуванням base) */
 export function localizePath(path: string, lang: Locale): string {
   let clean = path.startsWith('/') ? path : `/${path}`;
   if (!clean.endsWith('/')) clean += '/'; // збігається з форматом збірки (directory) і sitemap
-  if (lang === defaultLocale) return clean;
-  return clean === '/' ? `/${lang}/` : `/${lang}${clean}`;
+  if (lang !== defaultLocale) clean = clean === '/' ? `/${lang}/` : `/${lang}${clean}`;
+  return withBase(clean);
 }
 
 /** Визначає мову та «чистий» шлях з URL */

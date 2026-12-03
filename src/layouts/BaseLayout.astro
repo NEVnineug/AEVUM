@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { site } from '../config/site';
-import { getDict, localizePath, locales, localeLabels, defaultLocale, type Locale } from '../i18n';
+import { getDict, localizePath, withBase, locales, localeLabels, defaultLocale, type Locale } from '../i18n';
 
 interface Props {
   lang: Locale;
@@ -19,7 +19,7 @@ interface Props {
   bare?: boolean; // без шапки/футера (брошура для PDF)
   ogImage?: string;
 }
-const { lang, path, title, description, noindex = false, bare = false, ogImage = `/og-image-${lang}.jpg` } = Astro.props;
+const { lang, path, title, description, noindex = false, bare = false, ogImage = withBase(`/og-image-${lang}.jpg`) } = Astro.props;
 const t = getDict(lang);
 const siteUrl = Astro.site ?? new URL('https://aevum.example');
 const canonical = new URL(localizePath(path, lang), siteUrl).href;
@@ -29,8 +29,8 @@ const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'AEVUM',
-  url: new URL('/', siteUrl).href,
-  logo: new URL('/icon-512.png', siteUrl).href,
+  url: new URL(withBase('/'), siteUrl).href,
+  logo: new URL(withBase('/icon-512.png'), siteUrl).href,
   description: t.meta.defaultDescription,
   email: site.contacts.email,
   address: { '@type': 'PostalAddress', addressCountry: 'UA' },
@@ -51,11 +51,11 @@ const orgJsonLd = {
     {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), siteUrl).href} />}
 
     <meta name="theme-color" content="#f3f3f0" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AEVUM" />

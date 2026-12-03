@@ -558,6 +558,9 @@ const en: Dict = {
     successText: 'We will get back to you shortly.',
     errorText: 'We couldn’t send your request. Please try again or email us at',
     another: 'Send another request',
+    mailtoTitle: 'Your request email is ready.',
+    mailtoText: 'We opened your email app with a pre-filled message — just press “Send”. If it did not open, write to us at',
+    mailtoSubject: 'Website request',
   },
 
   /* ------------------------------------------------------------------ */

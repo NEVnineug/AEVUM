@@ -4,6 +4,8 @@
  * - Netlify Forms (за замовчуванням): заявки видно в панелі Netlify, сповіщення на e-mail,
  *   функція netlify/functions/submission-created.mjs пересилає їх у Telegram.
  * - Або власний endpoint (site.form.provider = 'endpoint').
+ * - Або 'mailto' (GitHub Pages та інший хостинг без обробки форм): відкриває поштову
+ *   програму відвідувача з готовим листом на site.contacts.email.
  * Тема звернення підставляється з параметра ?type=demo|quote|pilot|investor|partner|other
  */
 import Icon from './Icon.astro';
@@ -15,17 +17,20 @@ const { lang } = Astro.props;
 const t = getDict(lang);
 const f = t.form;
 const isNetlify = site.form.provider === 'netlify';
+const isEndpoint = site.form.provider === 'endpoint';
 const types = Object.entries(f.types);
 ---
 <form
   class="cform"
   name={site.form.netlifyFormName}
   method="POST"
-  action={isNetlify ? localizePath('/contact', lang) + '?sent=1' : site.form.endpoint}
+  action={isEndpoint ? site.form.endpoint : localizePath('/contact', lang) + '?sent=1'}
   data-netlify={isNetlify ? 'true' : undefined}
   netlify-honeypot={isNetlify ? 'bot-field' : undefined}
   data-provider={site.form.provider}
   data-endpoint={site.form.endpoint}
+  data-mailto={site.contacts.email}
+  data-mailto-subject={f.mailtoSubject}
   data-form
   novalidate
 >
@@ -102,8 +107,9 @@ const types = Object.entries(f.types);
     <div class="cform__success" data-success hidden>
       <Icon name="check" size={32} />
       <div>
-        <p class="cform__success-title">{f.successTitle}</p>
-        <p>{f.successText}</p>
+        <p class="cform__success-title" data-success-title data-mailto-text={f.mailtoTitle}>{f.successTitle}</p>
+        <p data-success-text data-mailto-text={f.mailtoText}>{f.successText}</p>
+        <p class="cform__mailto" data-mailto-fallback hidden><a href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a></p>
         <button type="button" class="link-arrow" data-again>{f.another}<Icon name="arrow" /></button>
       </div>
     </div>
@@ -178,7 +184,8 @@ const types = Object.entries(f.types);
   .cform__success-title { font-weight: 650; font-size: var(--fs-md); margin-bottom: 4px; }
   .cform__success .link-arrow { margin-top: 16px; background: none; border-width: 0 0 1px; cursor: pointer; padding: 0 0 2px; }
   .cform__error { padding: 16px 20px; border: 1px solid #d03030; color: #a01c1c; background: #fff3f3; font-size: var(--fs-sm); }
-  .cform__error a { text-decoration: underline; }
+  .cform__error a, .cform__mailto a { text-decoration: underline; }
+  .cform__mailto { margin-top: 4px; font-weight: 600; }
 
   .cform.is-sent > :not([data-status]) { display: none; }
 </style>
@@ -236,13 +243,36 @@ const types = Object.entries(f.types);
       submit.disabled = true;
       submitLabel.textContent = submit.dataset.sending ?? '…';
       const data = new FormData(form);
+      if (form.dataset.provider === 'mailto') {
+        // Без сервера: збираємо лист із заповнених полів і відкриваємо поштову програму
+        const lines: string[] = [];
+        const typeLabel = form.querySelector<HTMLInputElement>('input[name="type"]:checked')?.nextElementSibling?.textContent?.trim() ?? '';
+        if (typeLabel) lines.push(`${form.querySelector('.cform__types legend')?.textContent?.trim()}: ${typeLabel}`);
+        form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('.field input, .field select, .field textarea').forEach((el) => {
+          const value = el.value.trim();
+          if (!value) return;
+          const label = el.closest('.field')?.querySelector('.cform__label')?.firstChild?.textContent?.trim() ?? el.name;
+          lines.push(el.tagName === 'TEXTAREA' ? `\n${label}:\n${value}` : `${label}: ${value}`);
+        });
+        const subject = `${form.dataset.mailtoSubject} — ${typeLabel} — ${String(data.get('company') ?? '').trim()}`;
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+        form.querySelectorAll<HTMLElement>('[data-success-title], [data-success-text]').forEach((el) => {
+          el.textContent = el.dataset.mailtoText ?? el.textContent;
+        });
+        form.querySelector<HTMLElement>('[data-mailto-fallback]')!.hidden = false;
+        showSuccess();
+        submit.disabled = false;
+        submitLabel.textContent = defaultLabel;
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_type: data.get('type'), method: 'mailto' });
+        return;
+      }
       try {
         let res: Response;
         if (form.dataset.provider === 'endpoint' && form.dataset.endpoint) {
           res = await fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
         } else {
           const body = new URLSearchParams(data as unknown as Record<string, string>).toString();
-          res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+          res = await fetch(import.meta.env.BASE_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
         }
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
