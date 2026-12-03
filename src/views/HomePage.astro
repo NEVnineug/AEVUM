@@ -465,7 +465,12 @@ const annotations = [
 
 <script>
   import { countUpText, reducedMotion } from '../scripts/countup';
-  document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => countUpText(el));
+  // Цифри в плашці показників: відлік з 0, коли плашка помітно з'явилась і завершила reveal
+  document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => {
+    const cell = el.closest<HTMLElement>('[data-reveal]');
+    const d = Number(cell?.style.getPropertyValue('--d')) || 0;
+    countUpText(el, 1800, { trigger: el.closest('.stats') ?? el, threshold: 0.6, delay: 450 + d * 160 });
+  });
 
   // «Як це працює»: квадратик їде «конвеєром» від кроку 01 до 04, підсвічуючи поточний крок
   document.querySelectorAll<HTMLElement>('[data-process]').forEach((sec) => {

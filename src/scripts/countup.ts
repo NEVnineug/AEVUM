@@ -9,8 +9,8 @@ export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /** Плавно змінює число від from до to; повертає функцію скасування. */
-export function tween(from: number, to: number, duration: number, onUpdate: (v: number) => void): () => void {
-  if (reducedMotion() || duration <= 0 || from === to) {
+export function tween(from: number, to: number, duration: number, onUpdate: (v: number) => void, force = false): () => void {
+  if ((!force && reducedMotion()) || duration <= 0 || from === to) {
     onUpdate(to);
     return () => {};
   }
@@ -38,11 +38,14 @@ export function onceVisible(el: Element, cb: () => void, threshold = 0.4) {
 /**
  * Анімує всі цілі числа всередині тексту елемента від 0 до їхнього значення,
  * зберігаючи решту символів («5–10×» → «0–0×» … «5–10×»).
+ * Зміна цифр — не рух, тому працює й за prefers-reduced-motion.
+ * trigger — елемент, поява якого запускає відлік (за замовчуванням сам el);
+ * delay — пауза після появи (щоб відлік був видно після reveal-анімації).
  */
-export function countUpText(el: HTMLElement, duration = 1400) {
+export function countUpText(el: HTMLElement, duration = 1400, opts: { trigger?: Element; delay?: number; threshold?: number } = {}) {
   const final = el.textContent ?? '';
   const parts = final.split(/(\d+)/);
-  if (parts.length < 2 || reducedMotion()) return;
+  if (parts.length < 2) return;
   // фіксуємо ширину, щоб сусідні елементи не «стрибали»
   el.style.display = 'inline-block';
   el.style.minWidth = `${el.getBoundingClientRect().width}px`;
@@ -50,5 +53,7 @@ export function countUpText(el: HTMLElement, duration = 1400) {
     el.textContent = parts.map((x, i) => (i % 2 ? String(Math.round(Number(x) * p)) : x)).join('');
   };
   render(0);
-  onceVisible(el, () => tween(0, 1, duration, render));
+  onceVisible(opts.trigger ?? el, () => {
+    setTimeout(() => tween(0, 1, duration, render, true), opts.delay ?? 0);
+  }, opts.threshold);
 }
