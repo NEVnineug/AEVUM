@@ -3,16 +3,38 @@ import { getDict, type Locale } from '../i18n';
 interface Props {
   lang: Locale;
   variant?: 'compact' | 'full';
-  /** Опис етапу згорнутий і розгортається при наведенні/фокусі (лише на пристроях із мишею) */
+  /** Опис етапу згорнутий; на широких екранах із мишею над шкалою є ілюстрація системи:
+      маніпулятор переносить коробку на пункт під курсором, після чого розкривається його опис */
   collapsible?: boolean;
 }
 const { lang, variant = 'full', collapsible = false } = Astro.props;
 const t = getDict(lang);
 const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s] ?? s;
+const n = t.roadmap.length;
 ---
+<div class="rm" data-roadmap={collapsible ? '' : undefined} style={`--n:${n}`}>
+{collapsible && (
+  <div class="rig" data-rig data-reveal aria-hidden="true">
+    <div class="rig__frame">
+      <span class="rig__beam"></span>
+      <span class="rig__post rig__post--l"></span>
+      <span class="rig__post rig__post--r"></span>
+      <span class="rig__floor"></span>
+      {t.roadmap.map((_, i) => <span class:list={['rig__pad', { 'is-here': i === 0 }]} style={`--i:${i}`}></span>)}
+    </div>
+    <span class="rig__shadow"></span>
+    <div class="rig__box"><span></span></div>
+    <div class="rig__trolley">
+      <span class="rig__carriage"><i></i></span>
+      <span class="rig__sleeve"></span>
+      <span class="rig__rod"></span>
+      <span class="rig__gripper"><i></i><i></i><i></i></span>
+    </div>
+  </div>
+)}
 <ol class:list={['roadmap', `roadmap--${variant}`, { 'roadmap--collapsible': collapsible }]}>
   {t.roadmap.map((step, i) => (
-    <li class:list={['roadmap__step', `is-${step.status}`]} data-reveal style={`--d:${i}`} tabindex={collapsible ? 0 : undefined}>
+    <li class:list={['roadmap__step', `is-${step.status}`, { 'is-open': collapsible && i === 0 }]} data-reveal data-rm-step style={`--d:${i}`} tabindex={collapsible ? 0 : undefined}>
       <div class="roadmap__marker" aria-hidden="true"><span></span></div>
       <div class="roadmap__body">
         <span class:list={['status', `status--${step.status}`]}>{statusLabel(step.status)}</span>
@@ -22,6 +44,7 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
     </li>
   ))}
 </ol>
+</div>
 
 <style>
   .roadmap { position: relative; display: grid; gap: 0; }
@@ -68,32 +91,244 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
     .roadmap--compact .roadmap__text { font-size: 13px; }
   }
 
-  /* Згортання: опис видно лише в пункті під курсором (або у фокусі з клавіатури).
-     На сенсорних і вузьких екранах описи показані завжди. */
-  @media (hover: hover) and (min-width: 768px) {
-    .roadmap--collapsible .roadmap__step { cursor: default; outline: none; }
-    .roadmap--collapsible .roadmap__more {
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows 0.45s var(--ease), opacity 0.3s var(--ease);
-    }
-    .roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) .roadmap__more { grid-template-rows: 1fr; opacity: 1; transition-delay: 0.05s, 0.15s; }
-    .roadmap--collapsible .roadmap__title { transition: color 0.25s; }
-    .roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) .roadmap__title { color: var(--accent); }
-    .roadmap--collapsible .roadmap__marker span { transition: transform 0.3s var(--ease); }
-    .roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) .roadmap__marker span { transform: rotate(45deg) scale(1.25); }
-    .roadmap--collapsible .roadmap__step:focus-visible .roadmap__title { text-decoration: underline; text-underline-offset: 4px; }
-  }
-  /* На широких екранах пункт під курсором ще й розширюється по горизонталі */
+  /* ---------- Згортання + ілюстрація маніпулятора (широкі екрани з мишею) ----------
+     На сенсорних і вузьких екранах ілюстрації немає, а описи показані завжди. */
+  .rig { display: none; }
+
   @media (hover: hover) and (min-width: 1100px) {
-    .roadmap--compact.roadmap--collapsible { display: flex; }
-    .roadmap--compact.roadmap--collapsible .roadmap__step {
-      flex: 1 1 0;
-      min-width: 0;
-      /* зберігаємо плавну появу блоку (data-reveal) і додаємо розширення */
-      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), flex-grow 0.5s var(--ease);
-      transition-delay: calc(var(--d, 0) * 80ms), calc(var(--d, 0) * 80ms), 0s;
+    .roadmap--collapsible .roadmap__step { cursor: default; outline: none; }
+    /* Описи займають місце завжди (висота ряду не стрибає), а «розгортаються» маскою зверху вниз */
+    .roadmap--collapsible .roadmap__more > p {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: clip-path 0.5s var(--ease), opacity 0.3s var(--ease), transform 0.5s var(--ease);
     }
-    .roadmap--compact.roadmap--collapsible .roadmap__step:is(:hover, :focus-visible) { flex-grow: 2.2; }
+    .roadmap--collapsible .roadmap__step.is-open .roadmap__more > p { clip-path: inset(0 0 -4px 0); opacity: 1; transform: none; }
+    .roadmap--collapsible .roadmap__title { transition: color 0.25s; }
+    .roadmap--collapsible .roadmap__step.is-open .roadmap__title { color: var(--accent); }
+    .roadmap--collapsible .roadmap__marker span { transition: transform 0.3s var(--ease); }
+    .roadmap--collapsible .roadmap__step.is-open .roadmap__marker span { transform: rotate(45deg) scale(1.25); }
+    .roadmap--collapsible .roadmap__step.is-target:not(.is-open) .roadmap__marker span { animation: rm-pulse 0.9s var(--ease) infinite; }
+    .roadmap--collapsible .roadmap__step:focus-visible .roadmap__title { text-decoration: underline; text-underline-offset: 4px; }
+
+    /* Сцена: портал (балка + стійки), піддони під кожним етапом, візок із телескопічною віссю,
+       вакуумний захват і коробка. Положення задає скрипт через --pos/--z (візок) і --bpos/--bz (коробка). */
+    .rig {
+      --lift: 72px;
+      --col: calc(100% / var(--n));
+      display: block;
+      position: relative;
+      height: 180px;
+      margin-bottom: 28px;
+      color: var(--ink);
+      --pos: 0; --z: 0; --bpos: 0; --bz: 1;
+    }
+    .rig__frame { position: absolute; inset: 0; }
+    .rig__beam {
+      position: absolute;
+      top: 10px; left: -26px; right: -26px;
+      height: 12px;
+      border: 1.5px solid currentColor;
+      background: repeating-linear-gradient(135deg, transparent 0 7px, var(--line-strong) 7px 8px);
+    }
+    .rig__post {
+      position: absolute;
+      top: 22px; bottom: 0;
+      width: 10px;
+      border: 1.5px solid currentColor;
+      border-top: 0;
+    }
+    .rig__post--l { left: -20px; }
+    .rig__post--r { right: -20px; }
+    .rig__post::after { content: ''; position: absolute; bottom: 0; left: -8px; right: -8px; height: 4px; border: 1.5px solid currentColor; background: var(--surface); }
+    .rig__floor { position: absolute; left: -34px; right: -34px; bottom: 0; border-top: 1.5px solid var(--line-strong); }
+    .rig__pad {
+      position: absolute;
+      bottom: 0;
+      left: calc(var(--i) * var(--col) - 6px);
+      width: 100px; height: 8px;
+      border: 1.5px solid var(--line-strong);
+      border-bottom: 0;
+      background: linear-gradient(to right, transparent 12px, var(--line-strong) 12px 14px, transparent 14px 84px, var(--line-strong) 84px 86px, transparent 86px);
+      transition: border-color 0.3s;
+    }
+    .rig__pad.is-target { border-color: var(--accent); }
+
+    /* Коробка */
+    .rig__box {
+      position: absolute;
+      left: calc(var(--bpos) * var(--col));
+      bottom: 8px;
+      width: 88px; height: 26px;
+      background: var(--accent-fill);
+      border: 1.5px solid var(--accent-fill);
+      transform: translateY(calc((1 - var(--bz)) * var(--lift) * -1));
+      will-change: transform, left;
+    }
+    .rig__box::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; translate: -50%; background: rgb(255 255 255 / 0.22); }
+    .rig__box span { position: absolute; left: 0; right: 0; top: 6px; border-top: 1px solid rgb(255 255 255 / 0.18); }
+    .rig__shadow {
+      position: absolute;
+      left: calc(var(--bpos) * var(--col) + 4px);
+      bottom: 7px;
+      width: 80px; height: 6px;
+      background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent);
+      opacity: calc(0.25 + (1 - var(--bz)) * 0.75);
+      transform: scaleX(calc(1 - (1 - var(--bz)) * 0.25));
+    }
+
+    /* Візок і вісь Z */
+    .rig__trolley { position: absolute; top: 0; bottom: 0; left: calc(var(--pos) * var(--col)); width: 88px; will-change: left; }
+    .rig__carriage {
+      position: absolute;
+      top: 4px; left: 22px;
+      width: 44px; height: 24px;
+      border: 1.5px solid currentColor;
+      background: var(--surface);
+    }
+    .rig__carriage i { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; background: var(--line-strong); transition: background 0.2s, box-shadow 0.2s; }
+    .rig.is-moving .rig__carriage i { background: var(--signal); box-shadow: 0 0 6px var(--signal); }
+    .rig__sleeve { position: absolute; top: 28px; left: 38px; width: 12px; height: 26px; border: 1.5px solid currentColor; border-top: 0; background: var(--surface); }
+    .rig__rod { position: absolute; top: 54px; left: 42px; width: 4px; height: calc(9px + var(--z) * var(--lift)); background: currentColor; }
+    .rig__gripper {
+      position: absolute;
+      top: 63px; left: 8px;
+      width: 72px; height: 6px;
+      border: 1.5px solid currentColor;
+      background: var(--surface);
+      transform: translateY(calc(var(--z) * var(--lift)));
+    }
+    .rig__gripper i { position: absolute; top: 4px; width: 10px; height: 5px; border: 1.5px solid currentColor; border-top: 0; background: var(--surface); transition: background 0.15s, box-shadow 0.15s; }
+    .rig__gripper i:nth-child(1) { left: 5px; }
+    .rig__gripper i:nth-child(2) { left: 29px; }
+    .rig__gripper i:nth-child(3) { left: 53px; }
+    .rig.is-vac .rig__gripper i { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  }
+
+  @keyframes rm-pulse {
+    0%, 100% { transform: rotate(45deg) scale(1); }
+    50% { transform: rotate(45deg) scale(1.3); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roadmap--collapsible .roadmap__step.is-target .roadmap__marker span { animation: none; }
   }
 </style>
+
+<script>
+  /**
+   * Маніпулятор над шкалою: коробка стоїть на піддоні відкритого етапу (за замовчуванням — першого).
+   * Наведення/фокус на інший етап: опис закривається → захват опускається, вмикає вакуум і піднімає коробку →
+   * візок їде до потрібного етапу → коробка опускається на піддон → відкривається опис.
+   * Якщо під час руху курсор переходить на інший етап, візок змінює ціль на ходу.
+   */
+  import { reducedMotion } from '../scripts/countup';
+
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  document.querySelectorAll<HTMLElement>('[data-roadmap]').forEach((root) => {
+    const rig = root.querySelector<HTMLElement>('[data-rig]');
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-rm-step]')];
+    const pads = [...root.querySelectorAll<HTMLElement>('.rig__pad')];
+    if (!rig || !steps.length) return;
+    const mq = window.matchMedia('(hover: hover) and (min-width: 1100px)');
+
+    // стан сцени
+    let pos = 0;        // положення візка (у колонках)
+    let z = 0;          // 0 — захват угорі, 1 — внизу (на рівні коробки)
+    let holding = false;
+    let at = 0;         // етап, на якому стоїть коробка
+    let target = 0;
+    let running = false;
+
+    const render = () => {
+      rig.style.setProperty('--pos', pos.toFixed(4));
+      rig.style.setProperty('--z', z.toFixed(4));
+      rig.style.setProperty('--bpos', (holding ? pos : at).toFixed(4));
+      rig.style.setProperty('--bz', (holding ? z : 1).toFixed(4));
+    };
+    const setOpen = (i: number) => steps.forEach((s, k) => s.classList.toggle('is-open', k === i));
+    const setTarget = (i: number) => {
+      steps.forEach((s, k) => s.classList.toggle('is-target', k === i && i !== at));
+      pads.forEach((p, k) => p.classList.toggle('is-target', k === i && i !== at));
+    };
+
+    const animate = (dur: number, frame: (k: number) => boolean | void) =>
+      new Promise<void>((resolve) => {
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const k = Math.min(1, (now - t0) / dur);
+          if (frame(ease(k)) === false || k >= 1) { render(); return resolve(); }
+          render();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    const moveZ = (to: number, dur: number) => { const from = z; return animate(dur, (k) => { z = from + (to - from) * k; }); };
+
+    /** Переїзд візка; якщо ціль змінилась на ходу — продовжує до нової з поточного місця */
+    const travel = async () => {
+      while (Math.abs(pos - target) > 0.001) {
+        const from = pos, to = target;
+        const dur = Math.min(1100, 320 + 140 * Math.abs(to - from));
+        await animate(dur, (k) => {
+          pos = from + (to - from) * k;
+          if (target !== to) return false;
+        });
+      }
+      pos = target;
+    };
+
+    const run = async () => {
+      if (running) return;
+      running = true;
+      rig.classList.add('is-moving');
+      while (target !== at || holding) {
+        if (!holding) {
+          setOpen(-1);
+          await moveZ(1, 260);
+          rig.classList.add('is-vac');
+          await wait(140);
+          holding = true;
+          await moveZ(0, 300);
+        }
+        await travel();
+        await wait(90);
+        if (target !== pos) continue; // курсор пішов далі — їдемо далі, не опускаючи
+        await moveZ(1, 300);
+        rig.classList.remove('is-vac');
+        holding = false;
+        at = pos;
+        pads.forEach((p, k) => p.classList.toggle('is-here', k === at));
+        setTarget(-1);
+        setOpen(at);
+        await wait(80);
+        await moveZ(0, 260);
+      }
+      rig.classList.remove('is-moving');
+      running = false;
+      if (target !== at) run();
+    };
+
+    const go = (i: number) => {
+      if (i === target && (running || i === at)) return;
+      target = i;
+      if (!mq.matches || reducedMotion()) {
+        // без анімації: миттєво
+        pos = at = target; z = 0; holding = false;
+        render(); setTarget(-1); setOpen(at);
+        return;
+      }
+      setTarget(i);
+      run();
+    };
+
+    steps.forEach((s, i) => {
+      s.addEventListener('mouseenter', () => go(i));
+      s.addEventListener('focus', () => go(i));
+      s.addEventListener('click', () => go(i));
+    });
+    render();
+  });
+</script>
