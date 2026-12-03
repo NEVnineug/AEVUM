@@ -1,8 +1,8 @@
 ---
 /**
  * Плашка «Етап розробки» в першому екрані сторінки продукту.
- * Етапи з t.roadmap змінюються по черзі: кожен має власний колір фону плашки, номер,
- * статус і назву. Починає з поточного етапу (status: 'progress') і затримується на ньому довше.
+ * Етапи з t.roadmap змінюються по черзі: уся плашка (батьківська комірка) заливається ледь помітним
+ * градієнтом кольору етапу, змінюються статус і назва. Починає з поточного етапу (status: 'progress') і затримується на ньому довше.
  * Пауза — при наведенні/фокусі та коли плашку не видно; сегменти внизу клікабельні.
  */
 import { getDict, localizePath, type Locale } from '../i18n';
@@ -13,15 +13,13 @@ const stages = t.roadmap;
 const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s] ?? s;
 const current = Math.max(0, stages.findIndex((s) => s.status === 'progress'));
 
-/* Колір фону плашки для кожного етапу (за порядком у t.roadmap); текст на них — білий */
-const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d', '#6a4fd8'];
+/* Колір етапу (за порядком у t.roadmap): з нього будується легкий градієнт фону всієї плашки */
+const colors = ['#5b6b80', '#3f7cc0', '#3b4fd8', '#1846f5', '#1f9a8a', '#d08a10', '#7b5cf0'];
 ---
 <div class="st" data-stage-ticker data-current={current} role="group" aria-label={t.product.hero.stagesNav}>
-  <div class="st__stage" aria-hidden="true">
+  <div class="st__bg" aria-hidden="true">
     {stages.map((_, i) => (
-      <div class:list={['st__swatch', { 'is-active': i === current }]} style={`--st-bg:${colors[i % colors.length]}`}>
-        <span class="st__num mono">{String(i + 1).padStart(2, '0')}</span>
-      </div>
+      <span class:list={['st__tint', { 'is-active': i === current }]} style={`--st-c:${colors[i % colors.length]}`}></span>
     ))}
   </div>
 
@@ -44,7 +42,7 @@ const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d'
         class:list={['st__seg', `st__seg--${s.status}`, { 'is-active': i === current }]}
         data-st-seg
         data-dur={i === current ? 6000 : 3400}
-        style={`--st-bg:${colors[i % colors.length]}`}
+        style={`--st-c:${colors[i % colors.length]}`}
         aria-label={`${String(i + 1).padStart(2, '0')} · ${s.title} — ${statusLabel(s.status)}`}
         aria-pressed={i === current ? 'true' : 'false'}
       ><span class="st__fill"></span></button>
@@ -59,29 +57,24 @@ const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d'
 <style>
   .st { display: grid; gap: 12px; }
 
-  /* Кольорова плашка етапу: шари з різним фоном плавно змінюють один одного */
-  .st__stage { position: relative; height: clamp(88px, 18vw, 120px); margin-top: 2px; overflow: hidden; }
-  .st__swatch {
+  /* Фон усієї плашки: шари-градієнти кольору етапу плавно змінюють один одного.
+     Шари позиціонуються відносно батьківської комірки (.phero__fact--stage має position: relative). */
+  .st__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .st__tint {
+    --st-a: 13%;
     position: absolute;
     inset: 0;
-    background: var(--st-bg);
-    display: flex;
-    align-items: flex-end;
-    padding: 12px 14px;
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--st-c) var(--st-a), transparent) 0%, transparent 70%),
+      linear-gradient(160deg, color-mix(in srgb, var(--st-c) calc(var(--st-a) * 0.6), transparent) 0%, transparent 85%);
     opacity: 0;
-    transition: opacity 0.6s var(--ease);
+    transition: opacity 0.9s var(--ease);
   }
-  .st__swatch.is-active { opacity: 1; }
-  .st__num {
-    color: #fff;
-    font-size: clamp(2rem, 1.6rem + 1.2vw, 2.6rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    transform: translateY(6px);
-    opacity: 0;
-    transition: transform 0.5s var(--ease) 0.1s, opacity 0.5s var(--ease) 0.1s;
+  .st__tint.is-active { opacity: 1; }
+  :global(:root[data-theme='dark']) .st__tint { --st-a: 20%; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .st__tint { --st-a: 20%; }
   }
-  .st__swatch.is-active .st__num { transform: none; opacity: 1; }
 
   /* Текст: плавна зміна */
   .st__text { display: grid; }
@@ -92,7 +85,7 @@ const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d'
   .st__title { font-weight: 650; font-size: var(--fs-md); letter-spacing: -0.01em; line-height: 1.25; }
 
   /* Сегменти етапів */
-  .st__bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: -2px; }
+  .st__bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 2px; }
   .st__seg {
     position: relative;
     height: 28px;
@@ -117,7 +110,7 @@ const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d'
     position: absolute;
     left: 0; right: 0; top: 12px;
     height: 4px;
-    background: var(--st-bg, var(--accent));
+    background: var(--st-c, var(--accent));
     transform: scaleX(0);
     transform-origin: left;
     opacity: 0;
@@ -146,14 +139,14 @@ const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d'
   .st__cta .status { gap: 0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .st__swatch, .st__num { transition: none; }
+    .st__tint { transition: none; }
     .st__seg.is-active .st__fill { animation: none; opacity: 0; }
   }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-stage-ticker]').forEach((root) => {
-    const swatches = [...root.querySelectorAll<HTMLElement>('.st__swatch')];
+    const tints = [...root.querySelectorAll<HTMLElement>('.st__tint')];
     const items = [...root.querySelectorAll<HTMLElement>('.st__item')];
     const segs = [...root.querySelectorAll<HTMLButtonElement>('[data-st-seg]')];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -161,7 +154,7 @@ const colors = ['#2a2f37', '#33506d', '#1d3fbf', '#1846f5', '#2a7f74', '#9a650d'
 
     const show = (i: number) => {
       index = (i + segs.length) % segs.length;
-      swatches.forEach((sw, k) => sw.classList.toggle('is-active', k === index));
+      tints.forEach((tn, k) => tn.classList.toggle('is-active', k === index));
       items.forEach((it, k) => {
         it.classList.toggle('is-active', k === index);
         if (k === index) it.removeAttribute('aria-hidden'); else it.setAttribute('aria-hidden', 'true');
