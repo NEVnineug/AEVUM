@@ -20,6 +20,9 @@ const uk = {
     demo: 'Запит демо',
     skip: 'Перейти до змісту',
     language: 'Мова',
+    theme: 'Тема оформлення',
+    themeDark: 'Темна тема',
+    themeLight: 'Світла тема',
   },
 
   common: {

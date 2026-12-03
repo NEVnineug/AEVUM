@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { getDict, localizePath, locales, localeLabels, type Locale } from '../i18n';
 
 interface Props {
@@ -40,6 +41,7 @@ const demoHref = localizePath('/contact', lang) + '?type=demo#form';
         ))}
       </ul>
       <div class="site-nav__mobile-extra">
+        <ThemeToggle lang={lang} variant="full" class="site-nav__theme" />
         <a href={demoHref} class="btn btn--accent btn--block">
           {t.nav.demo}
           <Icon name="arrow" />
@@ -48,6 +50,7 @@ const demoHref = localizePath('/contact', lang) + '?type=demo#form';
     </nav>
 
     <div class="site-header__actions">
+      <ThemeToggle lang={lang} class="site-header__theme" />
       <div class="lang-switch" role="group" aria-label={t.nav.language}>
         {locales.map((l) => (
           <a
@@ -89,7 +92,7 @@ const demoHref = localizePath('/contact', lang) + '?type=demo#form';
   }
   .site-header.is-scrolled,
   .site-header.is-open {
-    background: rgb(243 243 240 / 0.86);
+    background: var(--header-bg);
     backdrop-filter: saturate(1.4) blur(14px);
     -webkit-backdrop-filter: saturate(1.4) blur(14px);
     border-bottom-color: var(--line);
@@ -148,7 +151,7 @@ const demoHref = localizePath('/contact', lang) + '?type=demo#form';
   }
   .lang-switch__item + .lang-switch__item { border-left: 1px solid var(--line-strong); }
   .lang-switch__item:hover { color: var(--ink); }
-  .lang-switch__item.is-active { background: var(--ink); color: #fff; }
+  .lang-switch__item.is-active { background: var(--ink); color: var(--on-ink); }
 
   .burger {
     display: none;
@@ -194,7 +197,11 @@ const demoHref = localizePath('/contact', lang) + '?type=demo#form';
     .site-nav__link { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; padding: 18px 0; width: 100%; }
     .site-nav__link::after { display: none; }
     .site-nav__link.is-active { color: var(--accent); }
-    .site-nav__mobile-extra { display: block; margin-top: 32px; }
+    .site-nav__mobile-extra { display: grid; gap: 12px; margin-top: 32px; }
+  }
+  /* На вузьких екранах перемикач теми — у мобільному меню, щоб не тіснити шапку */
+  @media (max-width: 559px) {
+    .site-header__actions :global(.site-header__theme) { display: none; }
   }
   @media (max-width: 400px) {
     .site-header__logo :global(svg) { height: 18px; }

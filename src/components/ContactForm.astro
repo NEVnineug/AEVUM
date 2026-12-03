@@ -148,7 +148,7 @@ const types = Object.entries(f.types);
     transition: background-color 0.2s, color 0.2s, border-color 0.2s;
   }
   .chip:hover span { border-color: var(--ink); }
-  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
   .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .cform__grid { display: grid; gap: 22px 24px; }
@@ -167,8 +167,8 @@ const types = Object.entries(f.types);
   .field textarea { resize: vertical; min-height: 130px; }
   .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-2); }
   .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .field.is-invalid input { border-color: #d03030; }
-  .field__err { color: #c02424; font-size: 13px; min-height: 0; margin-top: 6px; }
+  .field.is-invalid input { border-color: var(--danger); }
+  .field__err { color: var(--danger); font-size: 13px; min-height: 0; margin-top: 6px; }
   .field__err:empty { display: none; }
 
   .consent { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
@@ -183,7 +183,7 @@ const types = Object.entries(f.types);
   .cform__success :global(svg) { color: var(--accent); flex: none; }
   .cform__success-title { font-weight: 650; font-size: var(--fs-md); margin-bottom: 4px; }
   .cform__success .link-arrow { margin-top: 16px; background: none; border-width: 0 0 1px; cursor: pointer; padding: 0 0 2px; }
-  .cform__error { padding: 16px 20px; border: 1px solid #d03030; color: #a01c1c; background: #fff3f3; font-size: var(--fs-sm); }
+  .cform__error { padding: 16px 20px; border: 1px solid var(--danger); color: var(--danger-ink); background: var(--danger-bg); font-size: var(--fs-sm); }
   .cform__error a, .cform__mailto a { text-decoration: underline; }
   .cform__mailto { margin-top: 4px; font-weight: 600; }
 

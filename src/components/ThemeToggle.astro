@@ -1,0 +1,98 @@
+---
+/**
+ * Перемикач світлої / темної теми.
+ * Вибір зберігається в localStorage ('aevum-theme'); без вибору тема береться із системи.
+ * variant="icon"  — квадратна кнопка для шапки;
+ * variant="full"  — кнопка з підписом (мобільне меню).
+ */
+import Icon from './Icon.astro';
+import { getDict, type Locale } from '../i18n';
+
+interface Props { lang: Locale; variant?: 'icon' | 'full'; class?: string }
+const { lang, variant = 'icon', class: className } = Astro.props;
+const t = getDict(lang);
+---
+<button
+  type="button"
+  class:list={['theme-toggle', `theme-toggle--${variant}`, className]}
+  data-theme-toggle
+  data-label-dark={t.nav.themeDark}
+  data-label-light={t.nav.themeLight}
+  aria-label={t.nav.themeDark}
+  title={t.nav.themeDark}
+>
+  <span class="theme-toggle__icon theme-toggle__icon--moon"><Icon name="moon" size={18} /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--sun"><Icon name="sun" size={18} /></span>
+  {variant === 'full' && <span class="theme-toggle__text" data-theme-text>{t.nav.themeDark}</span>}
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--ink); }
+  .theme-toggle--full { width: 100%; height: 52px; justify-content: start; padding: 0 16px; font-size: var(--fs-sm); font-weight: 600; }
+  .theme-toggle__icon { display: grid; }
+  .theme-toggle__icon--sun { display: none; }
+  /* У темній темі кнопка пропонує повернутися до світлої */
+  :global([data-theme='dark']) .theme-toggle__icon--sun { display: grid; }
+  :global([data-theme='dark']) .theme-toggle__icon--moon { display: none; }
+</style>
+
+<script>
+  const KEY = 'aevum-theme';
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const metaColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  const stored = (): string | null => {
+    try { return localStorage.getItem(KEY); } catch { return null; }
+  };
+
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    metaColor?.setAttribute('content', dark ? '#0f1114' : '#f3f3f0');
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
+      const label = (dark ? btn.dataset.labelLight : btn.dataset.labelDark) ?? '';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      const text = btn.querySelector('[data-theme-text]');
+      if (text) text.textContent = label;
+    });
+  };
+
+  const apply = (theme: 'light' | 'dark') => {
+    root.classList.add('theme-switching');
+    root.dataset.theme = theme;
+    sync();
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+  };
+
+  if (!('themeLock' in root.dataset)) {
+    sync();
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(KEY, next); } catch {}
+        apply(next);
+      });
+    });
+    // Поки відвідувач сам не обрав тему — слідуємо за системою
+    media.addEventListener('change', (e) => {
+      if (stored() !== 'light' && stored() !== 'dark') apply(e.matches ? 'dark' : 'light');
+    });
+  }
+</script>

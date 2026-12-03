@@ -22,6 +22,19 @@
   --dark-2: #1a1d21;
   --dark-line: #2c3036;
   --dark-muted: #9aa0a8;
+  --on-ink: #ffffff;            /* текст на заливці кольором --ink */
+  --on-accent: #ffffff;         /* текст на синій заливці */
+  --header-bg: rgb(243 243 240 / 0.86);
+  --grid-line: rgb(13 14 16 / 0.045);
+  --glass: rgb(255 255 255 / 0.9);
+  --danger: #d03030;
+  --danger-ink: #a01c1c;
+  --danger-bg: #fff3f3;
+  --pd-machine: #e4e5e1;
+  --pd-robot: #ffffff;
+  --pd-carriage: #d5d7d2;
+  --img-filter: none;
+  color-scheme: light;
 
   /* Type */
   --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -45,6 +58,70 @@
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+
+/* ---------- Dark theme ----------
+   Вмикається перемикачем у шапці (html[data-theme="dark"]) або автоматично,
+   якщо в системі відвідувача увімкнена темна тема і він не обрав світлу. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1114;
+    --bg-2: #14171b;
+    --surface: #181b20;
+    --ink: #eceef0;
+    --ink-2: #c9ccd1;
+    --muted: #959ba4;
+    --line: #2a2e35;
+    --line-strong: #3f444c;
+    --accent: #5479ff;
+    --accent-ink: #7392ff;
+    --accent-soft: #19223d;
+    --dark: #08090b;
+    --dark-2: #111316;
+    --dark-line: #24282e;
+    --on-ink: #0d0e10;
+    --header-bg: rgb(15 17 20 / 0.86);
+    --grid-line: rgb(255 255 255 / 0.04);
+    --glass: rgb(24 27 32 / 0.9);
+    --danger: #f06060;
+    --danger-ink: #ffb4b4;
+    --danger-bg: #2a1517;
+    --pd-machine: #252a31;
+    --pd-robot: #1b1f24;
+    --pd-carriage: #343a42;
+    --img-filter: brightness(0.9) contrast(1.05);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1114;
+  --bg-2: #14171b;
+  --surface: #181b20;
+  --ink: #eceef0;
+  --ink-2: #c9ccd1;
+  --muted: #959ba4;
+  --line: #2a2e35;
+  --line-strong: #3f444c;
+  --accent: #5479ff;
+  --accent-ink: #7392ff;
+  --accent-soft: #19223d;
+  --dark: #08090b;
+  --dark-2: #111316;
+  --dark-line: #24282e;
+  --on-ink: #0d0e10;
+  --header-bg: rgb(15 17 20 / 0.86);
+  --grid-line: rgb(255 255 255 / 0.04);
+  --glass: rgb(24 27 32 / 0.9);
+  --danger: #f06060;
+  --danger-ink: #ffb4b4;
+  --danger-bg: #2a1517;
+  --pd-machine: #252a31;
+  --pd-robot: #1b1f24;
+  --pd-carriage: #343a42;
+  --img-filter: brightness(0.9) contrast(1.05);
+  color-scheme: dark;
+}
+/* Під час перемикання теми вимикаємо плавні переходи, щоб усе змінилося одночасно */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
 /* ---------- Reset ---------- */
 *,
@@ -106,7 +183,7 @@ p { text-wrap: pretty; }
   position: absolute;
   left: 16px; top: -100px;
   z-index: 100;
-  background: var(--ink); color: #fff;
+  background: var(--ink); color: var(--on-ink);
   padding: 10px 16px;
   font-size: var(--fs-sm);
 }
@@ -194,7 +271,7 @@ p { text-wrap: pretty; }
 /* ---------- Buttons ---------- */
 .btn {
   --btn-bg: var(--ink);
-  --btn-fg: #fff;
+  --btn-fg: var(--on-ink);
   --btn-bd: var(--ink);
   display: inline-flex;
   align-items: center;
@@ -214,15 +291,15 @@ p { text-wrap: pretty; }
   white-space: nowrap;
 }
 .btn svg { width: 18px; height: 18px; flex: none; transition: transform 0.25s var(--ease); }
-.btn:hover { --btn-bg: var(--accent); --btn-bd: var(--accent); }
+.btn:hover { --btn-bg: var(--accent); --btn-bd: var(--accent); --btn-fg: var(--on-accent); }
 .btn:hover svg { transform: translateX(3px); }
-.btn--accent { --btn-bg: var(--accent); --btn-bd: var(--accent); }
+.btn--accent { --btn-bg: var(--accent); --btn-bd: var(--accent); --btn-fg: var(--on-accent); }
 .btn--accent:hover { --btn-bg: var(--accent-ink); --btn-bd: var(--accent-ink); }
 .btn--ghost { --btn-bg: transparent; --btn-fg: var(--ink); --btn-bd: var(--line-strong); }
-.btn--ghost:hover { --btn-bg: var(--ink); --btn-fg: #fff; --btn-bd: var(--ink); }
+.btn--ghost:hover { --btn-bg: var(--ink); --btn-fg: var(--on-ink); --btn-bd: var(--ink); }
 .section--dark .btn--ghost { --btn-fg: #fff; --btn-bd: #4a4f57; }
-.section--dark .btn--ghost:hover { --btn-bg: #fff; --btn-fg: var(--ink); --btn-bd: #fff; }
-.section--dark .btn:not(.btn--ghost):not(.btn--accent) { --btn-bg: #fff; --btn-fg: var(--ink); --btn-bd: #fff; }
+.section--dark .btn--ghost:hover { --btn-bg: #fff; --btn-fg: #0d0e10; --btn-bd: #fff; }
+.section--dark .btn:not(.btn--ghost):not(.btn--accent) { --btn-bg: #fff; --btn-fg: #0d0e10; --btn-bd: #fff; }
 .section--dark .btn:not(.btn--ghost):not(.btn--accent):hover { --btn-bg: var(--accent); --btn-fg: #fff; --btn-bd: var(--accent); }
 .btn--sm { min-height: 40px; padding: 0 16px; }
 .btn--block { width: 100%; }
@@ -365,8 +442,8 @@ p { text-wrap: pretty; }
   position: relative;
   border-bottom: 1px solid var(--line);
   background:
-    linear-gradient(to right, rgb(13 14 16 / 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(to bottom, rgb(13 14 16 / 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
     var(--bg);
 }
 .page-hero::after {
@@ -400,6 +477,9 @@ p { text-wrap: pretty; }
 }
 
 /* ---------- Print ---------- */
+/* Фото та рендери трохи приглушуються в темній темі, щоб не сліпили */
+main img { filter: var(--img-filter); }
+
 @media print {
   .site-header, .site-footer, .cookie, .no-print { display: none !important; }
   body { background: #fff; }

@@ -22,6 +22,9 @@ const en: Dict = {
     demo: 'Request a demo',
     skip: 'Skip to content',
     language: 'Language',
+    theme: 'Colour theme',
+    themeDark: 'Dark theme',
+    themeLight: 'Light theme',
   },
 
   common: {

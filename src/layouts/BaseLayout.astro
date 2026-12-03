@@ -38,7 +38,7 @@ const orgJsonLd = {
 };
 ---
 <!doctype html>
-<html lang={localeLabels[lang].htmlLang}>
+<html lang={localeLabels[lang].htmlLang} data-theme={bare ? 'light' : undefined} data-theme-lock={bare ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,6 +51,17 @@ const orgJsonLd = {
     {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), siteUrl).href} />}
 
     <meta name="theme-color" content="#f3f3f0" />
+    {!bare && (
+      <script is:inline>
+        // Тема до першого відмальовування (без «спалаху» світлої теми)
+        (function () {
+          var t = null;
+          try { t = localStorage.getItem('aevum-theme'); } catch (e) {}
+          if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        })();
+      </script>
+    )}
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
