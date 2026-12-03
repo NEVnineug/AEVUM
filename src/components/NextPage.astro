@@ -1,0 +1,110 @@
+---
+/**
+ * Ненав'язлива плашка «Далі» внизу сторінки (перед футером): пропонує перейти на наступну сторінку.
+ * Порядок: Головна → AEVUM Edge → Технології → Про компанію → Контакти → Головна.
+ * Ілюстрація — маленький конвеєр, по якому їде коробка; анімація грає лише коли плашку видно.
+ */
+import Icon from './Icon.astro';
+import { getDict, localizePath, type Locale } from '../i18n';
+
+interface Props { lang: Locale; path: string }
+const { lang, path } = Astro.props;
+const t = getDict(lang);
+
+const order = ['/', '/product', '/technology', '/about', '/contact'] as const;
+type P = (typeof order)[number];
+const names: Record<P, string> = {
+  '/': t.nav.home,
+  '/product': t.nav.product,
+  '/technology': t.nav.technology,
+  '/about': t.nav.about,
+  '/contact': t.nav.contact,
+};
+const idx = order.indexOf(path as P);
+const next: P = idx === -1 ? '/' : order[(idx + 1) % order.length];
+const nextNo = order.indexOf(next) + 1;
+---
+<nav class="next-page" aria-label={t.next.aria} data-next-page>
+  <div class="container">
+    <a class="next-page__link" href={localizePath(next, lang)} data-reveal>
+      <span class="next-page__label mono">{t.next.label} · {String(nextNo).padStart(2, '0')} / {String(order.length).padStart(2, '0')}</span>
+      <span class="next-page__title">{names[next]}<Icon name="arrow" /></span>
+      <span class="next-page__text">{t.next.pages[next]}</span>
+      <span class="next-page__belt" aria-hidden="true">
+        <span class="next-page__box"></span>
+        <span class="next-page__rollers"></span>
+      </span>
+    </a>
+  </div>
+</nav>
+
+<style>
+  .next-page { padding: clamp(48px, 6vw, 88px) 0; border-top: 1px solid var(--line); background: var(--bg); }
+  .next-page__link {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    text-align: center;
+    color: var(--ink);
+  }
+  .next-page__label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .next-page__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--fs-xl);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    transition: color 0.25s;
+  }
+  .next-page__title :global(svg) { width: 0.8em; height: 0.8em; transition: transform 0.3s var(--ease); }
+  .next-page__text { font-size: var(--fs-sm); color: var(--muted); max-width: 44ch; }
+  .next-page__link:hover .next-page__title { color: var(--accent); }
+  .next-page__link:hover .next-page__title :global(svg) { transform: translateX(5px); }
+  .next-page__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  /* Міні-конвеєр: стрічка з роликами, по якій їде коробка */
+  .next-page__belt { position: relative; width: 168px; height: 26px; margin-top: 10px; }
+  .next-page__rollers {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px 10px);
+    background-size: 10px 100%;
+  }
+  .next-page__box {
+    position: absolute;
+    left: 0; bottom: 8px;
+    width: 18px; height: 12px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    opacity: 0;
+  }
+  .next-page.is-visible .next-page__rollers { animation: np-belt 0.9s linear infinite; }
+  .next-page.is-visible .next-page__box { animation: np-box 3.6s var(--ease) infinite; }
+  .next-page__link:hover .next-page__box { border-color: var(--accent); background: var(--accent-fill); }
+  @keyframes np-belt { to { background-position: 10px 0; } }
+  @keyframes np-box {
+    0% { transform: translateX(0); opacity: 0; }
+    12% { opacity: 1; }
+    78% { opacity: 1; }
+    100% { transform: translateX(150px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .next-page.is-visible .next-page__rollers, .next-page.is-visible .next-page__box { animation: none; }
+    .next-page__box { opacity: 1; transform: translateX(75px); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-next-page]').forEach((el) => {
+    if (!('IntersectionObserver' in window)) return el.classList.add('is-visible');
+    new IntersectionObserver(([e]) => el.classList.toggle('is-visible', e.isIntersecting)).observe(el);
+  });
+</script>

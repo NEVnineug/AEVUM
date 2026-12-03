@@ -28,6 +28,19 @@ const en: Dict = {
     sections: 'Page sections',
   },
 
+  /** "Next page" teaser at the bottom of pages */
+  next: {
+    label: 'Next',
+    aria: 'Next page',
+    pages: {
+      '/': 'Back to the start: AEVUM and the system in brief.',
+      '/product': 'How the system works, what it is made of and what it gives a plant.',
+      '/technology': 'Robotics, automation, control and software.',
+      '/about': 'Mission, approach, team and company milestones.',
+      '/contact': 'A demo, a commercial proposal or a pilot partnership.',
+    },
+  },
+
   common: {
     requestDemo: 'Request a demo',
     learnProduct: 'Explore AEVUM Edge',

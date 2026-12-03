@@ -6,6 +6,7 @@ import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import NextPage from '../components/NextPage.astro';
 import SectionNav from '../components/SectionNav.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { site } from '../config/site';
@@ -91,6 +92,7 @@ const orgJsonLd = {
     <main id="main">
       <slot />
     </main>
+    {!bare && !noindex && <NextPage lang={lang} path={path} />}
     {!bare && <Footer lang={lang} path={path} />}
     {!bare && <SectionNav lang={lang} />}
     {!bare && site.gaMeasurementId && <CookieConsent lang={lang} gaId={site.gaMeasurementId} />}
@@ -114,6 +116,39 @@ const orgJsonLd = {
       } else {
         els.forEach((el) => el.classList.add('is-in'));
       }
+    </script>
+    <script is:inline>
+      // Після перемикання мови — повертаємо читача до того самого місця сторінки
+      // (той самий блок і та сама частка його висоти; див. Header.astro)
+      (function () {
+        try {
+          var raw = sessionStorage.getItem('aevum-lang-scroll');
+          if (!raw) return;
+          sessionStorage.removeItem('aevum-lang-scroll');
+          var s = JSON.parse(raw);
+          var norm = function (p) { return p.replace(/\/+$/, ''); };
+          if (norm(s.to) !== norm(location.pathname) || location.hash || Date.now() - s.ts > 30000) return;
+          var target = function () {
+            var root = document.documentElement;
+            if (s.bottom) return root.scrollHeight;
+            var els = document.querySelectorAll('#main > *, body > nav.next-page, body > footer');
+            var el = els[s.i];
+            if (!el) return 0;
+            var hh = (document.querySelector('[data-header]') || { offsetHeight: 0 }).offsetHeight;
+            return el.getBoundingClientRect().top + window.scrollY + s.r * el.offsetHeight - hh;
+          };
+          var last = target();
+          window.scrollTo({ top: last, behavior: 'instant' });
+          // шрифти/зображення можуть змінити висоту блоків — уточнюємо, якщо користувач ще не прокручував
+          var refine = function () {
+            if (Math.abs(window.scrollY - Math.min(last, document.documentElement.scrollHeight - innerHeight)) > 4) return;
+            last = target();
+            window.scrollTo({ top: last, behavior: 'instant' });
+          };
+          if (document.fonts) document.fonts.ready.then(refine);
+          window.addEventListener('load', refine, { once: true });
+        } catch (e) {}
+      })();
     </script>
   </body>
 </html>

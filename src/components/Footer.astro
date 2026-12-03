@@ -64,7 +64,7 @@ const links = [
         <a href={localizePath('/privacy', lang)}>{t.footer.privacy}</a>
         <span class="site-footer__langs">
           {locales.map((l) => (
-            <a href={localizePath(path, l)} class:list={{ 'is-active': l === lang }} hreflang={localeLabels[l].htmlLang}>{localeLabels[l].short}</a>
+            <a href={localizePath(path, l)} class:list={{ 'is-active': l === lang }} hreflang={localeLabels[l].htmlLang} data-lang-link>{localeLabels[l].short}</a>
           ))}
         </span>
       </div>
