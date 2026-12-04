@@ -16,7 +16,7 @@ const t = getDict(lang);
 ---
 <section class="section section--dark cta-band">
   <div class="container cta-band__inner">
-    <div class="cta-band__grid" aria-hidden="true"><span class="cta-band__scan"></span></div>
+    <div class="cta-band__grid" aria-hidden="true"><span class="cta-band__scan"><i></i></span></div>
     <div class="cta-band__copy">
       <h2 class="cta-band__title" data-reveal>{title}</h2>
       <p class="cta-band__text" data-reveal style="--d:1">{text}</p>
@@ -53,19 +53,35 @@ const t = getDict(lang);
     pointer-events: none;
   }
   /* скан: смуга світла повільно проходить сіткою, як промінь камери над стосом */
+  /* Смуга рухається через transform, а шар із точками всередині — у зворотний бік, тож точки
+     стоять на вузлах сітки. Обидві анімації — лише transform: без перемальовування щокадру. */
   .cta-band__scan {
     position: absolute;
-    inset: 0;
+    top: 0; bottom: 0; left: 0;
+    width: 30%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 98%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 98%, transparent);
+    animation: cta-scan 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    will-change: transform;
+  }
+  .cta-band__scan i {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 333.333%; /* = ширина сітки */
     background:
       radial-gradient(circle, rgb(122 149 255 / 0.95) 1.5px, transparent 2.5px) -24px -24px / 48px 48px,
       linear-gradient(rgb(122 149 255 / 0.28), rgb(122 149 255 / 0.28));
-    -webkit-mask: linear-gradient(to right, transparent 30%, #000 49.6%, transparent 50%) 100% 0 / 300% 100% no-repeat;
-    mask: linear-gradient(to right, transparent 30%, #000 49.6%, transparent 50%) 100% 0 / 300% 100% no-repeat;
-    animation: cta-scan 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    animation: cta-scan-back 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    will-change: transform;
   }
   @keyframes cta-scan {
-    0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-    70%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+    0% { transform: translateX(-100%); }
+    70%, 100% { transform: translateX(333.333%); }
+  }
+  @keyframes cta-scan-back {
+    0% { transform: translateX(30%); }
+    70%, 100% { transform: translateX(-100%); }
   }
   .cta-band__copy, .cta-band__actions { position: relative; }
   .cta-band__title { font-size: var(--fs-2xl); max-width: 20ch; }

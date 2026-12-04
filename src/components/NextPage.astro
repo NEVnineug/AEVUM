@@ -75,8 +75,14 @@ const nextNo = order.indexOf(next) + 1;
     height: 8px;
     border: 1px solid var(--line-strong);
     border-radius: 4px;
+    overflow: hidden;
+  }
+  /* штрихи стрічки — окремий шар, що зсувається через transform (без перемальовування) */
+  .next-page__rollers::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -10px; right: 0;
     background: repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px 10px);
-    background-size: 10px 100%;
   }
   .next-page__box {
     position: absolute;
@@ -86,10 +92,10 @@ const nextNo = order.indexOf(next) + 1;
     background: var(--accent-soft);
     opacity: 0;
   }
-  .next-page.is-visible .next-page__rollers { animation: np-belt 0.9s linear infinite; }
+  .next-page.is-visible .next-page__rollers::before { animation: np-belt 0.9s linear infinite; }
   .next-page.is-visible .next-page__box { animation: np-box 3.6s var(--ease) infinite; }
   .next-page__link:hover .next-page__box { border-color: var(--accent); background: var(--accent-fill); }
-  @keyframes np-belt { to { background-position: 10px 0; } }
+  @keyframes np-belt { to { transform: translateX(10px); } }
   @keyframes np-box {
     0% { transform: translateX(0); opacity: 0; }
     12% { opacity: 1; }

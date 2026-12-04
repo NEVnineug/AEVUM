@@ -149,7 +149,7 @@ const code = (gi: number, i: number) => `${String.fromCharCode(65 + gi)}${i + 1}
     .cm__art { box-shadow: 0 10px 24px rgb(0 0 0 / 0.08); }
   }
   .cm__art { margin: 0; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
-  .cm__art svg { display: block; width: 100%; height: auto; }
+  .cm__art svg { display: block; width: 100%; height: auto; contain: layout style; }
 
   .cm__guides path { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 3 4; }
   .cm__part { transition: opacity 0.35s var(--ease); }

@@ -77,7 +77,8 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
         <path d="M300 388V404M610 388V404M290 330H620M400 300V388M510 300V388" />
         <path class="mut" d="M302 342h20M302 348h20M302 354h20M522 342h20M522 348h20M522 354h20" />
         <path class="fill" d="M270 292H630V300H270Z" />
-        <path class="s1-belt mut" d="M276 296H624" />
+        <clipPath id="ap-belt-clip"><rect x="272" y="290" width="356" height="12" /></clipPath>
+        <g clip-path="url(#ap-belt-clip)"><path class="s1-belt mut" d="M264 296H624" /></g>
         <!-- клейовий вузол, фрезерні вузли -->
         <path class="fill" d="M350 292V262H404V292" />
         <path class="mut" d="M360 272H394M360 280H394" />
@@ -333,7 +334,7 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
     border: 1px solid var(--line);
   }
   .ap-art__stage { position: relative; }
-  .ap-art__svg { display: block; width: 100%; height: auto; }
+  .ap-art__svg { display: block; width: 100%; height: auto; contain: layout style; }
 
   /* Типи ліній і заливок */
   .ap-art :global(.mut) { stroke: var(--line-strong); }
@@ -366,6 +367,7 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
   .s1-panel { transform: translateX(470px); opacity: 0; }
   .sc.s1:is(.is-active, .is-leaving) .s1-panel { animation-name: s1-panel; }
   .sc.s1:is(.is-active, .is-leaving) .s1-belt { stroke-dasharray: 6 6; animation: belt 0.8s linear infinite; }
+  /* стрічка зсувається через transform (обрізана clipPath) — без перемальовування штрихів щокадру */
   .s1-cut { transform-origin: center; }
   .sc.s1:is(.is-active, .is-leaving) .s1-cut { animation: spin 0.9s linear infinite; }
   .s1-reel { transform-box: view-box; transform-origin: 318px 246px; }
@@ -377,9 +379,10 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
   .sc.s1:is(.is-active, .is-leaving) .s1-arm-l { animation-name: s1-arm-l; }
   .s1-focus { transform-box: view-box; transform-origin: 262px 286px; }
   .sc.s1:is(.is-active, .is-leaving) .s1-focus { animation: spin 14s linear infinite; }
+  /* рядки «пишуться» через scaleX (transform) — без перемальовування щокадру */
+  .ap-art :global(.s1-write) { stroke-dasharray: none; transform-box: fill-box; transform-origin: 0 50%; }
   .sc.s1:is(.is-active, .is-leaving) .s1-write { animation-name: write; animation-delay: calc(var(--i) * 0.25s); }
   .s1-arc { stroke-dasharray: 1; stroke-dashoffset: 0.25; stroke-width: 3; }
-  .sc.s1:is(.is-active, .is-leaving) .s1-arc { animation-name: arc; animation-timing-function: linear; }
   .s1-hand { transform-box: view-box; transform-origin: 606px 90px; }
   .sc.s1:is(.is-active, .is-leaving) .s1-hand { animation-name: spin; animation-timing-function: linear; }
 
@@ -428,13 +431,12 @@ const linePath = 'M' + linePts.map((p) => p.join(' ')).join('L');
 
   /* ---- ключові кадри (цикл = --T) ---- */
   @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes belt { to { stroke-dashoffset: -12; } }
+  @keyframes belt { to { transform: translateX(12px); } }
   @keyframes lamp { 50% { opacity: 0.25; } }
   @keyframes led { 50% { fill: var(--accent); } }
   @keyframes fade-loop { 0%, 90% { opacity: 1; } 97% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes draw { 0% { stroke-dashoffset: 1; } 40%, 100% { stroke-dashoffset: 0; } }
-  @keyframes write { 0%, 8% { stroke-dashoffset: 1; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
-  @keyframes arc { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes write { 0%, 8% { transform: scaleX(0); } 30%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
   @keyframes s1-top { 0%, 12% { opacity: 1; } 16%, 92% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes s1-panel {
     0%, 14% { transform: translateX(180px); opacity: 0; }

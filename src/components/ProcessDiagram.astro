@@ -65,7 +65,10 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
         <line x1="520" y1="290" x2="520" y2="380" stroke="currentColor" />
         <line x1="670" y1="290" x2="670" y2="380" stroke="currentColor" />
         <!-- moving rollers dash -->
-        <line class="pd__belt" x1="500" y1="278" x2="960" y2="278" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 10" />
+        <clipPath id="pd-belt-clip"><rect x="500" y="274" width="460" height="8" /></clipPath>
+        <g clip-path="url(#pd-belt-clip)">
+          <line class="pd__belt" x1="484" y1="278" x2="960" y2="278" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 10" />
+        </g>
       </g>
 
 
@@ -129,7 +132,7 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
   @media (min-width: 1100px) { .pd { grid-template-columns: 7fr 5fr; gap: 56px; align-items: center; } }
 
   .pd__stage { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
-  .pd__svg { width: 100%; height: auto; }
+  .pd__svg { display: block; width: 100%; height: auto; contain: layout style; } /* живу схему ізолюємо від решти сторінки */
   .pd__labels { opacity: 0.7; }
   :global(.pd__panel) { fill: #d8c3a1; stroke: #8a7253; stroke-width: 1; }
 
@@ -171,7 +174,7 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
     86% { opacity: 1; transform: translateX(260px); }
     92%, 100% { opacity: 0; transform: translateX(300px); }
   }
-  @keyframes pd-belt { to { stroke-dashoffset: -16; } }
+  @keyframes pd-belt { to { transform: translateX(16px); } }
 
   .pd.is-paused * { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) {
@@ -213,7 +216,10 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
     transform: scaleX(0);
     opacity: 0;
   }
-  .pd__step.is-active::after { opacity: 0.5; transform: scaleX(var(--p, 0)); }
+  /* прогрес кроку — CSS-анімація (тривалість і стартова точка задаються скриптом) */
+  .pd__step.is-active::after { opacity: 0.5; animation: pd-progress var(--pd-dur, 1s) linear var(--pd-delay, 0s) both; }
+  .pd.is-paused .pd__step::after { animation-play-state: paused; }
+  @keyframes pd-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .pd__step.is-active::before { transform: scaleY(1); }
   .pd__step-num { font-size: 12px; color: var(--muted); padding-top: 3px; }
   .pd__step.is-active .pd__step-num { color: var(--accent); }
@@ -222,48 +228,69 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
 </style>
 
 <script>
+  /**
+   * Список кроків синхронізовано з CSS-анімацією схеми: скрипт читає її поточний час лише на межах кроків
+   * (таймером, а не щокадру), а смужку прогресу активного кроку малює CSS-анімація.
+   */
   document.querySelectorAll<HTMLElement>('[data-pd]').forEach((root) => {
     const carriage = root.querySelector<SVGGElement>('.pd__carriage');
+    const svg = root.querySelector<SVGSVGElement>('.pd__svg');
     const steps = [...root.querySelectorAll<HTMLElement>('[data-pd-step]')];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !carriage) return;
-
-    const io = new IntersectionObserver(([e]) => root.classList.toggle('is-paused', !e.isIntersecting), { threshold: 0.1 });
-    io.observe(root);
+    if (reduce || !carriage || !svg) return;
 
     const DUR = 8000;
-    const svg = root.querySelector<SVGSVGElement>('.pd__svg');
-    const anims = () => svg?.getAnimations({ subtree: true }) ?? [];
-    const tick = () => {
-      const anim = carriage.getAnimations?.()[0];
-      const time = anim && typeof anim.currentTime === 'number' ? anim.currentTime : performance.now();
-      const p = (time % DUR) / DUR;
-      steps.forEach((s) => {
-        const from = Number(s.dataset.from);
-        const to = Number(s.dataset.to);
-        const on = to > from && p >= from && p < to;
-        s.classList.toggle('is-active', on);
-        if (on) s.style.setProperty('--p', ((p - from) / (to - from)).toFixed(3));
-      });
-      requestAnimationFrame(tick);
+    const range = (s: HTMLElement) => [Number(s.dataset.from), Number(s.dataset.to)] as const;
+    const main = () => carriage.getAnimations()[0];
+    let visible = false;
+    let timer = 0;
+    let current: HTMLElement | null = null;
+
+    const sync = () => {
+      clearTimeout(timer);
+      const anim = main();
+      if (!anim || typeof anim.currentTime !== 'number') return;
+      const p = (anim.currentTime % DUR) / DUR;
+      const active = steps.find((s) => { const [f, t] = range(s); return t > f && p >= f && p < t; }) ?? null;
+      if (active !== current) {
+        current?.classList.remove('is-active');
+        current = active;
+      }
+      if (active) {
+        const [f, t] = range(active);
+        active.style.setProperty('--pd-dur', `${(t - f) * DUR}ms`);
+        active.style.setProperty('--pd-delay', `${-(p - f) * DUR}ms`);
+        active.classList.remove('is-active');
+        void active.offsetWidth; // перезапуск смужки прогресу з потрібного місця
+        active.classList.add('is-active');
+        if (visible) timer = window.setTimeout(sync, (t - p) * DUR + 16);
+      } else if (visible) {
+        const next = steps.map((s) => range(s)[0]).filter((f) => f > p).sort((a, b) => a - b)[0] ?? 1;
+        timer = window.setTimeout(sync, (next - p) * DUR + 16);
+      }
     };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      root.classList.toggle('is-paused', !visible);
+      if (visible) requestAnimationFrame(sync); else clearTimeout(timer);
+    }, { threshold: 0.1 }).observe(root);
+
     // клік по кроку — схема переходить до початку цього кроку (стрічка конвеєра має власний цикл)
     const jump = (s: HTMLElement) => {
-      const from = Number(s.dataset.from);
-      const to = Number(s.dataset.to);
+      const [from, to] = range(s);
       if (!(to > from)) return;
-      const anim = carriage.getAnimations?.()[0];
-      const now = anim && typeof anim.currentTime === 'number' ? anim.currentTime : 0;
-      const target = Math.floor(now / DUR) * DUR + from * DUR + 40;
-      anims().forEach((a) => {
+      const now = main()?.currentTime;
+      const base = typeof now === 'number' ? Math.floor(now / DUR) * DUR : 0;
+      svg.getAnimations({ subtree: true }).forEach((a) => {
         if ((a as CSSAnimation).animationName === 'pd-belt') return;
-        a.currentTime = target;
+        a.currentTime = base + from * DUR + 40;
       });
+      sync();
     };
     steps.forEach((s) => {
       s.addEventListener('click', () => jump(s));
       s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(s); } });
     });
-    requestAnimationFrame(tick);
   });
 </script>

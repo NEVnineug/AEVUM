@@ -128,7 +128,8 @@ const n = t.roadmap.length;
        вакуумний захват і коробка. Положення задає скрипт через --pos/--z (візок) і --bpos/--bz (коробка). */
     .rig {
       --lift: 32px; /* = висота − 108px: захват торкається верху коробки на піддоні */
-      --col: calc(100% / var(--n));
+      --col: calc(100cqw / var(--n));
+      container-type: inline-size;
       display: block;
       position: relative;
       height: 140px;
@@ -170,19 +171,21 @@ const n = t.roadmap.length;
     /* Коробка */
     .rig__box {
       position: absolute;
-      left: calc(var(--bpos) * var(--col));
+      left: 0;
+      translate: calc(var(--bpos) * var(--col)) 0;
       bottom: 8px;
       width: 88px; height: 26px;
       background: var(--accent-fill);
       border: 1.5px solid var(--accent-fill);
       transform: translateY(calc((1 - var(--bz)) * var(--lift) * -1));
-      will-change: transform, left;
+      will-change: transform, translate;
     }
     .rig__box::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; translate: -50%; background: rgb(255 255 255 / 0.22); }
     .rig__box span { position: absolute; left: 0; right: 0; top: 6px; border-top: 1px solid rgb(255 255 255 / 0.18); }
     .rig__shadow {
       position: absolute;
-      left: calc(var(--bpos) * var(--col) + 4px);
+      left: 4px;
+      translate: calc(var(--bpos) * var(--col)) 0;
       bottom: 7px;
       width: 80px; height: 6px;
       background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent);
@@ -191,7 +194,7 @@ const n = t.roadmap.length;
     }
 
     /* Візок і вісь Z */
-    .rig__trolley { position: absolute; top: 0; bottom: 0; left: calc(var(--pos) * var(--col)); width: 88px; will-change: left; }
+    .rig__trolley { position: absolute; top: 0; bottom: 0; left: 0; translate: calc(var(--pos) * var(--col)) 0; width: 88px; will-change: translate; }
     .rig__carriage {
       position: absolute;
       top: 4px; left: 22px;

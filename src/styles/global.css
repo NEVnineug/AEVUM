@@ -482,14 +482,27 @@ p { text-wrap: pretty; }
   background: var(--line-strong);
 }
 .status--done::before { background: var(--ink); }
-.status--progress::before { background: var(--signal); box-shadow: 0 0 0 4px rgb(242 183 5 / 0.22); animation: pulse 2s infinite; }
+.status--progress { position: relative; }
+.status--progress::before { background: var(--signal); box-shadow: 0 0 0 3px rgb(242 183 5 / 0.22); }
+/* пульсуюче кільце — лише transform/opacity, щоб анімація йшла без перемальовування сторінки */
+.status--progress::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 8px; height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: rgb(242 183 5 / 0.35);
+  animation: pulse 2s ease-out infinite;
+  pointer-events: none;
+}
 .status--next::before { background: var(--accent); }
 .status--planned::before { background: transparent; border: 1.5px solid var(--muted); }
 .status--future::before { background: transparent; border: 1.5px dashed var(--muted); }
 
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgb(242 183 5 / 0.25); }
-  50% { box-shadow: 0 0 0 7px rgb(242 183 5 / 0.05); }
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
 }
 
 /* ---------- Page hero (inner pages) ---------- */
@@ -513,6 +526,9 @@ p { text-wrap: pretty; }
 .page-hero > * { position: relative; z-index: 1; }
 .page-hero__title { font-size: var(--fs-3xl); margin-top: 20px; max-width: 18ch; }
 .page-hero__lead { margin-top: 28px; font-size: var(--fs-lg); color: var(--muted); max-width: 58ch; line-height: 1.55; }
+
+/* ---------- Блоки поза екраном: декоративні анімації на паузі (клас ставить скрипт у BaseLayout) ---------- */
+.anim-off, .anim-off *, .anim-off *::before, .anim-off *::after { animation-play-state: paused !important; }
 
 /* ---------- Reveal on scroll ---------- */
 .js [data-reveal] {

@@ -173,6 +173,16 @@ const orgJsonLd = {
         els.forEach((el) => el.classList.add('is-in'));
       }
 
+      // Декоративні анімації в блоках поза екраном — на паузі (.anim-off у global.css):
+      // браузер не перераховує їх щокадру, поки їх не видно.
+      if ('IntersectionObserver' in window) {
+        const off = new IntersectionObserver(
+          (entries) => entries.forEach((e) => e.target.classList.toggle('anim-off', !e.isIntersecting)),
+          { rootMargin: '150px 0px' },
+        );
+        document.querySelectorAll<HTMLElement>('#main > *, body > nav.next-page, body > footer').forEach((el) => off.observe(el));
+      }
+
       // Крапки-індикатор для карток-стрічок на телефоні (див. .swipe у global.css)
       document.querySelectorAll<HTMLElement>('.swipe').forEach((list) => {
         const cards = [...list.children] as HTMLElement[];

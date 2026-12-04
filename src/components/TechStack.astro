@@ -89,7 +89,7 @@ const GAP = 120; // відстань між пластинами по верти
   .ts { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
   @media (min-width: 960px) { .ts { grid-template-columns: 1fr 1fr; } }
   .ts__art { margin: 0; max-width: 520px; width: 100%; justify-self: center; }
-  .ts__art svg { width: 100%; height: auto; overflow: visible; }
+  .ts__art svg { display: block; width: 100%; height: auto; overflow: visible; contain: layout style; }
 
   .ts__plate { transform: translateY(var(--y)); transition: opacity 0.4s var(--ease); }
   .ts__lift { transition: transform 0.5s var(--ease); }
