@@ -1,22 +1,18 @@
 ---
-import LineArt, { type ArtName } from './LineArt.astro';
 interface Props {
   index?: string;
   label: string;
   title: string;
   lead?: string;
   class?: string;
-  /** Лінійна анімація праворуч від заголовка (лише на широких екранах) */
-  art?: ArtName;
 }
-const { index, label, title, lead, class: className, art } = Astro.props;
+const { index, label, title, lead, class: className } = Astro.props;
 ---
-<header class:list={['section-head', { 'section-head--art': art }, className]}>
+<header class:list={['section-head', className]}>
   <div class="section-head__main">
     <span class="label" data-reveal>{index && <span class="label__index">{index}</span>}{label}</span>
     <h2 class="section-head__title" data-reveal>{title}</h2>
     {lead && <p class="section-head__lead" data-reveal style="--d:1">{lead}</p>}
     <slot />
   </div>
-  {art && <div class="section-head__art" data-reveal style="--d:1"><LineArt name={art} /></div>}
 </header>

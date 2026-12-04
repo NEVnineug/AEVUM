@@ -1,0 +1,196 @@
+---
+/**
+ * Технічне креслення AEVUM Edge для першого екрана сторінки «Технології».
+ * При появі лінії «домальовуються», потім система циклічно переносить плиту зі стосу на конвеєр верстата.
+ * Анімація грає лише коли креслення видно; у режимі «зменшеного руху» — статичний кадр.
+ */
+import { getDict, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const a = t.home.hero.annotations;
+const d = t.product.principle.diagram;
+---
+<figure class="bp" data-bp aria-hidden="true">
+  <svg viewBox="0 0 560 420">
+    <defs>
+      <marker id="bp-arr" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 8 4 0 8z" class="bp-fill-accent" />
+      </marker>
+    </defs>
+
+    <!-- рамка креслення -->
+    <rect class="bp-l bp-l--muted" x="6" y="6" width="548" height="408" pathLength="1" />
+    <g class="bp-title">
+      <rect class="bp-l bp-l--muted" x="384" y="380" width="170" height="34" pathLength="1" />
+      <line class="bp-l bp-l--muted" x1="384" y1="397" x2="554" y2="397" pathLength="1" />
+      <text x="392" y="392">AEVUM EDGE · GA-01</text>
+      <text x="392" y="409">M 1:20 · REV 0.4</text>
+    </g>
+
+    <!-- підлога -->
+    <line class="bp-l" x1="20" y1="360" x2="540" y2="360" pathLength="1" style="--o:0" />
+    <path class="bp-l bp-l--muted" d="M20 366h520" pathLength="1" stroke-dasharray="2 6" style="--o:0.05" />
+
+    <!-- стос плит на палеті -->
+    <g class="bp-stack">
+      <rect class="bp-l bp-face" x="44" y="346" width="124" height="14" pathLength="1" style="--o:0.1" />
+      <rect class="bp-l bp-face" x="52" y="306" width="108" height="40" pathLength="1" style="--o:0.15" />
+      <path class="bp-l bp-l--muted" d="M52 313h108M52 320h108M52 327h108M52 334h108M52 340h108" pathLength="1" style="--o:0.2" />
+      <rect class="bp-l bp-face bp-top" x="52" y="300" width="108" height="6" pathLength="1" style="--o:0.2" />
+    </g>
+
+    <!-- колона (вісь Z) -->
+    <rect class="bp-l bp-face" x="222" y="348" width="62" height="12" pathLength="1" style="--o:0.25" />
+    <rect class="bp-l bp-face" x="242" y="86" width="22" height="262" pathLength="1" style="--o:0.3" />
+    <path class="bp-l bp-l--muted" d="M253 96v244" pathLength="1" stroke-dasharray="4 4" style="--o:0.35" />
+    <rect class="bp-l bp-face" x="236" y="100" width="34" height="26" pathLength="1" style="--o:0.4" />
+    <circle class="bp-led" cx="262" cy="108" r="2.4" />
+
+    <!-- верстат і конвеєр подачі -->
+    <rect class="bp-l bp-face" x="388" y="228" width="150" height="132" pathLength="1" style="--o:0.3" />
+    <rect class="bp-l bp-face" x="404" y="196" width="40" height="32" pathLength="1" style="--o:0.4" />
+    <rect class="bp-l bp-screen" x="409" y="201" width="30" height="18" pathLength="1" style="--o:0.45" />
+    <path class="bp-l bp-l--muted" d="M388 262h150M402 290h40M402 300h40M402 310h40" pathLength="1" style="--o:0.5" />
+    <rect class="bp-l bp-face" x="292" y="306" width="96" height="8" pathLength="1" style="--o:0.45" />
+    <path class="bp-l" d="M302 314v46M378 314v46" pathLength="1" style="--o:0.5" />
+    <g class="bp-rollers">
+      <circle cx="302" cy="310" r="3" /><circle cx="318" cy="310" r="3" /><circle cx="334" cy="310" r="3" />
+      <circle cx="350" cy="310" r="3" /><circle cx="366" cy="310" r="3" /><circle cx="382" cy="310" r="3" />
+    </g>
+    <!-- плита, що поїхала у верстат -->
+    <rect class="bp-fed" x="300" y="300" width="80" height="6" />
+
+    <!-- рухома частина: балка X + шток Z + захват -->
+    <g class="bp-x">
+      <rect class="bp-l bp-face" x="10" y="110" width="290" height="14" pathLength="1" style="--o:0.5" />
+      <path class="bp-l bp-l--muted" d="M18 117h274" pathLength="1" stroke-dasharray="6 5" style="--o:0.55" />
+      <rect class="bp-l bp-face" x="94" y="124" width="22" height="14" pathLength="1" style="--o:0.6" />
+      <g class="bp-z">
+        <rect class="bp-l bp-face" x="101" y="138" width="8" height="104" pathLength="1" style="--o:0.65" />
+        <rect class="bp-l bp-face" x="68" y="242" width="74" height="9" pathLength="1" style="--o:0.7" />
+        <g class="bp-cups">
+          <path d="M72 251h12l2 4H70zM92 251h12l2 4H90zM110 251h12l2 4h-16zM128 251h12l2 4h-16z" />
+        </g>
+        <rect class="bp-carried" x="52" y="255" width="108" height="6" />
+      </g>
+    </g>
+
+    <!-- розмірні лінії -->
+    <g class="bp-dim">
+      <line x1="105" y1="70" x2="330" y2="70" marker-start="url(#bp-arr)" marker-end="url(#bp-arr)" pathLength="1" style="--o:0.8" />
+      <path d="M105 64v40M330 64v40" stroke-dasharray="2 3" pathLength="1" style="--o:0.8" />
+      <text x="208" y="62">X</text>
+      <line x1="200" y1="150" x2="200" y2="300" marker-start="url(#bp-arr)" marker-end="url(#bp-arr)" pathLength="1" style="--o:0.85" />
+      <text x="188" y="230">Z</text>
+    </g>
+
+    <!-- виноски -->
+    <g class="bp-callouts">
+      <g style="--o:0.9"><path d="M60 300 30 270h0" /><circle cx="30" cy="270" r="2.5" /><text x="22" y="262" text-anchor="start">{a.stack}</text></g>
+      <g style="--o:0.95"><path d="M264 180h40l14-14" /><circle cx="318" cy="166" r="2.5" /><text x="324" y="163">{a.axis}</text></g>
+      <g style="--o:1"><path d="M340 300v-6" /><text x="382" y="288" text-anchor="end">{a.feed}</text></g>
+      <g style="--o:1.05"><path d="M500 228v-34" /><circle cx="500" cy="194" r="2.5" /><text x="532" y="184" text-anchor="end">{d.machine}</text></g>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .bp { margin: 0; color: var(--ink); }
+  .bp svg { width: 100%; height: auto; overflow: visible; }
+  .bp text { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; fill: var(--muted); text-transform: uppercase; }
+  .bp-title text { font-size: 8.5px; }
+
+  /* Лінії «домальовуються» по черзі (--o — затримка в частках) */
+  .bp-l {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+  .bp-l--muted { stroke: var(--line-strong); stroke-width: 1; }
+  .bp-face { fill: var(--surface); fill-opacity: 0; }
+  .bp-top { fill: var(--accent-soft); }
+  .bp-screen { fill: var(--accent-soft); }
+  .bp-led { fill: var(--signal); opacity: 0; }
+  .bp-rollers circle { fill: var(--surface); stroke: currentColor; stroke-width: 1; opacity: 0; }
+  .bp-cups path { fill: var(--accent); opacity: 0; }
+  .bp-fill-accent { fill: var(--accent); }
+  .bp-dim line, .bp-dim path { stroke: var(--accent); stroke-width: 1; fill: none; }
+  .bp-dim text { fill: var(--accent); font-size: 11px; font-weight: 600; }
+  .bp-callouts path { fill: none; stroke: var(--muted); stroke-width: 0.8; }
+  .bp-callouts circle { fill: var(--ink); }
+  .bp-callouts g, .bp-dim, .bp-title text { opacity: 0; }
+  .bp-carried, .bp-fed { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; opacity: 0; }
+
+  :global(.js) .bp .bp-l:not([stroke-dasharray]) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :global(.js) .bp [stroke-dasharray].bp-l { opacity: 0; }
+
+  .bp.is-drawn .bp-l:not([stroke-dasharray]) { animation: bp-draw 1.1s cubic-bezier(0.55, 0, 0.3, 1) forwards; animation-delay: calc(var(--o, 0) * 1.4s); }
+  .bp.is-drawn [stroke-dasharray].bp-l { animation: bp-fade 0.6s ease forwards; animation-delay: calc(var(--o, 0) * 1.4s + 0.3s); }
+  .bp.is-drawn .bp-face { animation: bp-fill 0.8s ease forwards; animation-delay: calc(var(--o, 0) * 1.4s + 0.6s); }
+  .bp.is-drawn :is(.bp-led, .bp-rollers circle, .bp-cups path, .bp-title text) { animation: bp-fade 0.6s ease 1.4s forwards; }
+  .bp.is-drawn .bp-dim { animation: bp-fade 0.6s ease 1.5s forwards; }
+  .bp.is-drawn .bp-callouts g { animation: bp-fade 0.5s ease forwards; animation-delay: calc(var(--o, 0) * 1.4s + 0.6s); }
+  @keyframes bp-draw { to { stroke-dashoffset: 0; } }
+  @keyframes bp-fade { to { opacity: 1; } }
+  @keyframes bp-fill { to { fill-opacity: 1; } }
+  .bp-top, .bp-screen { fill-opacity: 0; }
+  .bp.is-drawn :is(.bp-top, .bp-screen) { animation: bp-fill 0.8s ease 1.6s forwards; }
+
+  /* ---- Робочий цикл (8 с): захоплення → перенесення → подача → повернення ---- */
+  .bp-x, .bp-z { transform-box: view-box; }
+  .bp.is-running .bp-x { animation: bp-x 8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .bp.is-running .bp-z { animation: bp-z 8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .bp.is-running .bp-carried { animation: bp-carried 8s linear infinite; }
+  .bp.is-running .bp-stack .bp-top { animation: bp-top 8s linear infinite; fill-opacity: 1; }
+  .bp.is-running .bp-fed { animation: bp-fed 8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  .bp.is-running .bp-rollers circle { opacity: 1; }
+  .bp.is-running .bp-led { animation: bp-blink 1s steps(2) infinite; opacity: 1; }
+  .is-paused.bp :is(.bp-x, .bp-z, .bp-carried, .bp-top, .bp-fed, .bp-led) { animation-play-state: paused !important; }
+
+  @keyframes bp-x {
+    0%, 28% { transform: none; }
+    46%, 70% { transform: translateX(225px); }
+    88%, 100% { transform: none; }
+  }
+  @keyframes bp-z {
+    0%, 6% { transform: none; }
+    13%, 17% { transform: translateY(45px); }
+    25%, 50% { transform: none; }
+    56%, 60% { transform: translateY(45px); }
+    67%, 100% { transform: none; }
+  }
+  @keyframes bp-carried { 0%, 15% { opacity: 0; } 15.1%, 58% { opacity: 1; } 58.1%, 100% { opacity: 0; } }
+  @keyframes bp-top { 0%, 15% { opacity: 1; } 15.1%, 94% { opacity: 0; } 97%, 100% { opacity: 1; } }
+  @keyframes bp-fed {
+    0%, 58% { opacity: 0; transform: none; }
+    58.1% { opacity: 1; transform: none; }
+    66% { opacity: 1; transform: none; }
+    82% { opacity: 0; transform: translateX(96px); }
+    100% { opacity: 0; transform: translateX(96px); }
+  }
+  @keyframes bp-blink { 50% { opacity: 0.25; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .bp .bp-l:not([stroke-dasharray]) { stroke-dasharray: none; stroke-dashoffset: 0; }
+    :global(.js) .bp [stroke-dasharray].bp-l, .bp-callouts g, .bp-dim, .bp-title text, .bp-led, .bp-rollers circle, .bp-cups path { opacity: 1; }
+    .bp-face, .bp-top, .bp-screen { fill-opacity: 1; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bp]').forEach((el) => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !started) {
+        started = true;
+        el.classList.add('is-drawn');
+        // робочий цикл — після того, як креслення домальоване
+        setTimeout(() => el.classList.add('is-running'), 2600);
+      }
+      el.classList.toggle('is-paused', !e.isIntersecting);
+    }, { threshold: 0.2 }).observe(el);
+  });
+</script>

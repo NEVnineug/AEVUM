@@ -152,6 +152,7 @@ const en: Dict = {
       index: '03',
       label: 'Benefits',
       title: 'What your production gains',
+      compare: { caption: 'Machine run time over a shift', manual: 'Manual feeding', auto: 'With AEVUM Edge', idle: 'idle' },
       items: [
         { icon: 'gauge', title: 'Higher productivity', text: 'Less machine downtime caused by no one being at the infeed.' },
         { icon: 'users', title: 'Optimised staffing', text: 'Fewer people needed to run each work area — and more of them available for skilled tasks.' },
@@ -177,10 +178,10 @@ const en: Dict = {
       label: 'Who it’s for',
       title: 'Built for those responsible for production efficiency',
       items: [
-        { title: 'Owners and managing directors of furniture plants', text: 'Return on investment, operating costs, competitiveness.' },
-        { title: 'Production directors', text: 'Equipment utilisation, stable throughput, reduced staffing risk.' },
-        { title: 'Technical directors and chief engineers', text: 'Integration with existing equipment, reliability, safety.' },
-        { title: 'Industrial automation integrators', text: 'Partnership in deployment and service of the systems.' },
+        { title: 'Owners and managing directors of furniture plants', text: 'Return on investment, operating costs, competitiveness.', lead: 'You want to know when automation pays off and how it affects unit cost and your position in the market.', focus: ['Return on investment', 'Operating costs', 'Competitiveness'], cta: 'Calculate the cost of manual feeding' },
+        { title: 'Production directors', text: 'Equipment utilisation, stable throughput, reduced staffing risk.', lead: 'You need machines running at a steady pace, no matter who is on shift today.', focus: ['Equipment utilisation', 'Stable pace', 'Staff dependency'], cta: 'How automatic feeding works' },
+        { title: 'Technical directors and chief engineers', text: 'Integration with existing equipment, reliability, safety.', lead: 'You need to understand how the system fits next to existing equipment, how reliable it is and how safety is ensured.', focus: ['Integration with equipment', 'Reliability', 'Safety'], cta: 'System architecture' },
+        { title: 'Industrial automation integrators', text: 'Partnership in deployment and service of the systems.', lead: 'We are looking for partners to deploy and service AEVUM systems at manufacturers in their region.', focus: ['Deployment', 'Service', 'Regional partnership'], cta: 'Discuss a partnership' },
       ],
     },
     stage: {

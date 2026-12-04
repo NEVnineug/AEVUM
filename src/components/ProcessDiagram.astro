@@ -109,7 +109,7 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
 
   <ol class="pd__steps">
     {steps.map((s, i) => (
-      <li class="pd__step" data-pd-step data-from={phases[i]?.[0]} data-to={phases[i]?.[1]}>
+      <li class="pd__step" data-pd-step data-from={phases[i]?.[0]} data-to={phases[i]?.[1]} tabindex={(phases[i]?.[1] ?? 0) > (phases[i]?.[0] ?? 0) ? 0 : undefined}>
         <span class="pd__step-num mono">{String(i + 1).padStart(2, '0')}</span>
         <div>
           <h3 class="pd__step-title">{s.title}</h3>
@@ -199,12 +199,26 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
     transform: scaleY(0);
     transition: transform 0.35s var(--ease);
   }
+  .pd__step[tabindex] { cursor: pointer; }
+  .pd__step[tabindex]:hover { background: color-mix(in oklab, var(--surface) 60%, transparent); }
   .pd__step.is-active { background: var(--surface); }
+  /* прогрес поточного кроку */
+  .pd__step::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  .pd__step.is-active::after { opacity: 0.5; transform: scaleX(var(--p, 0)); }
   .pd__step.is-active::before { transform: scaleY(1); }
   .pd__step-num { font-size: 12px; color: var(--muted); padding-top: 3px; }
   .pd__step.is-active .pd__step-num { color: var(--accent); }
   .pd__step-title { font-size: var(--fs-base); letter-spacing: -0.01em; }
-  .pd__step-text { color: var(--muted); font-size: var(--fs-sm); margin-top: 4px; }
+  .pd__step-text { color: var(--text-soft); font-size: var(--fs-card); margin-top: 4px; }
 </style>
 
 <script>
@@ -217,18 +231,39 @@ const panelLines = Array.from({ length: 12 }, (_, i) => 342 - i * 8);
     const io = new IntersectionObserver(([e]) => root.classList.toggle('is-paused', !e.isIntersecting), { threshold: 0.1 });
     io.observe(root);
 
+    const DUR = 8000;
+    const svg = root.querySelector<SVGSVGElement>('.pd__svg');
+    const anims = () => svg?.getAnimations({ subtree: true }) ?? [];
     const tick = () => {
       const anim = carriage.getAnimations?.()[0];
-      const dur = 8000;
       const time = anim && typeof anim.currentTime === 'number' ? anim.currentTime : performance.now();
-      const p = (time % dur) / dur;
+      const p = (time % DUR) / DUR;
       steps.forEach((s) => {
         const from = Number(s.dataset.from);
         const to = Number(s.dataset.to);
-        s.classList.toggle('is-active', to > from && p >= from && p < to);
+        const on = to > from && p >= from && p < to;
+        s.classList.toggle('is-active', on);
+        if (on) s.style.setProperty('--p', ((p - from) / (to - from)).toFixed(3));
       });
       requestAnimationFrame(tick);
     };
+    // клік по кроку — схема переходить до початку цього кроку (стрічка конвеєра має власний цикл)
+    const jump = (s: HTMLElement) => {
+      const from = Number(s.dataset.from);
+      const to = Number(s.dataset.to);
+      if (!(to > from)) return;
+      const anim = carriage.getAnimations?.()[0];
+      const now = anim && typeof anim.currentTime === 'number' ? anim.currentTime : 0;
+      const target = Math.floor(now / DUR) * DUR + from * DUR + 40;
+      anims().forEach((a) => {
+        if ((a as CSSAnimation).animationName === 'pd-belt') return;
+        a.currentTime = target;
+      });
+    };
+    steps.forEach((s) => {
+      s.addEventListener('click', () => jump(s));
+      s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(s); } });
+    });
     requestAnimationFrame(tick);
   });
 </script>

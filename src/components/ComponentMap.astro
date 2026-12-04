@@ -1,0 +1,255 @@
+---
+/**
+ * «Основні компоненти»: розібрана (exploded) схема AEVUM Edge і список вузлів.
+ * Наведення/фокус на вузол у списку чи на схемі підсвічує його в обох місцях.
+ * Коди A1–A4 (механіка), B1–B2 (сенсорика), C1–C3 (керування) відповідають порядку в словнику.
+ */
+import { getDict, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const groups = t.product.architecture.groups;
+const code = (gi: number, i: number) => `${String.fromCharCode(65 + gi)}${i + 1}`;
+---
+<div class="cm" data-cm>
+  <div class="cm__stage">
+    <figure class="cm__art frame" aria-hidden="true">
+      <svg viewBox="0 0 560 480">
+        <defs>
+          <pattern id="cm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-opacity="0.06" />
+          </pattern>
+        </defs>
+        <rect width="560" height="480" fill="url(#cm-grid)" />
+
+        <!-- лінії розбирання (як вузли стають на місце) -->
+        <g class="cm__guides">
+          <path d="M430 250v30M314 118v30M400 343h40M400 377h40" />
+        </g>
+
+        <!-- A1 · базова платформа -->
+        <g class="cm__part" data-part="A1">
+          <rect class="cm__body" x="120" y="300" width="280" height="110" rx="3" />
+          <path class="cm__thin" d="M120 330h280M150 300v-8h220v8" />
+          <rect class="cm__slot" x="300" y="342" width="84" height="54" />
+          <circle class="cm__body" cx="160" cy="430" r="16" /><circle class="cm__thin" cx="160" cy="430" r="5" />
+          <circle class="cm__body" cx="360" cy="430" r="16" /><circle class="cm__thin" cx="360" cy="430" r="5" />
+          <text class="cm__tag" x="138" y="322">A1</text>
+        </g>
+
+        <!-- A2 · маніпулятор SCARA: колона, плече, лікоть -->
+        <g class="cm__part" data-part="A2">
+          <rect class="cm__body" x="182" y="168" width="36" height="124" />
+          <rect class="cm__body" x="200" y="148" width="130" height="26" rx="13" />
+          <rect class="cm__body" x="312" y="150" width="128" height="22" rx="11" />
+          <circle class="cm__body" cx="200" cy="161" r="17" /><circle class="cm__thin" cx="200" cy="161" r="6" />
+          <circle class="cm__body" cx="322" cy="161" r="13" /><circle class="cm__thin" cx="322" cy="161" r="4.5" />
+          <path class="cm__thin" d="M188 200h24M188 230h24M188 260h24" />
+          <text class="cm__tag" x="232" y="140">A2</text>
+        </g>
+
+        <!-- A3 · вертикальна вісь Z -->
+        <g class="cm__part" data-part="A3">
+          <rect class="cm__body" x="420" y="112" width="20" height="138" />
+          <path class="cm__thin" d="M424 130h12M424 150h12M424 170h12M424 190h12M424 210h12M424 230h12" />
+          <path class="cm__arrow" d="M462 150v60M456 158l6-8 6 8M456 202l6 8 6-8" />
+          <text class="cm__tag" x="474" y="186">A3</text>
+        </g>
+
+        <!-- A4 · вакуумний захват -->
+        <g class="cm__part" data-part="A4">
+          <rect class="cm__body" x="378" y="280" width="104" height="14" />
+          <path class="cm__cup" d="M384 294h16l3 7h-22zM423 294h16l3 7h-22zM462 294h16l3 7h-22z" />
+          <rect class="cm__board" x="364" y="304" width="132" height="8" />
+          <text class="cm__tag" x="490" y="292">A4</text>
+        </g>
+
+        <!-- B1 · камера / сканер -->
+        <g class="cm__part" data-part="B1">
+          <rect class="cm__body" x="296" y="94" width="36" height="24" rx="2" />
+          <circle class="cm__thin" cx="314" cy="106" r="6" />
+          <path class="cm__beam" d="M308 118 384 280M320 118 478 280" />
+          <text class="cm__tag" x="282" y="86">B1</text>
+        </g>
+
+        <!-- B2 · датчики навколо системи -->
+        <g class="cm__part" data-part="B2">
+          <rect class="cm__body" x="113" y="396" width="12" height="12" />
+          <rect class="cm__body" x="395" y="396" width="12" height="12" />
+          <path class="cm__wave" d="M106 392a16 16 0 0 0 0 20M96 384a30 30 0 0 0 0 36M86 376a44 44 0 0 0 0 52" />
+          <path class="cm__wave" d="M414 392a16 16 0 0 1 0 20M424 384a30 30 0 0 1 0 36M434 376a44 44 0 0 1 0 52" />
+          <text class="cm__tag" x="36" y="452">B2</text>
+        </g>
+
+        <!-- C1 · бортовий комп'ютер -->
+        <g class="cm__part" data-part="C1">
+          <rect class="cm__body" x="440" y="330" width="92" height="28" />
+          <path class="cm__thin" d="M450 338v12M456 338v12M462 338v12M468 338v12" />
+          <circle class="cm__led" cx="520" cy="344" r="3" />
+          <text class="cm__tag" x="480" y="349">C1</text>
+        </g>
+
+        <!-- C2 · контролер приводів -->
+        <g class="cm__part" data-part="C2">
+          <rect class="cm__body" x="440" y="364" width="92" height="28" />
+          <path class="cm__thin" d="M452 392v6M464 392v6M476 392v6M488 392v6M500 392v6M512 392v6" />
+          <rect class="cm__thin" x="448" y="372" width="20" height="12" />
+          <text class="cm__tag" x="480" y="383">C2</text>
+        </g>
+
+        <!-- C3 · панель оператора -->
+        <g class="cm__part" data-part="C3">
+          <path class="cm__body" d="M131 292v-52h8v52z" />
+          <rect class="cm__body" x="78" y="196" width="96" height="62" rx="3" transform="rotate(-8 126 227)" />
+          <rect class="cm__screen" x="86" y="204" width="80" height="46" transform="rotate(-8 126 227)" />
+          <text class="cm__tag" x="40" y="186">C3</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+
+  <div class="cm__list">
+    {groups.map((g, gi) => (
+      <div class="cm__group" data-reveal style={`--d:${gi}`}>
+        <h3 class="cm__group-title">{g.title}</h3>
+        <ul>
+          {g.items.map((it, i) => (
+            <li class="cm__item" tabindex="0" data-cm-item={code(gi, i)}>
+              <span class="cm__code mono">{code(gi, i)}</span>
+              <div>
+                <p class="cm__name">{it.title}</p>
+                <p class="cm__desc">{it.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .cm { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 1000px) {
+    .cm { grid-template-columns: 7fr 5fr; gap: 56px; }
+    .cm__stage { position: sticky; top: calc(var(--header-h, 72px) + 24px); }
+  }
+  @media (max-width: 999.98px) {
+    /* на телефоні/планшеті схема лишається вгорі, поки гортається список — вузли підсвічуються самі */
+    .cm__stage {
+      position: sticky;
+      top: var(--header-h, 72px);
+      z-index: 2;
+      padding-block: 8px 12px;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      background: var(--bg);
+    }
+    .cm__art { max-width: 420px; margin-inline: auto !important; }
+    .cm__art { box-shadow: 0 10px 24px rgb(0 0 0 / 0.08); }
+  }
+  .cm__art { margin: 0; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+  .cm__art svg { display: block; width: 100%; height: auto; }
+
+  .cm__guides path { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .cm__part { transition: opacity 0.35s var(--ease); }
+  .cm__part :is(.cm__body, .cm__thin, .cm__slot, .cm__arrow) {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: stroke 0.3s, fill 0.3s;
+  }
+  .cm__body { fill: var(--surface); }
+  .cm__thin, .cm__arrow { fill: none; stroke-opacity: 0.55; }
+  .cm__slot { fill: var(--bg-2); stroke-dasharray: 4 3; }
+  .cm__cup { fill: var(--accent); }
+  .cm__board { fill: #d8c3a1; stroke: #8a7253; stroke-width: 1; opacity: 0.8; }
+  .cm__beam { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.5; }
+  .cm__wave { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; opacity: 0.55; }
+  .cm__led { fill: var(--signal); }
+  .cm__screen { fill: var(--accent); opacity: 0.18; transition: opacity 0.3s; }
+  .cm__tag { font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; fill: var(--muted); transition: fill 0.3s; }
+
+  /* підсвічування вузла */
+  .cm.has-active .cm__part:not(.is-on) { opacity: 0.28; }
+  .cm__part.is-on { color: var(--accent); }
+  .cm__part.is-on .cm__body { fill: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
+  .cm__part.is-on .cm__tag { fill: var(--accent); }
+  .cm__part.is-on .cm__screen { opacity: 0.4; }
+  .cm__part.is-on .cm__wave { animation: cm-wave 1.2s ease-in-out infinite; }
+  @keyframes cm-wave { 50% { opacity: 1; } }
+  .cm.has-active .cm__guides { opacity: 0.4; }
+
+  /* список */
+  .cm__list { display: grid; gap: 28px; }
+  .cm__group-title {
+    font-size: var(--fs-sm);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .cm__item {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    padding: 14px 12px 14px 10px;
+    border-bottom: 1px dashed var(--line-strong);
+    position: relative;
+    cursor: default;
+    transition: background-color 0.25s;
+    outline-offset: 2px;
+  }
+  .cm__item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: -1px; bottom: -1px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.3s var(--ease);
+  }
+  .cm__item.is-on { background: var(--surface); }
+  .cm__item.is-on::before { transform: none; }
+  .cm__code { font-size: 12px; color: var(--accent); padding-top: 2px; font-weight: 600; }
+  .cm__name { font-weight: 600; font-size: var(--fs-sm); }
+  .cm__desc { color: var(--text-soft); font-size: var(--fs-card); margin-top: 2px; }
+
+  @media (prefers-reduced-motion: reduce) { .cm__part.is-on .cm__wave { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cm]').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-cm-item]')];
+    const parts = [...root.querySelectorAll<SVGGElement>('[data-part]')];
+    const set = (code: string | null) => {
+      root.classList.toggle('has-active', !!code);
+      items.forEach((it) => it.classList.toggle('is-on', it.dataset.cmItem === code));
+      parts.forEach((p) => p.classList.toggle('is-on', p.dataset.part === code));
+    };
+    items.forEach((it) => {
+      it.addEventListener('pointerenter', () => set(it.dataset.cmItem!));
+      it.addEventListener('focus', () => set(it.dataset.cmItem!));
+      it.addEventListener('click', () => set(it.dataset.cmItem!));
+    });
+    parts.forEach((p) => {
+      p.addEventListener('pointerenter', () => set(p.dataset.part!));
+    });
+    const leave = (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') set(null); };
+    root.querySelector('.cm__list')?.addEventListener('pointerleave', leave);
+    root.querySelector('.cm__art')?.addEventListener('pointerleave', leave);
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) set(null); });
+
+    // вузька ширина: активний той пункт, що зараз під схемою (смуга трохи нижче середини екрана)
+    const narrow = window.matchMedia('(max-width: 999.98px)');
+    const io = new IntersectionObserver((entries) => {
+      if (!narrow.matches) return;
+      entries.forEach((e) => { if (e.isIntersecting) set((e.target as HTMLElement).dataset.cmItem!); });
+    }, { rootMargin: '-62% 0px -30% 0px' });
+    items.forEach((it) => io.observe(it));
+  });
+</script>

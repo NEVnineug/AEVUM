@@ -16,7 +16,7 @@ const t = getDict(lang);
 ---
 <section class="section section--dark cta-band">
   <div class="container cta-band__inner">
-    <div class="cta-band__grid" aria-hidden="true"></div>
+    <div class="cta-band__grid" aria-hidden="true"><span class="cta-band__scan"></span></div>
     <div class="cta-band__copy">
       <h2 class="cta-band__title" data-reveal>{title}</h2>
       <p class="cta-band__text" data-reveal style="--d:1">{text}</p>
@@ -51,6 +51,21 @@ const t = getDict(lang);
       linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 48px 48px;
     mask-image: radial-gradient(ellipse at 80% 50%, #000 10%, transparent 65%);
     pointer-events: none;
+  }
+  /* скан: смуга світла повільно проходить сіткою, як промінь камери над стосом */
+  .cta-band__scan {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, rgb(122 149 255 / 0.95) 1.5px, transparent 2.5px) -24px -24px / 48px 48px,
+      linear-gradient(rgb(122 149 255 / 0.28), rgb(122 149 255 / 0.28));
+    -webkit-mask: linear-gradient(to right, transparent 30%, #000 49.6%, transparent 50%) 100% 0 / 300% 100% no-repeat;
+    mask: linear-gradient(to right, transparent 30%, #000 49.6%, transparent 50%) 100% 0 / 300% 100% no-repeat;
+    animation: cta-scan 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes cta-scan {
+    0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+    70%, 100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
   }
   .cta-band__copy, .cta-band__actions { position: relative; }
   .cta-band__title { font-size: var(--fs-2xl); max-width: 20ch; }

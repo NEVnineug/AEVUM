@@ -3,13 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
+import TechBlueprint from '../components/TechBlueprint.astro';
+import TechStack from '../components/TechStack.astro';
 import { getDict, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getDict(lang);
 const p = t.technology;
-const layerCodes = ['L3', 'L2', 'L1'];
 /* Кольори фону напрямків при наведенні (по два на картку: основний і другорядний) */
 const areaColors = [
   ['#1846f5', '#19a7c9'], // роботизовані системи — синій / бірюзовий
@@ -20,10 +21,13 @@ const areaColors = [
 ---
 <BaseLayout lang={lang} path="/technology" title={p.seo.title} description={p.seo.description}>
   <section class="page-hero">
-    <div class="container">
-      <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
-      <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
-      <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+    <div class="container thero">
+      <div>
+        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+        <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+        <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+      </div>
+      <div class="thero__art" data-reveal style="--d:2"><TechBlueprint lang={lang} /></div>
     </div>
   </section>
 
@@ -31,7 +35,7 @@ const areaColors = [
   <section class="section">
     <div class="container">
       <SectionHead index={p.areas.index} label={p.areas.label} title={p.areas.title} />
-      <div class="areas">
+      <div class="areas swipe">
         {p.areas.items.map((a, i) => (
           <article class="area" data-reveal style={`--d:${i % 2};--c1:${areaColors[i % 4][0]};--c2:${areaColors[i % 4][1]}`}>
             <div class="area__bg" aria-hidden="true">
@@ -59,7 +63,7 @@ const areaColors = [
   <section class="section section--white">
     <div class="container">
       <SectionHead index={p.principles.index} label={p.principles.label} title={p.principles.title} />
-      <div class="cells cells--3 cells--hover">
+      <div class="cells cells--3 cells--hover swipe">
         {p.principles.items.map((it, i) => (
           <article class="cell principle" data-reveal style={`--d:${i % 3}`}>
             <span class="principle__num">{String(i + 1).padStart(2, '0')}</span>
@@ -72,19 +76,10 @@ const areaColors = [
   </section>
 
   <!-- STACK -->
-  <section class="section">
+  <section class="section" id="architecture">
     <div class="container">
-      <SectionHead index={p.stack.index} label={p.stack.label} title={p.stack.title} art="layers" />
-      <div class="layers">
-        {p.stack.layers.map((l, i) => (
-          <div class:list={['layer', `layer--${i}`]} data-reveal style={`--d:${i}`}>
-            <span class="layer__code mono">{layerCodes[i]}</span>
-            <h3 class="layer__title">{l.title}</h3>
-            <p class="layer__text">{l.text}</p>
-            <span class="layer__io" aria-hidden="true"></span>
-          </div>
-        ))}
-      </div>
+      <SectionHead index={p.stack.index} label={p.stack.label} title={p.stack.title} />
+      <TechStack lang={lang} />
     </div>
   </section>
 
@@ -92,6 +87,9 @@ const areaColors = [
 </BaseLayout>
 
 <style>
+  .thero { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 1000px) { .thero { grid-template-columns: 5fr 6fr; gap: clamp(40px, 5vw, 80px); } }
+  .thero__art { max-width: 640px; width: 100%; justify-self: end; }
   .areas { display: grid; gap: 24px; }
   @media (min-width: 900px) { .areas { grid-template-columns: 1fr 1fr; } }
   .area {
@@ -112,7 +110,7 @@ const areaColors = [
   .area__head :global(svg) { color: var(--accent); }
   .area__num { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; transition: color 0.45s; }
   .area__title { font-size: var(--fs-xl); }
-  .area__text { color: var(--muted); transition: color 0.45s; }
+  .area__text { color: var(--text-soft); transition: color 0.45s; }
   .area__list { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--fs-sm); transition: border-color 0.45s; }
 
   /* Наведення: картка стає чорною, у фоні — ледь помітні градієнти кольорів напрямку, що повільно перетікають,
@@ -180,33 +178,4 @@ const areaColors = [
   }
   .principle:hover .principle__num { color: var(--accent); }
 
-  .layers { display: grid; gap: 12px; }
-  .layer {
-    position: relative;
-    display: grid;
-    grid-template-columns: 60px 1fr;
-    gap: 6px 24px;
-    padding: 28px 32px;
-    border: 1px solid var(--ink);
-    background: var(--surface);
-  }
-  @media (min-width: 900px) { .layer { grid-template-columns: 80px 1fr 1.4fr; align-items: center; } }
-  .layer--0 { margin-inline: 0 0; background: var(--ink); color: var(--on-ink); }
-  .layer--0 .layer__text { color: color-mix(in srgb, var(--on-ink) 72%, var(--ink)); }
-  .layer--1 { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
-  .layer--1 .layer__text { color: #fff; }
-  .layer--1 .layer__code { opacity: 1; }
-  .layer__code { font-size: 13px; opacity: 0.8; }
-  .layer__title { font-size: var(--fs-lg); }
-  .layer__text { color: var(--muted); font-size: var(--fs-sm); grid-column: 2; }
-  @media (min-width: 900px) { .layer__text { grid-column: auto; } }
-  .layer__io {
-    position: absolute;
-    left: 60px;
-    bottom: -13px;
-    width: 1px; height: 14px;
-    background: var(--ink);
-    z-index: 1;
-  }
-  .layer--2 .layer__io { display: none; }
 </style>

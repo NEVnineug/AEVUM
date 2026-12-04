@@ -172,6 +172,30 @@ const orgJsonLd = {
       } else {
         els.forEach((el) => el.classList.add('is-in'));
       }
+
+      // Крапки-індикатор для карток-стрічок на телефоні (див. .swipe у global.css)
+      document.querySelectorAll<HTMLElement>('.swipe').forEach((list) => {
+        const cards = [...list.children] as HTMLElement[];
+        if (cards.length < 2) return;
+        const dots = document.createElement('div');
+        dots.className = 'swipe-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        dots.innerHTML = cards.map(() => '<i></i>').join('');
+        list.after(dots);
+        const marks = [...dots.children];
+        let raf = 0;
+        const update = () => {
+          raf = 0;
+          const x = list.scrollLeft;
+          const max = list.scrollWidth - list.clientWidth;
+          let k = 0;
+          if (max > 0 && x >= max - 4) k = cards.length - 1;
+          else cards.forEach((c, i) => { if (c.offsetLeft - cards[0].offsetLeft <= x + c.offsetWidth / 2) k = i; });
+          marks.forEach((m, i) => m.classList.toggle('is-on', i === k));
+        };
+        list.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+        update();
+      });
     </script>
     <script is:inline>
       // Після перемикання мови — повертаємо читача до того самого місця сторінки

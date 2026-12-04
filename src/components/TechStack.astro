@@ -1,0 +1,201 @@
+---
+/**
+ * «Три рівні системи»: об'ємний стос із трьох пластин (ПЗ, керування, механіка) і список праворуч.
+ * Наведення/фокус на рівень у списку піднімає відповідну пластину; між рівнями біжать сигнали.
+ */
+import { getDict, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const layers = t.technology.stack.layers;
+const codes = ['L3', 'L2', 'L1'];
+
+// Ізометрія: точка (u, v) площини пластини 200×200 → екран: x = (u − v)·0.866, y = (u + v)·0.5
+const ISO = 'matrix(0.6928 0.4 -0.6928 0.4 0 0)'; // пластина 160×160, гліфи намальовані в сітці 200×200
+const top = 'M0 0 138.6 80 0 160 -138.6 80Z';
+const T = 16; // товщина пластини
+const sideL = `M-138.6 80 0 160v${T}L-138.6 ${80 + T}Z`;
+const sideR = `M0 160 138.6 80v${T}L0 ${160 + T}Z`;
+const GAP = 120; // відстань між пластинами по вертикалі
+---
+<div class="ts" data-ts>
+  <figure class="ts__art" aria-hidden="true">
+    <svg viewBox="-175 -40 350 470">
+      <!-- вертикальні зв'язки між рівнями (по кутах) -->
+      <g class="ts__links">
+        {[-138.6, 0, 138.6].map((x) => {
+          const y = x === 0 ? 160 : 80;
+          return <line x1={x} y1={y + T} x2={x} y2={y + GAP * 2} />;
+        })}
+      </g>
+      <!-- сигнали, що біжать між рівнями -->
+      <circle class="ts__pulse ts__pulse--a" cx="-138.6" cy="0" r="3.5" />
+      <circle class="ts__pulse ts__pulse--b" cx="138.6" cy="0" r="3.5" />
+
+      {[2, 1, 0].map((i) => (
+        <g class:list={['ts__plate', `ts__plate--${i}`, { 'is-active': i === 0 }]} style={`--y:${i * GAP}px`} data-ts-plate={i}>
+          <g class="ts__lift">
+            <path class="ts__side ts__side--l" d={sideL} />
+            <path class="ts__side ts__side--r" d={sideR} />
+            <path class="ts__top" d={top} />
+            <g transform={ISO} class="ts__glyph">
+              {i === 0 && (
+                <g>
+                  <rect x="48" y="52" width="104" height="96" rx="2" />
+                  <path d="M48 70h104" />
+                  <circle cx="58" cy="61" r="2.5" /><circle cx="67" cy="61" r="2.5" />
+                  <path class="ts__spark" d="M60 128l18-16 14 9 20-24 16 10 14-12" />
+                  <path d="M60 90h34M60 100h22" />
+                </g>
+              )}
+              {i === 1 && (
+                <g>
+                  <rect x="70" y="70" width="60" height="60" rx="3" />
+                  <rect x="86" y="86" width="28" height="28" class="ts__core" />
+                  <path d="M80 70V54M100 70V54M120 70V54M80 130v16M100 130v16M120 130v16M70 80H54M70 100H54M70 120H54M130 80h16M130 100h16M130 120h16" />
+                </g>
+              )}
+              {i === 2 && (
+                <g>
+                  <rect x="40" y="60" width="44" height="80" />
+                  <path d="M50 70h24M50 82h24M50 94h24M50 106h24M50 118h24M50 130h24" />
+                  <circle cx="122" cy="100" r="12" />
+                  <path d="M122 100 160 72" class="ts__arm" />
+                  <rect x="150" y="122" width="34" height="30" />
+                </g>
+              )}
+            </g>
+            <text class="ts__code" x="-112" y="76">{codes[i]}</text>
+          </g>
+        </g>
+      ))}
+    </svg>
+  </figure>
+
+  <ol class="ts__list">
+    {layers.map((l, i) => (
+      <li class:list={['ts__item', { 'is-active': i === 0 }]} tabindex="0" data-ts-item={i} data-reveal style={`--d:${i}`}>
+        <span class="ts__item-code mono">{codes[i]}</span>
+        <div>
+          <h3 class="ts__item-title">{l.title}</h3>
+          <p class="ts__item-text">{l.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .ts { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  @media (min-width: 960px) { .ts { grid-template-columns: 1fr 1fr; } }
+  .ts__art { margin: 0; max-width: 520px; width: 100%; justify-self: center; }
+  .ts__art svg { width: 100%; height: auto; overflow: visible; }
+
+  .ts__plate { transform: translateY(var(--y)); transition: opacity 0.4s var(--ease); }
+  .ts__lift { transition: transform 0.5s var(--ease); }
+  .ts__top { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+  .ts__side { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+  .ts__glyph { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ts__code { font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; }
+
+  /* L3 — темна, L2 — синя, L1 — світла (як і раніше) */
+  .ts__plate--0 .ts__top { fill: var(--ink); }
+  .ts__plate--0 .ts__side--l { fill: color-mix(in oklab, var(--ink) 80%, var(--bg)); }
+  .ts__plate--0 .ts__side--r { fill: color-mix(in oklab, var(--ink) 65%, var(--bg)); }
+  .ts__plate--0 .ts__glyph { stroke: var(--on-ink); }
+  .ts__plate--0 .ts__spark { stroke: var(--signal); }
+  .ts__plate--0 .ts__code { fill: var(--on-ink); }
+  .ts__plate--1 .ts__top { fill: var(--accent-fill); stroke: var(--accent-fill); }
+  .ts__plate--1 .ts__side--l { fill: color-mix(in oklab, var(--accent-fill) 78%, #000); stroke: var(--accent-fill); }
+  .ts__plate--1 .ts__side--r { fill: color-mix(in oklab, var(--accent-fill) 60%, #000); stroke: var(--accent-fill); }
+  .ts__plate--1 .ts__glyph { stroke: #fff; }
+  .ts__plate--1 .ts__core { fill: rgb(255 255 255 / 0.22); }
+  .ts__plate--1 .ts__code { fill: #fff; }
+  .ts__plate--2 .ts__top { fill: var(--surface); }
+  .ts__plate--2 .ts__side--l { fill: var(--bg-2); }
+  .ts__plate--2 .ts__side--r { fill: color-mix(in oklab, var(--bg-2) 80%, var(--ink)); }
+  .ts__plate--2 .ts__glyph { stroke: var(--ink); }
+  .ts__plate--2 .ts__arm { stroke: var(--accent); stroke-width: 3; }
+  .ts__plate--2 .ts__code { fill: var(--ink); }
+
+  .ts__links line { stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 4 5; }
+  .ts__pulse { fill: var(--accent); opacity: 0; }
+
+  /* Активний рівень піднімається, інші — приглушені */
+  .ts__glyph, .ts__code { transition: opacity 0.4s var(--ease); }
+  .ts.has-focus .ts__plate:not(.is-active) :is(.ts__glyph, .ts__code) { opacity: 0.3; }
+  .ts__plate.is-active .ts__lift { transform: translateY(-20px); }
+
+  /* сигнали між рівнями: знизу вгору й згори вниз */
+  .ts.is-visible .ts__pulse--a { animation: ts-up 3.2s ease-in-out infinite; }
+  .ts.is-visible .ts__pulse--b { animation: ts-down 3.2s ease-in-out 1.6s infinite; }
+  @keyframes ts-up {
+    0% { transform: translateY(320px); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(80px); opacity: 0; }
+  }
+  @keyframes ts-down {
+    0% { transform: translateY(80px); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(320px); opacity: 0; }
+  }
+
+  .ts__list { display: grid; border-top: 1px solid var(--line); }
+  .ts__item {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 16px;
+    padding: 22px 16px 22px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: default;
+    position: relative;
+    outline-offset: 4px;
+  }
+  .ts__item::before {
+    content: '';
+    position: absolute;
+    left: -1px; top: -1px; bottom: -1px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.35s var(--ease);
+  }
+  .ts__item.is-active::before { transform: none; }
+  .ts__item-code { font-size: 13px; font-weight: 600; padding-left: 14px; padding-top: 3px; color: var(--muted); transition: color 0.3s; }
+  .ts__item.is-active .ts__item-code { color: var(--accent); }
+  .ts__item-title { font-size: var(--fs-lg); letter-spacing: -0.015em; }
+  .ts__item-text { margin-top: 6px; color: var(--text-soft); font-size: var(--fs-card); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ts]').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-ts-item]')];
+    const plates = [...root.querySelectorAll<SVGGElement>('[data-ts-plate]')];
+    const set = (i: number, focus: boolean) => {
+      items.forEach((it) => it.classList.toggle('is-active', Number(it.dataset.tsItem) === i));
+      plates.forEach((p) => p.classList.toggle('is-active', Number(p.dataset.tsPlate) === i));
+      root.classList.toggle('has-focus', focus);
+    };
+    items.forEach((it) => {
+      const i = Number(it.dataset.tsItem);
+      it.addEventListener('pointerenter', () => set(i, true));
+      it.addEventListener('focus', () => set(i, true));
+    });
+    root.querySelector('.ts__list')?.addEventListener('pointerleave', () => root.classList.remove('has-focus'));
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) root.classList.remove('has-focus'); });
+    // без наведення — рівні по черзі піднімаються самі
+    let k = 0;
+    let timer = 0;
+    const cycle = () => {
+      if (!root.classList.contains('has-focus')) { k = (k + 1) % 3; set(k, false); }
+      timer = window.setTimeout(cycle, 3000);
+    };
+    new IntersectionObserver(([e]) => {
+      root.classList.toggle('is-visible', e.isIntersecting);
+      clearTimeout(timer);
+      if (e.isIntersecting && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = window.setTimeout(cycle, 3000);
+    }, { threshold: 0.3 }).observe(root);
+  });
+</script>

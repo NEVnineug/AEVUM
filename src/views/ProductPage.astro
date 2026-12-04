@@ -5,6 +5,7 @@ import SectionHead from '../components/SectionHead.astro';
 import StageTicker from '../components/StageTicker.astro';
 import SystemExplorer from '../components/SystemExplorer.astro';
 import ProcessDiagram from '../components/ProcessDiagram.astro';
+import ComponentMap from '../components/ComponentMap.astro';
 import RoiCalculator from '../components/RoiCalculator.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
@@ -56,7 +57,7 @@ const quick = [
   </section>
 
   <!-- ============ OVERVIEW ============ -->
-  <section class="section">
+  <section class="section section--white">
     <div class="container">
       <SectionHead index={p.overview.index} label={p.overview.label} title={p.overview.title} />
       <div class="overview">
@@ -71,7 +72,7 @@ const quick = [
   </section>
 
   <!-- ============ EXPLORER ============ -->
-  <section class="section section--white">
+  <section class="section">
     <div class="container">
       <SectionHead index={p.explorer.index} label={p.explorer.label} title={p.explorer.title} lead={p.explorer.lead} />
       <SystemExplorer lang={lang} />
@@ -79,7 +80,7 @@ const quick = [
   </section>
 
   <!-- ============ PRINCIPLE ============ -->
-  <section class="section" id="principle">
+  <section class="section section--white" id="principle">
     <div class="container">
       <SectionHead index={p.principle.index} label={p.principle.label} title={p.principle.title} />
       <ProcessDiagram lang={lang} />
@@ -87,27 +88,10 @@ const quick = [
   </section>
 
   <!-- ============ ARCHITECTURE ============ -->
-  <section class="section section--alt">
+  <section class="section">
     <div class="container">
-      <SectionHead index={p.architecture.index} label={p.architecture.label} title={p.architecture.title} lead={p.architecture.lead} art="modules" />
-      <div class="arch">
-        {p.architecture.groups.map((g, gi) => (
-          <div class="arch__group" data-reveal style={`--d:${gi}`}>
-            <h3 class="arch__title"><span class="mono">{String.fromCharCode(65 + gi)}</span>{g.title}</h3>
-            <ul class="arch__list">
-              {g.items.map((it, i) => (
-                <li>
-                  <span class="arch__code mono">{String.fromCharCode(65 + gi)}{i + 1}</span>
-                  <div>
-                    <p class="arch__name">{it.title}</p>
-                    <p class="arch__desc">{it.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <SectionHead index={p.architecture.index} label={p.architecture.label} title={p.architecture.title} lead={p.architecture.lead} />
+      <ComponentMap lang={lang} />
     </div>
   </section>
 
@@ -146,8 +130,8 @@ const quick = [
   <!-- ============ INTEGRATION ============ -->
   <section class="section">
     <div class="container">
-      <SectionHead index={p.integration.index} label={p.integration.label} title={p.integration.title} art="link" />
-      <div class="cells cells--4 cells--hover">
+      <SectionHead index={p.integration.index} label={p.integration.label} title={p.integration.title} />
+      <div class="cells cells--4 cells--hover swipe">
         {p.integration.items.map((it, i) => (
           <article class="cell integ" data-reveal style={`--d:${i}`}>
             <Icon name={it.icon} class="cell__icon" size={40} />
@@ -160,9 +144,9 @@ const quick = [
   </section>
 
   <!-- ============ CALCULATOR ============ -->
-  <section class="section section--alt" id="calculator">
+  <section class="section section--white" id="calculator">
     <div class="container">
-      <SectionHead index={p.calculator.index} label={p.calculator.label} title={p.calculator.title} lead={p.calculator.lead} art="gauge" />
+      <SectionHead index={p.calculator.index} label={p.calculator.label} title={p.calculator.title} lead={p.calculator.lead} />
       <div data-reveal><RoiCalculator lang={lang} /></div>
     </div>
   </section>
@@ -171,7 +155,7 @@ const quick = [
   <section class="section">
     <div class="container">
       <SectionHead index={p.future.index} label={p.future.label} title={p.future.title} />
-      <div class="cells cells--4">
+      <div class="cells cells--4 swipe">
         {p.future.items.map((it, i) => (
           <article class="cell" data-reveal style={`--d:${i}`}>
             <span class="status status--future">{t.common.status.future}</span>
@@ -186,7 +170,7 @@ const quick = [
   <!-- ============ FAQ ============ -->
   <section class="section section--white">
     <div class="container">
-      <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} art="magnifier" />
+      <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} />
       <div><div class="faq">
         {p.faq.items.map((f, i) => (
           <details class="faq__item" data-reveal open={i === 0}>
@@ -227,17 +211,6 @@ const quick = [
   .overview__img { margin: 0; }
   .overview__img :global(img) { width: 100%; height: auto; aspect-ratio: 370 / 420; object-fit: cover; }
 
-  /* ARCHITECTURE */
-  .arch { display: grid; gap: 24px; }
-  @media (min-width: 900px) { .arch { grid-template-columns: repeat(3, 1fr); } }
-  .arch__group { background: var(--surface); border: 1px solid var(--line); padding: 28px; }
-  .arch__title { display: flex; align-items: center; gap: 14px; font-size: var(--fs-lg); padding-bottom: 20px; border-bottom: 1px solid var(--ink); }
-  .arch__title .mono { font-size: 13px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); font-weight: 500; }
-  .arch__list li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding-block: 16px; border-bottom: 1px dashed var(--line-strong); }
-  .arch__list li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .arch__code { font-size: 12px; color: var(--accent); padding-top: 2px; }
-  .arch__name { font-weight: 600; font-size: var(--fs-sm); }
-  .arch__desc { color: var(--muted); font-size: var(--fs-sm); margin-top: 2px; }
 
   /* SPECS */
   .specs { display: grid; gap: 40px; align-items: start; }
@@ -281,5 +254,5 @@ const quick = [
   .faq__icon::before, .faq__icon::after { content: ''; position: absolute; left: 0; right: 0; top: 7.25px; height: 1.5px; background: currentColor; transition: transform 0.3s var(--ease); }
   .faq__icon::after { transform: rotate(90deg); }
   .faq__item[open] .faq__icon::after { transform: rotate(0); }
-  .faq__item p { padding: 0 48px 24px 0; color: var(--muted); max-width: 72ch; }
+  .faq__item p { padding: 0 48px 24px 0; color: var(--text-soft); max-width: 72ch; }
 </style>

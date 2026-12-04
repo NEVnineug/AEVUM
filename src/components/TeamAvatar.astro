@@ -1,0 +1,84 @@
+---
+/**
+ * Стилізований портрет-заглушка (силует без рис обличчя) у стилі креслень сайту —
+ * доки немає справжнього фото. Вигляд задається полем avatar у src/data/team.ts.
+ */
+import type { Avatar } from '../data/team';
+interface Props { avatar?: Avatar; index: number }
+const { avatar, index } = Astro.props;
+const a: Required<Avatar> = {
+  hair: avatar?.hair ?? (['short', 'long', 'crop', 'bun'] as const)[index % 4],
+  glasses: avatar?.glasses ?? index % 2 === 0,
+  outfit: avatar?.outfit ?? (['blazer', 'sweater', 'shirt', 'hoodie'] as const)[index % 4],
+  motif: avatar?.motif ?? (['chart', 'layers', 'arm', 'code'] as const)[index % 4],
+};
+---
+<svg class:list={['av', `av--${a.outfit}`]} viewBox="0 0 200 250" aria-hidden="true">
+  <!-- символ напряму роботи -->
+  <g class="av__motif">
+    {a.motif === 'chart' && <path d="M118 70l18-16 14 10 22-26M118 82h56M118 82V30" />}
+    {a.motif === 'layers' && <path d="M146 30l28 14-28 14-28-14zM118 56l28 14 28-14M118 68l28 14 28-14" />}
+    {a.motif === 'arm' && <path d="M124 82h28M138 82V60l20-18 16 8M158 42a5 5 0 1 0 .1 0M138 60a5 5 0 1 0 .1 0M174 50v10h-8" />}
+    {a.motif === 'code' && <path d="M132 40l-12 14 12 14M160 40l12 14-12 14M151 36l-10 36" />}
+  </g>
+
+  <!-- довге волосся — позаду голови -->
+  {a.hair === 'long' && <path class="av__hair" d="M64 124C58 84 78 70 100 70s44 14 36 54l6 66c-10 8-26 8-36 2H94c-10 6-26 6-36-2z" />}
+
+  <!-- тулуб -->
+  <path class="av__body" d="M28 250c3-44 26-64 72-66 46 2 69 22 72 66z" />
+  {a.outfit === 'blazer' && (
+    <g>
+      <path class="av__line av__fill-2" d="M82 186l18 40 18-40c-6-2-12-2-18-2s-12 0-18 2z" />
+      <path class="av__line" d="M82 186l18 40 18-40M70 194l22 56M130 194l-22 56M100 226v24" />
+    </g>
+  )}
+  {a.outfit === 'sweater' && <path class="av__line" d="M84 186c4 12 28 12 32 0M44 250c2-18 8-30 16-38M156 250c-2-18-8-30-16-38" />}
+  {a.outfit === 'shirt' && <path class="av__line" d="M88 184l12 16 12-16M100 200v50M100 214h0M100 230h0M58 214c4 10 6 22 6 36M142 214c-4 10-6 22-6 36" />}
+  {a.outfit === 'hoodie' && <path class="av__line" d="M74 190c10 18 42 18 52 0M92 204v22M108 204v22M60 250v-14h80v14" />}
+
+  <!-- шия й голова -->
+  <path class="av__skin" d="M88 150h24v34c-8 6-16 6-24 0z" />
+  <ellipse class="av__skin" cx="65" cy="124" rx="6" ry="9" />
+  <ellipse class="av__skin" cx="135" cy="124" rx="6" ry="9" />
+  <ellipse class="av__skin" cx="100" cy="118" rx="34" ry="42" />
+
+  <!-- зачіска -->
+  {a.hair === 'short' && <path class="av__hair" d="M67 118c-4-32 12-46 34-46 24 0 38 16 33 46-3-12-8-20-14-24-12 8-30 10-44 6-4 4-7 10-9 18z" />}
+  {a.hair === 'crop' && <path class="av__hair" d="M67 110c0-24 14-36 33-36 20 0 33 10 33 34-8-8-20-12-40-12-10 0-20 4-26 14z" />}
+  {a.hair === 'long' && <path class="av__hair" d="M66 118c-2-30 14-46 34-46 22 0 38 16 34 46-6-18-24-28-46-24-10 4-18 12-22 24z" />}
+  {a.hair === 'bun' && (
+    <g>
+      <circle class="av__hair" cx="100" cy="68" r="14" />
+      <path class="av__hair" d="M66 118c-2-30 14-44 34-44 22 0 38 14 34 44-8-14-20-22-34-22s-26 8-34 22z" />
+    </g>
+  )}
+
+  {a.glasses && <path class="av__glasses" d="M74 120h20v12H74zM106 120h20v12h-20zM94 124h12M74 122l-8-2M126 122l8-2" />}
+
+  <!-- позначки креслення -->
+  <path class="av__mark" d="M12 12h10M12 12v10M188 238h-10M188 238v-10" />
+</svg>
+
+<style>
+  /* палітра фігур однакова в обох темах */
+  .av {
+    --av-ink: #17191d;
+    --av-skin: #eeece6;
+    --av-light: #e4e3dd;
+    position: absolute; inset: 0; width: 100%; height: 100%;
+  }
+  .av :is(path, ellipse, circle) { stroke-linejoin: round; stroke-linecap: round; }
+  .av__motif { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.35; transition: opacity 0.4s var(--ease), transform 0.6s var(--ease); transform-box: view-box; transform-origin: 146px 56px; }
+  .av__body { fill: var(--av-ink); stroke: var(--av-edge, var(--av-ink)); stroke-width: 1.5; }
+  .av--sweater .av__body { fill: var(--accent-fill); stroke: var(--accent-fill); }
+  .av--hoodie .av__body { fill: var(--av-light); stroke: var(--av-ink); }
+  .av--shirt .av__body { fill: #fff; stroke: var(--av-ink); }
+  .av__line { fill: none; stroke: #fff; stroke-width: 1.5; opacity: 0.7; }
+  .av--hoodie .av__line, .av--shirt .av__line { stroke: var(--av-ink); opacity: 0.6; }
+  .av__fill-2 { fill: #fff; opacity: 1; }
+  .av__skin { fill: var(--av-skin); stroke: var(--av-ink); stroke-width: 1.5; }
+  .av__hair { fill: var(--av-ink); stroke: var(--av-edge, var(--av-ink)); stroke-width: 1.5; }
+  .av__glasses { fill: none; stroke: var(--accent-fill); stroke-width: 2; }
+  .av__mark { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+</style>

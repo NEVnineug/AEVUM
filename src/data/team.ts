@@ -9,18 +9,28 @@
  *   ...
  *   photo: ivanka,
  *
- * Поки photo не задано — показується монограма з ініціалів.
+ * Поки photo не задано — показується стилізований портрет-силует.
+ * Його вигляд можна змінити полем avatar (зачіска, окуляри, одяг, символ ролі).
  * Поле placeholder: true позначає картку-заготовку (на сайті вона
  * виглядає як звичайна картка) — приберіть його, коли заповните дані.
  */
 import type { ImageMetadata } from 'astro';
 import type { Locale } from '../i18n';
 
+export interface Avatar {
+  hair?: 'short' | 'long' | 'crop' | 'bun';
+  glasses?: boolean;
+  outfit?: 'blazer' | 'sweater' | 'shirt' | 'hoodie';
+  /** символ напряму роботи на фоні */
+  motif?: 'chart' | 'layers' | 'arm' | 'code';
+}
+
 export interface TeamMember {
   name: Record<Locale, string>;
   role: Record<Locale, string>;
   bio: Record<Locale, string>;
   photo?: ImageMetadata;
+  avatar?: Avatar;
   linkedin?: string;
   email?: string;
   placeholder?: boolean;
@@ -36,6 +46,7 @@ export const team: TeamMember[] = [
       en: 'Strategy, business development and partnerships with manufacturers.',
     },
     linkedin: '',
+    avatar: { hair: 'short', glasses: false, outfit: 'blazer', motif: 'chart' },
   },
   {
     placeholder: true,
@@ -46,6 +57,7 @@ export const team: TeamMember[] = [
       en: 'Product development, communication with manufacturers and partners.',
     },
     linkedin: '',
+    avatar: { hair: 'long', glasses: false, outfit: 'sweater', motif: 'layers' },
   },
   {
     placeholder: true,
@@ -56,6 +68,7 @@ export const team: TeamMember[] = [
       en: 'Mechanics, kinematics and design of the robotic system.',
     },
     linkedin: '',
+    avatar: { hair: 'crop', glasses: true, outfit: 'hoodie', motif: 'arm' },
   },
   {
     placeholder: true,
@@ -66,5 +79,6 @@ export const team: TeamMember[] = [
       en: 'Electronics, control systems, machine vision and software.',
     },
     linkedin: '',
+    avatar: { hair: 'short', glasses: true, outfit: 'shirt', motif: 'code' },
   },
 ];

@@ -76,7 +76,7 @@ const n = t.roadmap.length;
   .roadmap__body { display: grid; gap: 8px; }
   .roadmap__title { font-size: var(--fs-md); letter-spacing: -0.01em; display: flex; gap: 12px; align-items: baseline; }
   .roadmap__num { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); font-weight: 500; }
-  .roadmap__text { color: var(--muted); font-size: var(--fs-sm); max-width: 56ch; }
+  .roadmap__text { color: var(--text-soft); font-size: var(--fs-sm); max-width: 56ch; }
   .roadmap__more { display: grid; grid-template-rows: 1fr; }
   .roadmap__more > p { min-height: 0; overflow: hidden; }
 
@@ -127,12 +127,12 @@ const n = t.roadmap.length;
     /* Сцена: портал (балка + стійки), піддони під кожним етапом, візок із телескопічною віссю,
        вакуумний захват і коробка. Положення задає скрипт через --pos/--z (візок) і --bpos/--bz (коробка). */
     .rig {
-      --lift: 72px;
+      --lift: 32px; /* = висота − 108px: захват торкається верху коробки на піддоні */
       --col: calc(100% / var(--n));
       display: block;
       position: relative;
-      height: 180px;
-      margin-bottom: 28px;
+      height: 140px;
+      margin-bottom: 24px;
       color: var(--ink);
       --pos: 0; --z: 0; --bpos: 0; --bz: 1;
     }
