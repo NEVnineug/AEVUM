@@ -1,0 +1,225 @@
+---
+/**
+ * Сторінка «Кар'єра». Тексти — у src/i18n/pages/careers.*.ts, вакансії — у src/data/careers.ts.
+ * Відгук надсилається листом на site.contacts.careersEmail (або загальний email).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { roles } from '../data/careers';
+import { getDict, localizePath, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const p = t.careers;
+const L = (path: string) => localizePath(path, lang);
+const mail = site.contacts.careersEmail || site.contacts.email;
+const mailto = (subject: string) => `mailto:${mail}?subject=${encodeURIComponent(subject)}`;
+const list = roles.filter((r) => !r.hidden);
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const [privBefore, privAfter] = p.open.privacy.split('{link}');
+---
+<BaseLayout lang={lang} path="/careers" title={p.seo.title} description={p.seo.description}>
+  <section class="page-hero">
+    <div class="container chero">
+      <div>
+        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+        <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+        <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+        <div class="btn-row chero__actions" data-reveal style="--d:3">
+          <a class="btn btn--accent" href="#roles">{p.hero.roles}<Icon name="arrow-down" /></a>
+          <a class="btn btn--ghost" href={mailto(p.open.subject)}><Icon name="mail" />{p.hero.cv}</a>
+        </div>
+      </div>
+      <dl class="chero__facts mono" data-reveal style="--d:2">
+        {p.hero.stats.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={p.why.index} label={p.why.label} title={p.why.title} />
+      <div class="cells cells--4 cells--hover swipe">
+        {p.why.items.map((b, i) => (
+          <article class="cell" data-reveal style={`--d:${i}`}>
+            <Icon name={b.icon} class="cell__icon" size={40} />
+            <h3 class="cell__title">{b.title}</h3>
+            <p class="cell__text">{b.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="section" id="roles">
+    <div class="container">
+      <SectionHead index={p.roles.index} label={p.roles.label} title={p.roles.title} />
+      <div class="roles">
+        {list.map((r, i) => (
+          <details class:list={['role', `role--${r.status}`]} data-reveal open={i === 0} id={`role-${r.id}`}>
+            <summary class="role__head">
+              <span class="role__meta">
+                <span class="role__area mono">{num(i)} · {r.area[lang]}</span>
+                <span class:list={['status', r.status === 'open' ? 'status--next' : 'status--planned']}>{p.roles.status[r.status]}</span>
+              </span>
+              <span class="role__title">{r.title[lang]}</span>
+              <span class="role__format">{r.format[lang]}</span>
+              <span class="faq__icon role__icon" aria-hidden="true"></span>
+            </summary>
+            <div class="role__body">
+              <p class="role__summary">{r.summary[lang]}</p>
+              <div class="role__cols">
+                <div>
+                  <h3 class="role__h mono">{p.roles.tasks}</h3>
+                  <ul class="role__list">{r.tasks[lang].map((x) => <li>{x}</li>)}</ul>
+                </div>
+                <div>
+                  <h3 class="role__h mono">{p.roles.must}</h3>
+                  <ul class="role__list">{r.must[lang].map((x) => <li>{x}</li>)}</ul>
+                </div>
+                {r.plus[lang].length > 0 && (
+                  <div>
+                    <h3 class="role__h mono">{p.roles.plus}</h3>
+                    <ul class="role__list role__list--plus">{r.plus[lang].map((x) => <li>{x}</li>)}</ul>
+                  </div>
+                )}
+              </div>
+              <a
+                class:list={['btn', r.status === 'open' ? 'btn--accent' : 'btn--ghost', 'role__apply']}
+                href={mailto(`${p.roles.subject}: ${r.title[lang]}`)}
+              >
+                <Icon name="mail" />{r.status === 'open' ? p.roles.apply : p.roles.soon}
+              </a>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFER -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={p.offer.index} label={p.offer.label} title={p.offer.title} />
+      <ul class="offer">
+        {p.offer.items.map((it, i) => (
+          <li class="offer__item" data-reveal style={`--d:${i % 3}`}>
+            <span class="offer__check" aria-hidden="true"><Icon name="check" size={18} /></span>
+            <span>{it}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.process.index} label={p.process.label} title={p.process.title} />
+      <ol class="hire">
+        {p.process.steps.map((s, i) => (
+          <li class="hire__step" data-reveal style={`--d:${i}`}>
+            <span class="hire__num mono">{num(i)}</span>
+            <h3 class="hire__title">{s.title}</h3>
+            <p class="hire__text">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="hire__note mono" data-reveal>{p.process.note}</p>
+    </div>
+  </section>
+
+  <!-- OPEN APPLICATION -->
+  <section class="section section--dark">
+    <div class="container open">
+      <div>
+        <h2 class="open__title" data-reveal>{p.open.title}</h2>
+        <p class="open__text" data-reveal style="--d:1">{p.open.text}</p>
+      </div>
+      <div class="open__side" data-reveal style="--d:2">
+        <a class="btn btn--accent" href={mailto(p.open.subject)}><Icon name="mail" />{p.open.cta}</a>
+        <a class="open__mail mono" href={mailto(p.open.subject)}>{mail}</a>
+        <p class="open__privacy">
+          {privBefore}<a href={L('/privacy') + '#candidates'}>{p.open.privacyLink}</a>{privAfter}
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .chero { display: grid; gap: 48px; align-items: end; }
+  @media (min-width: 1100px) { .chero { grid-template-columns: 8fr 4fr; } }
+  .chero__actions { margin-top: 36px; }
+  .chero__facts { display: grid; border-top: 1px solid var(--line-strong); font-size: 12px; }
+  .chero__facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .chero__facts dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; flex: none; }
+  .chero__facts dd { text-align: right; }
+
+  /* Вакансії */
+  .roles { border-top: 1px solid var(--ink); }
+  .role { border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 16px); }
+  .role__head {
+    list-style: none;
+    position: relative;
+    display: grid;
+    gap: 8px 32px;
+    padding: 26px 40px 26px 0;
+    cursor: pointer;
+  }
+  .role__head::-webkit-details-marker { display: none; }
+  @media (min-width: 900px) {
+    .role__head { grid-template-columns: 3fr 5fr 4fr; align-items: center; }
+  }
+  .role__meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .role__area { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .role__title { font-size: var(--fs-lg); font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; transition: color 0.2s var(--ease); }
+  .role__head:hover .role__title { color: var(--accent); }
+  .role__format { color: var(--text-soft); font-size: 14.5px; }
+  .role__icon { position: absolute; right: 4px; top: 50%; margin-top: -8px; }
+  .role[open] .faq__icon::after { transform: rotate(0); }
+  .role--soon .role__title { color: var(--text-soft); }
+  .role__body { display: grid; gap: 24px; padding: 0 0 32px; }
+  .role__summary { font-size: var(--fs-md); line-height: 1.5; max-width: 64ch; color: var(--ink); }
+  .role__cols { display: grid; gap: 24px 40px; }
+  @media (min-width: 800px) { .role__cols { grid-template-columns: repeat(3, 1fr); } }
+  .role__h { font-size: 11.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .role__list { display: grid; gap: 8px; margin-top: 12px; }
+  .role__list li { position: relative; padding-left: 20px; color: var(--text-soft); font-size: var(--fs-card); line-height: 1.5; }
+  .role__list li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1.5px; background: var(--ink); }
+  .role__list--plus li::before { content: '+'; width: auto; height: auto; background: none; top: 0; color: var(--accent); font-family: var(--font-mono); }
+  .role__apply { justify-self: start; }
+
+  /* Що пропонуємо */
+  .offer { display: grid; border-top: 1px solid var(--ink); }
+  @media (min-width: 700px) { .offer { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
+  @media (min-width: 1100px) { .offer { grid-template-columns: repeat(3, 1fr); } }
+  .offer__item { display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-card); line-height: 1.5; color: var(--ink); }
+  .offer__check { width: 28px; height: 28px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+
+  /* Відбір */
+  .hire { display: grid; gap: 0; }
+  @media (min-width: 700px) { .hire { grid-template-columns: repeat(2, 1fr); column-gap: 40px; } }
+  @media (min-width: 1100px) { .hire { grid-template-columns: repeat(5, 1fr); column-gap: 28px; } }
+  .hire__step { position: relative; padding: 24px 0 28px; border-top: 1px solid var(--line-strong); }
+  .hire__step::before { content: ''; position: absolute; left: 0; top: -1px; width: 40px; height: 2px; background: var(--accent); }
+  .hire__num { font-size: 12px; color: var(--accent); letter-spacing: 0.1em; }
+  .hire__title { margin-top: 12px; font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; }
+  .hire__text { margin-top: 8px; color: var(--text-soft); font-size: var(--fs-card); line-height: 1.55; }
+  .hire__note { margin-top: 28px; font-size: 12.5px; color: var(--muted); letter-spacing: 0.04em; }
+
+  /* Ініціативний відгук */
+  .open { display: grid; gap: 40px; align-items: end; }
+  @media (min-width: 1000px) { .open { grid-template-columns: 7fr 5fr; gap: 64px; } }
+  .open__title { font-size: var(--fs-2xl); color: #fff; max-width: 20ch; }
+  .open__text { margin-top: 20px; color: #b3b8bf; font-size: var(--fs-md); line-height: 1.55; max-width: 58ch; }
+  .open__side { display: grid; gap: 16px; justify-items: start; }
+  .open__mail { font-size: 13px; color: #d5d8dc; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .open__privacy { font-size: 13px; color: #9aa0a8; line-height: 1.55; max-width: 48ch; }
+  .open__privacy a { color: #d5d8dc; text-decoration: underline; text-underline-offset: 3px; }
+</style>

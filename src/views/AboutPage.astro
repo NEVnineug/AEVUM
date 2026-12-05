@@ -119,7 +119,7 @@ const L = (path: string) => localizePath(path, lang);
             <span class="cell__num">{String.fromCharCode(65 + i)}</span>
             <h3 class="partner__title">{it.title}</h3>
             <p class="cell__text">{it.text}</p>
-            <a class="link-arrow partner__cta" href={L('/contact') + `?type=${it.type}#form`}>{it.cta}<Icon name="arrow" /></a>
+            <a class="link-arrow partner__cta" href={it.type === 'pilot' ? L('/pilot') : L('/contact') + `?type=${it.type}#form`}>{it.cta}<Icon name="arrow" /></a>
           </article>
         ))}
       </div>

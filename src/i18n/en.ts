@@ -3,6 +3,10 @@
  * Must keep the same shape as uk.ts (enforced by the Dict type).
  */
 import type { Dict } from './index';
+import pilot from './pages/pilot.en';
+import careers from './pages/careers.en';
+import privacy from './pages/privacy.en';
+
 
 const en: Dict = {
   meta: {
@@ -17,6 +21,8 @@ const en: Dict = {
     technology: 'Technology',
     about: 'Company',
     contact: 'Contact',
+    pilot: 'Pilot program',
+    careers: 'Careers',
     menu: 'Menu',
     close: 'Close',
     demo: 'Request a demo',
@@ -38,6 +44,7 @@ const en: Dict = {
       '/product': 'How the system works, what it is made of and what it gives a plant.',
       '/technology': 'Robotics, automation, control and software.',
       '/about': 'Mission, approach, team and company milestones.',
+      '/pilot': 'Pilot program terms, plant requirements and partnership formats.',
       '/contact': 'A demo, a commercial proposal or a pilot partnership.',
     },
   },
@@ -487,7 +494,7 @@ const en: Dict = {
       lead: 'Engineers and entrepreneurs combining robotics, software and an understanding of furniture production.',
       joinTitle: 'Join the team',
       joinText: 'We are looking for engineers who want to build robots for real production.',
-      joinCta: 'Write to us',
+      joinCta: 'Open positions',
     },
     roadmapSection: {
       index: '04',
@@ -677,23 +684,9 @@ const en: Dict = {
   },
 
   /* ------------------------------------------------------------------ */
-  privacy: {
-    seo: {
-      title: 'Privacy policy | AEVUM',
-      description: 'How AEVUM collects, uses and protects the personal data of website visitors.',
-    },
-    title: 'Privacy policy',
-    updated: 'Updated: December 2026',
-    sections: [
-      { h: 'Who we are', p: ['This website is operated by AEVUM ([legal entity name, registration number, address]; “we”). We are the controller of the personal data you provide through this website. For any questions about data processing, contact us at {email}.'] },
-      { h: 'What data we collect', p: ['Data you voluntarily provide in the request form: name, company, job title, country, email, phone, number of machines and message text. The site language and the address of the page the request was sent from may also be submitted automatically.', 'When you visit the website, the hosting provider may automatically record technical data (IP address, browser type, time of request) in server logs to keep the site running and secure.', 'If you consent to analytics cookies — website usage data (pages viewed, referral sources, device type, approximate location) via Google Analytics. This data is linked to a pseudonymous cookie identifier and is not used to identify you.'] },
-      { h: 'Purpose and legal basis', p: ['We process data to respond to your request, prepare a proposal or arrange a demo (legal basis: steps taken at your request prior to entering into a contract, and your consent).', 'Analytics data is used to improve the website, only with your consent.'] },
-      { h: 'Data sharing', p: ['We do not sell personal data. Depending on the website configuration, your request is either submitted via a form-processing service (with a notification sent to a messenger) or prepared as an email in your own mail app and delivered to our corporate mailbox through your email provider.', 'Data may be processed by our technical providers (hosting, form processing, corporate email, a messenger used for request notifications, Google Analytics) solely for the purposes described above. Some providers (including Google) may process data outside Ukraine and the EU.'] },
-      { h: 'Retention', p: ['Request data is kept for as long as needed to communicate with you, but no longer than 3 years after the last contact, unless the law requires otherwise.'] },
-      { h: 'Your rights', p: ['You have the right to access, rectify or erase your data, restrict or object to processing, withdraw consent and lodge a complaint with a supervisory authority. To exercise these rights, write to {email}.'] },
-      { h: 'Cookies', p: ['The website stores two technical entries in your browser’s localStorage: aevum-consent (your analytics cookie choice) and aevum-theme (your light/dark theme choice). They contain no personal data and are not sent to any server.', 'Google Analytics cookies (_ga, _ga_*) are set only after your consent and are kept for up to 2 years. You can change your decision by clearing the site data in your browser; the consent banner will then appear again.'] },
-    ],
-  },
+  pilot,
+  careers,
+  privacy,
 
   notFound: {
     seo: { title: 'Page not found | AEVUM', description: 'Page not found.' },

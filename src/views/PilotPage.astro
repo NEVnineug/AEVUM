@@ -1,0 +1,243 @@
+---
+/**
+ * Сторінка «Пілотна програма». Тексти — у src/i18n/pages/pilot.*.ts.
+ * Самоперевірка працює лише в браузері й нічого не надсилає.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { getDict, localizePath, type Locale } from '../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getDict(lang);
+const p = t.pilot;
+const L = (path: string) => localizePath(path, lang);
+const applyHref = L('/contact') + '?type=pilot#form';
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+<BaseLayout lang={lang} path="/pilot" title={p.seo.title} description={p.seo.description}>
+  <section class="page-hero">
+    <div class="container phero">
+      <div>
+        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+        <h1 class="page-hero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+        <p class="page-hero__lead" data-reveal style="--d:2">{p.hero.lead}</p>
+        <div class="btn-row phero__actions" data-reveal style="--d:3">
+          <a class="btn btn--accent" href={applyHref}>{p.hero.apply}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="#terms">{p.hero.terms}</a>
+        </div>
+      </div>
+      <dl class="phero__facts mono" data-reveal style="--d:2">
+        {p.hero.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={p.benefits.index} label={p.benefits.label} title={p.benefits.title} />
+      <div class="cells cells--3 cells--hover swipe">
+        {p.benefits.items.map((b, i) => (
+          <article class="cell" data-reveal style={`--d:${i % 3}`}>
+            <Icon name={b.icon} class="cell__icon" size={40} />
+            <h3 class="cell__title">{b.title}</h3>
+            <p class="cell__text">{b.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.requirements.index} label={p.requirements.label} title={p.requirements.title} lead={p.requirements.lead} />
+      <ol class="reqs">
+        {p.requirements.items.map((r, i) => (
+          <li class="req" data-reveal style={`--d:${i % 2}`}>
+            <span class="req__num mono">{num(i)}</span>
+            <div>
+              <h3 class="req__title">{r.title}</h3>
+              <p class="req__text">{r.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section section--dark">
+    <div class="container">
+      <SectionHead index={p.process.index} label={p.process.label} title={p.process.title} />
+      <ol class="steps">
+        {p.process.steps.map((s, i) => (
+          <li class="step" data-reveal style={`--d:${i % 3}`}>
+            <span class="step__num mono">{num(i)}<span class="step__dot" aria-hidden="true"></span></span>
+            <h3 class="step__title">{s.title}</h3>
+            <p class="step__text">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- SELF-CHECK -->
+  <section class="section section--white" id="check">
+    <div class="container">
+      <SectionHead index={p.check.index} label={p.check.label} title={p.check.title} lead={p.check.lead} />
+      <div class="fit" data-fit>
+        <fieldset class="fit__list" data-reveal>
+          <legend class="sr-only">{p.check.title}</legend>
+          {p.check.items.map((it, i) => (
+            <label class="fit__item">
+              <input type="checkbox" name={`fit-${i}`} />
+              <span class="fit__box" aria-hidden="true"><Icon name="check" size={16} /></span>
+              <span class="fit__text">{it}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="fit__result" data-reveal style="--d:1">
+          <div class="fit__score">
+            <span class="fit__score-k mono">{p.check.score}</span>
+            <span class="fit__score-v mono"><b data-fit-n>0</b> / {p.check.items.length}</span>
+          </div>
+          <div class="fit__meter" aria-hidden="true">
+            {p.check.items.map(() => <span></span>)}
+          </div>
+          <p class="fit__msg" aria-live="polite" data-fit-msg data-msgs={JSON.stringify(p.check.results)}>{p.check.results.none}</p>
+          <a class="btn btn--accent fit__cta" href={applyHref}>{p.check.cta}<Icon name="arrow" /></a>
+          <p class="fit__note">{p.check.note}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERMS -->
+  <section class="section" id="terms">
+    <div class="container terms">
+      <SectionHead index={p.terms.index} label={p.terms.label} title={p.terms.title} />
+      <div class="faq">
+        {p.terms.items.map((f, i) => (
+          <details class="faq__item" data-reveal open={i === 0}>
+            <summary>
+              <span>{f.q}</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="section section--white" id="partners">
+    <div class="container">
+      <SectionHead index={p.partners.index} label={p.partners.label} title={p.partners.title} lead={p.partners.lead} />
+      <div class="cells cells--4 cells--hover swipe">
+        {p.partners.items.map((it, i) => (
+          <article class="cell partner" data-reveal style={`--d:${i}`}>
+            <Icon name={it.icon} class="cell__icon" size={40} />
+            <h3 class="cell__title">{it.title}</h3>
+            <p class="cell__text">{it.text}</p>
+            <a class="link-arrow partner__cta" href={L('/contact') + `?type=${it.type}#form`}>{it.cta}<Icon name="arrow" /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={p.cta.title} text={p.cta.text} type="pilot" primaryLabel={p.hero.apply} />
+</BaseLayout>
+
+<script>
+  function initFit() {
+    const root = document.querySelector<HTMLElement>('[data-fit]');
+    if (!root) return;
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const spans = [...root.querySelectorAll<HTMLElement>('.fit__meter span')];
+    const nEl = root.querySelector<HTMLElement>('[data-fit-n]')!;
+    const msgEl = root.querySelector<HTMLElement>('[data-fit-msg]')!;
+    const msgs = JSON.parse(msgEl.dataset.msgs || '{}') as Record<string, string>;
+    const update = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      const total = boxes.length;
+      const level = n === 0 ? 'none' : n <= total / 3 ? 'low' : n < total - 1 ? 'mid' : 'high';
+      nEl.textContent = String(n);
+      spans.forEach((sp, i) => sp.classList.toggle('is-on', i < n));
+      root.dataset.level = level;
+      if (msgEl.textContent !== msgs[level]) msgEl.textContent = msgs[level];
+    };
+    boxes.forEach((b) => b.addEventListener('change', update));
+    update();
+  }
+  initFit();
+</script>
+
+<style>
+  .phero { display: grid; gap: 48px; align-items: end; }
+  @media (min-width: 1100px) { .phero { grid-template-columns: 8fr 4fr; } }
+  .phero__actions { margin-top: 36px; }
+  .phero__facts { display: grid; border-top: 1px solid var(--line-strong); font-size: 12px; }
+  .phero__facts div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .phero__facts dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; flex: none; }
+  .phero__facts dd { text-align: right; }
+
+  /* Вимоги */
+  .reqs { display: grid; border-top: 1px solid var(--ink); }
+  @media (min-width: 800px) { .reqs { grid-template-columns: 1fr 1fr; column-gap: 64px; } }
+  .req { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .req__num { font-size: 12px; color: var(--accent); padding-top: 4px; }
+  .req__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+  .req__text { margin-top: 6px; color: var(--text-soft); font-size: var(--fs-card); line-height: 1.6; }
+
+  /* Етапи */
+  .steps { display: grid; gap: 0; counter-reset: s; }
+  @media (min-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); column-gap: 40px; } }
+  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(3, 1fr); column-gap: 48px; } }
+  .step { position: relative; padding: 26px 0 32px; border-top: 1px solid #3a3f47; }
+  .step__num { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #9aa0a8; letter-spacing: 0.1em; }
+  .step__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(56 97 255 / 0.18); }
+  .step::before { content: ''; position: absolute; left: 0; top: -1px; width: 48px; height: 2px; background: var(--accent); }
+  .step__title { margin-top: 16px; font-size: var(--fs-md); font-weight: 650; color: #fff; letter-spacing: -0.01em; }
+  .step__text { margin-top: 8px; color: #b3b8bf; font-size: var(--fs-card); line-height: 1.6; max-width: 40ch; }
+
+  /* Самоперевірка */
+  .fit { display: grid; gap: 32px; align-items: start; }
+  @media (min-width: 960px) { .fit { grid-template-columns: 7fr 5fr; gap: 56px; } }
+  .fit__list { border: 0; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--ink); min-width: 0; }
+  .fit__item { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 16px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background-color 0.2s var(--ease); }
+  .fit__item:hover { background: var(--bg); }
+  .fit__item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .fit__box { width: 26px; height: 26px; display: grid; place-items: center; border: 1.5px solid var(--line-strong); background: var(--surface); color: transparent; transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease); }
+  .fit__item input:checked + .fit__box { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+  .fit__item input:focus-visible + .fit__box { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fit__text { font-size: var(--fs-card); line-height: 1.45; color: var(--ink); }
+
+  .fit__result { border: 1px solid var(--line-strong); background: var(--bg); padding: clamp(22px, 3vw, 32px); display: grid; gap: 18px; }
+  @media (min-width: 960px) { .fit__result { position: sticky; top: calc(var(--header-h) + 24px); } }
+  .fit__score { display: flex; justify-content: space-between; align-items: baseline; }
+  .fit__score-k { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .fit__score-v { font-size: var(--fs-xl); color: var(--ink); }
+  .fit__score-v b { font-weight: 600; color: var(--accent); }
+  .fit__meter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .fit__meter span { height: 8px; background: var(--line); transform-origin: left; transition: background-color 0.3s var(--ease); }
+  .fit__meter span.is-on { background: var(--c, var(--accent)); }
+  .fit[data-level='low'] .fit__meter { --c: var(--signal); }
+  .fit[data-level='mid'] .fit__meter { --c: var(--accent); }
+  .fit[data-level='high'] .fit__meter { --c: #1f9d55; }
+  .fit__msg { font-size: var(--fs-md); font-weight: 550; line-height: 1.45; min-height: 4.4em; color: var(--ink); }
+  .fit__cta { justify-self: start; }
+  .fit__note { font-size: 13px; color: var(--muted); }
+
+  .terms { display: grid; gap: 8px; }
+  @media (min-width: 1000px) { .terms { grid-template-columns: 4fr 8fr; gap: 64px; align-items: start; } }
+
+  .partner { display: flex; flex-direction: column; gap: 14px; }
+  .partner__cta { margin-top: auto; padding-top: 8px; }
+</style>
+

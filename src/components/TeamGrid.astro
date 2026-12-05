@@ -3,8 +3,7 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import TeamAvatar from './TeamAvatar.astro';
 import { team } from '../data/team';
-import { site } from '../config/site';
-import { getDict, type Locale } from '../i18n';
+import { getDict, localizePath, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -40,7 +39,7 @@ const t = getDict(lang);
       <Icon name="plus" size={36} />
       <h3 class="member__name">{t.about.team.joinTitle}</h3>
       <p class="member__bio">{t.about.team.joinText}</p>
-      <a class="link-arrow" href={`mailto:${site.contacts.email}`}>{t.about.team.joinCta}<Icon name="arrow" /></a>
+      <a class="link-arrow" href={localizePath('/careers', lang)}>{t.about.team.joinCta}<Icon name="arrow" /></a>
     </div>
   </li>
 </ul>

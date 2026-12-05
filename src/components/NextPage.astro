@@ -1,7 +1,7 @@
 ---
 /**
  * Ненав'язлива плашка «Далі» внизу сторінки (перед футером): пропонує перейти на наступну сторінку.
- * Порядок: Головна → AEVUM Edge → Технології → Про компанію → Контакти → Головна.
+ * Порядок: Головна → AEVUM Edge → Технології → Про компанію → Пілотна програма → Контакти → Головна.
  * Ілюстрація — маленький конвеєр, по якому їде коробка; анімація грає лише коли плашку видно.
  */
 import Icon from './Icon.astro';
@@ -11,13 +11,14 @@ interface Props { lang: Locale; path: string }
 const { lang, path } = Astro.props;
 const t = getDict(lang);
 
-const order = ['/', '/product', '/technology', '/about', '/contact'] as const;
+const order = ['/', '/product', '/technology', '/about', '/pilot', '/contact'] as const;
 type P = (typeof order)[number];
 const names: Record<P, string> = {
   '/': t.nav.home,
   '/product': t.nav.product,
   '/technology': t.nav.technology,
   '/about': t.nav.about,
+  '/pilot': t.nav.pilot,
   '/contact': t.nav.contact,
 };
 const idx = order.indexOf(path as P);

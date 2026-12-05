@@ -1,30 +1,84 @@
 ---
+/**
+ * Політика конфіденційності. Тексти — у src/i18n/pages/privacy.*.ts,
+ * реквізити власника — у site.legal (src/config/site.ts).
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../config/site';
-import { getDict, type Locale } from '../i18n';
+import { site, SITE_URL } from '../config/site';
+import { BASE_PATH } from '../config/site-url.mjs';
+import { getDict, localizePath, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getDict(lang);
 const p = t.privacy;
-const fill = (s: string) =>
-  s.replaceAll('{email}', `<a href="mailto:${site.contacts.email}">${site.contacts.email}</a>`);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const siteAddr = (SITE_URL.replace(/\/$/, '') + (BASE_PATH === '/' ? '' : BASE_PATH.replace(/\/$/, ''))).replace(/^https?:\/\//, '');
+const legal = (value: string, placeholder: string) =>
+  value ? esc(value) : `<mark class="legal__todo">${esc(placeholder)}</mark>`;
+const vars: Record<string, string> = {
+  email: `<a href="mailto:${site.contacts.email}">${site.contacts.email}</a>`,
+  site: `<a href="${localizePath('/', lang)}">${esc(siteAddr)}</a>`,
+  legalName: legal(site.legal.name, p.placeholders.legalName),
+  legalId: legal(site.legal.id, p.placeholders.legalId),
+  legalAddress: legal(site.legal.address, p.placeholders.legalAddress),
+};
+const fill = (s: string) => esc(s).replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
+const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <BaseLayout lang={lang} path="/privacy" title={p.seo.title} description={p.seo.description}>
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">{p.updated}</p>
-      <h1 class="page-hero__title">{p.title}</h1>
+      <p class="eyebrow" data-reveal>{p.updated}</p>
+      <h1 class="page-hero__title" data-reveal style="--d:1">{p.title}</h1>
+      <p class="page-hero__lead" data-reveal style="--d:2">{p.intro}</p>
     </div>
   </section>
-  <section class="section">
-    <div class="container">
-      <div class="legal">
+
+  <section class="section section--white">
+    <div class="container legal">
+      <aside class="legal__aside">
+        <nav class="legal__toc" aria-labelledby="legal-toc-h">
+          <p class="legal__toc-h mono" id="legal-toc-h">{p.tocTitle}</p>
+          <ol>
+            {p.sections.map((s, i) => (
+              <li><a href={`#${s.id}`} data-toc-link><span class="mono">{num(i)}</span>{s.h}</a></li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="legal__main">
+        <div class="legal__summary">
+          <p class="legal__summary-h mono">{p.summaryTitle}</p>
+          <ul>
+            {p.summary.map((s) => <li set:html={fill(s)} />)}
+          </ul>
+        </div>
+
         {p.sections.map((s, i) => (
-          <section class="legal__sec">
-            <h2><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.h}</h2>
-            <div>
-              {s.p.map((para) => <p set:html={fill(para)} />)}
+          <section class="legal__sec" id={s.id} aria-labelledby={`${s.id}-h`}>
+            <h2 id={`${s.id}-h`}><span class="mono">{num(i)}</span>{s.h}</h2>
+            <div class="legal__body">
+              {s.body.map((b) =>
+                typeof b === 'string' ? (
+                  <p set:html={fill(b)} />
+                ) : 'list' in b && b.list ? (
+                  <ul class="legal__list">{b.list.map((li) => <li set:html={fill(li)} />)}</ul>
+                ) : 'table' in b && b.table ? (
+                  <div class="legal__table">
+                    <table>
+                      <thead><tr>{b.table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+                      <tbody>
+                        {b.table.rows.map((row) => (
+                          <tr>{row.map((cell, ci) => <td data-th={b.table!.head[ci]} set:html={fill(cell)} />)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null
+              )}
             </div>
           </section>
         ))}
@@ -33,12 +87,79 @@ const fill = (s: string) =>
   </section>
 </BaseLayout>
 
+<script>
+  // Підсвічування поточного розділу у змісті
+  function initToc() {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    if (!links.length) return;
+    const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        byId.get(e.target.id)?.setAttribute('aria-current', 'true');
+      }
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+  initToc();
+</script>
+
 <style>
-  .legal__sec:first-child { border-top: 1px solid var(--ink); }
-  .legal__sec { display: grid; gap: 12px 48px; padding-block: 32px; border-bottom: 1px solid var(--line); }
-  @media (min-width: 860px) { .legal__sec { grid-template-columns: 4fr 8fr; } }
+  .legal { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 1000px) { .legal { grid-template-columns: 3.4fr 8.6fr; gap: 64px; } }
+
+  /* Зміст */
+  .legal__toc-h, .legal__summary-h { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .legal__toc { border-top: 1px solid var(--ink); padding-top: 16px; }
+  .legal__toc ol { margin-top: 12px; display: grid; }
+  .legal__toc a {
+    display: flex; gap: 12px; align-items: baseline;
+    padding: 7px 0; font-size: 14px; line-height: 1.35; color: var(--text-soft);
+    border-bottom: 1px solid var(--line);
+    transition: color 0.2s var(--ease);
+  }
+  .legal__toc a .mono { font-size: 11px; color: var(--muted); flex: none; min-width: 2ch; }
+  .legal__toc a:hover, .legal__toc a[aria-current] { color: var(--ink); }
+  .legal__toc a[aria-current] .mono { color: var(--accent); }
+  @media (max-width: 999px) {
+    .legal__toc ol { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 24px; }
+  }
+  @media (min-width: 1000px) {
+    .legal__aside { position: sticky; top: calc(var(--header-h) + 24px); max-height: calc(100vh - var(--header-h) - 48px); overflow-y: auto; scrollbar-width: thin; }
+  }
+
+  /* Коротко */
+  .legal__summary { border: 1px solid var(--line-strong); background: var(--bg); padding: clamp(20px, 3vw, 32px); margin-bottom: 16px; }
+  .legal__summary ul { margin-top: 14px; display: grid; gap: 10px; }
+  .legal__summary li { position: relative; padding-left: 26px; color: var(--ink-2); }
+  .legal__summary li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 12px; height: 6px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-50%) rotate(-45deg); }
+
+  /* Розділи */
+  .legal__sec { padding-block: 32px; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 16px); }
   .legal__sec h2 { font-size: var(--fs-lg); display: flex; gap: 14px; align-items: baseline; }
   .legal__sec h2 .mono { font-size: 12px; color: var(--accent); font-weight: 500; }
-  .legal__sec div { display: grid; gap: 14px; color: var(--ink-2); }
-  .legal__sec :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .legal__body { display: grid; gap: 14px; margin-top: 16px; color: var(--ink-2); }
+  .legal__body > p, .legal__list { max-width: 78ch; }
+  /* без лігатур шрифту: «(c)» у посиланнях на статті не має ставати «©» */
+  .legal__main { font-variant-ligatures: no-common-ligatures no-contextual; font-feature-settings: 'liga' 0, 'calt' 0, 'dlig' 0; }
+  .legal__main :global(a) { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .legal__list { display: grid; gap: 8px; }
+  .legal__list li { position: relative; padding-left: 22px; }
+  .legal__list li::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 8px; height: 1.5px; background: var(--accent); }
+  .legal :global(.legal__todo) { background: rgb(242 183 5 / 0.28); color: inherit; padding: 0 3px; border-radius: 2px; }
+
+  /* Таблиці */
+  .legal__table table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; }
+  .legal__table th { text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 10px 14px 10px 0; border-bottom: 1px solid var(--ink); }
+  .legal__table td { vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .legal__table td:first-child { color: var(--ink); font-weight: 600; }
+  @media (max-width: 720px) {
+    .legal__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .legal__table table, .legal__table tbody, .legal__table tr, .legal__table td { display: block; }
+    .legal__table tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .legal__table tr:first-child { border-top: 1px solid var(--ink); }
+    .legal__table td { border: 0; padding: 3px 0; }
+    .legal__table td + td::before { content: attr(data-th); display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  }
 </style>
