@@ -104,7 +104,7 @@ const orgJsonLd = {
           if (pre && Date.now() - pre < 10000) root.classList.add('vt-pre');
           // Напрямок — за порядком сторінок у меню: сторінка правіше → їде справа наліво,
           // лівіше → зліва направо. Інакше (та сама сторінка, невідома) — «назад» в історії дзеркально.
-          var ORDER = ['', 'product', 'technology', 'about', 'pilot', 'careers', 'contact', 'privacy'];
+          var ORDER = ['', 'product', 'technology', 'pilot', 'about', 'careers', 'contact', 'privacy'];
           var rank = function (url) {
             try {
               var parts = new URL(url, location.href).pathname.split('/').filter(Boolean);

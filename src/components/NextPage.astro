@@ -1,7 +1,8 @@
 ---
 /**
  * Ненав'язлива плашка «Далі» внизу сторінки (перед футером): пропонує перейти на наступну сторінку.
- * Порядок: Головна → AEVUM Edge → Технології → Про компанію → Пілотна програма → Контакти → Головна.
+ * Порядок — як у головному меню: Головна → AEVUM Edge → Технології → Пілотна програма → Про компанію → Контакти → Головна.
+ * Сторінки поза меню ведуть на найближчу за змістом: Кар'єра → Про компанію, решта → Головна.
  * Ілюстрація — маленький конвеєр, по якому їде коробка; анімація грає лише коли плашку видно.
  */
 import Icon from './Icon.astro';
@@ -11,7 +12,7 @@ interface Props { lang: Locale; path: string }
 const { lang, path } = Astro.props;
 const t = getDict(lang);
 
-const order = ['/', '/product', '/technology', '/about', '/pilot', '/contact'] as const;
+const order = ['/', '/product', '/technology', '/pilot', '/about', '/contact'] as const;
 type P = (typeof order)[number];
 const names: Record<P, string> = {
   '/': t.nav.home,
@@ -22,7 +23,8 @@ const names: Record<P, string> = {
   '/contact': t.nav.contact,
 };
 const idx = order.indexOf(path as P);
-const next: P = idx === -1 ? '/' : order[(idx + 1) % order.length];
+const offMenu: Record<string, P> = { '/careers': '/about' };
+const next: P = idx === -1 ? (offMenu[path] ?? '/') : order[(idx + 1) % order.length];
 const nextNo = order.indexOf(next) + 1;
 ---
 <nav class="next-page" aria-label={t.next.aria} data-next-page>

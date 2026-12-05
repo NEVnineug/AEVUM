@@ -16,6 +16,9 @@ const p = t.pilot;
 const L = (path: string) => localizePath(path, lang);
 const applyHref = L('/contact') + '?type=pilot#form';
 const num = (i: number) => String(i + 1).padStart(2, '0');
+// перший крок кожної фази → назва фази (для мобільної шкали)
+const phaseStart = new Map<number, string>();
+p.process.phases.reduce((at, ph) => (phaseStart.set(at, ph.title), at + ph.steps), 0);
 ---
 <BaseLayout lang={lang} path="/pilot" title={p.seo.title} description={p.seo.description}>
   <section class="page-hero">
@@ -35,53 +38,147 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- BENEFITS -->
+  <!-- BENEFITS: бенто з акцентною головною карткою -->
   <section class="section section--white">
     <div class="container">
       <SectionHead index={p.benefits.index} label={p.benefits.label} title={p.benefits.title} />
-      <div class="cells cells--3 cells--hover swipe">
+      <div class="bento">
         {p.benefits.items.map((b, i) => (
-          <article class="cell" data-reveal style={`--d:${i % 3}`}>
-            <Icon name={b.icon} class="cell__icon" size={40} />
-            <h3 class="cell__title">{b.title}</h3>
-            <p class="cell__text">{b.text}</p>
+          <article
+            class:list={['bento__item', { 'bento__item--lead': i === 0, 'bento__item--wide': i === p.benefits.items.length - 1 }]}
+            data-reveal
+            style={`--d:${i % 3}`}
+          >
+            <span class="bento__num mono">{num(i)}</span>
+            <Icon name={b.icon} class="bento__icon" size={i === 0 ? 56 : 40} />
+            <div class="bento__copy">
+              <h3 class="bento__title">{b.title}</h3>
+              <p class="bento__text">{b.text}</p>
+            </div>
+            {i === 0 && (
+              <svg class="bento__art" viewBox="0 0 240 200" aria-hidden="true">
+                <path d="M20 180h200M40 180v-20h40v20M60 160V110l60-40 50 22M170 92v26M158 118h24" />
+                <circle cx="60" cy="110" r="7" /><circle cx="120" cy="70" r="7" /><circle cx="170" cy="92" r="6" />
+                <path class="bento__art-dim" d="M120 70a50 50 0 0 1 50 22M60 110a60 60 0 0 1 60-40" />
+              </svg>
+            )}
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- REQUIREMENTS -->
+  <!-- REQUIREMENTS: схема ділянки + список, пункти підсвічуються на схемі -->
   <section class="section">
     <div class="container">
       <SectionHead index={p.requirements.index} label={p.requirements.label} title={p.requirements.title} lead={p.requirements.lead} />
-      <ol class="reqs">
-        {p.requirements.items.map((r, i) => (
-          <li class="req" data-reveal style={`--d:${i % 2}`}>
-            <span class="req__num mono">{num(i)}</span>
-            <div>
-              <h3 class="req__title">{r.title}</h3>
-              <p class="req__text">{r.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div class="reqx" data-plan-root>
+        <figure class="plan" data-reveal>
+          <svg class="plan__svg" viewBox="0 0 520 410" role="img" aria-label={p.requirements.planLabel} data-plan>
+            <defs>
+              <pattern id="plan-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0H0V20" class="plan__grid" />
+              </pattern>
+              <marker id="plan-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0l8 4-8 4z" class="plan__arrowhead" />
+              </marker>
+            </defs>
+            <rect width="520" height="410" fill="url(#plan-grid)" />
+
+            <!-- 01 верстат -->
+            <g class="plan__part" data-k="1">
+              <rect class="plan__solid" x="150" y="40" width="340" height="70" rx="4" />
+              <path class="plan__thin" d="M162 48v54M174 48v54M186 48v54M198 48v54M210 40v70" />
+              <path class="plan__flow" d="M226 75H470" marker-end="url(#plan-arr)" />
+              <rect class="plan__panel" x="160" y="58" width="44" height="34" />
+            </g>
+            <!-- 02 зона системи та палети -->
+            <g class="plan__part" data-k="2">
+              <rect class="plan__zone" x="28" y="136" width="300" height="196" rx="6" />
+              <rect class="plan__solid" x="232" y="196" width="78" height="112" rx="2" />
+              <path class="plan__thin" d="M240 206h62M240 216h62M240 226h62M240 236h62M240 246h62" />
+            </g>
+            <!-- 06 система (передсерійний прототип) -->
+            <g class="plan__part" data-k="6">
+              <path class="plan__line" d="M62 156v156M204 156v156M62 222h142" />
+              <rect class="plan__solid" x="118" y="210" width="34" height="24" rx="2" />
+              <path class="plan__flow" d="M135 210V120" marker-end="url(#plan-arr)" />
+            </g>
+            <!-- 03 живлення та повітря -->
+            <g class="plan__part" data-k="3">
+              <rect class="plan__solid" x="40" y="356" width="40" height="30" rx="2" />
+              <path class="plan__bolt" d="M62 361l-8 11h7l-4 9 9-12h-7z" />
+              <circle class="plan__solid" cx="104" cy="371" r="12" />
+              <path class="plan__thin" d="M98 371h12M104 365v12" />
+              <path class="plan__cable" d="M60 356v-24M104 359v-27" />
+            </g>
+            <!-- 04 відповідальна особа -->
+            <g class="plan__part" data-k="4">
+              <path class="plan__solid" d="M380 254c0-14 9-22 20-22s20 8 20 22z" />
+              <circle class="plan__solid" cx="400" cy="218" r="10" />
+            </g>
+            <!-- 05 облік показників -->
+            <g class="plan__part" data-k="5">
+              <rect class="plan__solid" x="430" y="166" width="62" height="42" rx="3" />
+              <path class="plan__chart" d="M438 198l12-10 10 6 12-14 12 6" />
+            </g>
+
+            <!-- номери-виноски -->
+            {[
+              [1, 128, 30, 'M141 37l12 9'],
+              [2, 346, 128, 'M336 134l-8 6'],
+              [3, 146, 371, 'M133 371h-16'],
+              [4, 400, 290, 'M400 277v-21'],
+              [5, 461, 140, 'M461 153v13'],
+              [6, 96, 266, 'M107 257l11-9'],
+            ].map(([k, x, y, d]) => (
+              <g class="plan__callout" data-k={k}>
+                <path class="plan__leader" d={d as string} />
+                <circle cx={x} cy={y} r="13" />
+                <text x={x} y={(y as number) + 4}>{String(k).padStart(2, '0')}</text>
+              </g>
+            ))}
+          </svg>
+          <figcaption class="plan__note mono">{p.requirements.planNote}</figcaption>
+        </figure>
+
+        <ol class="reqs">
+          {p.requirements.items.map((r, i) => (
+            <li class="req" data-reveal style={`--d:${i % 3}`} data-plan-item={i + 1} tabindex="0">
+              <span class="req__num mono">{num(i)}</span>
+              <div>
+                <h3 class="req__title">{r.title}</h3>
+                <p class="req__text">{r.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </section>
 
-  <!-- PROCESS -->
+  <!-- PROCESS: часова шкала з фазами, на ПК — зигзагом -->
   <section class="section section--dark">
     <div class="container">
       <SectionHead index={p.process.index} label={p.process.label} title={p.process.title} />
-      <ol class="steps">
-        {p.process.steps.map((s, i) => (
-          <li class="step" data-reveal style={`--d:${i % 3}`}>
-            <span class="step__num mono">{num(i)}<span class="step__dot" aria-hidden="true"></span></span>
-            <h3 class="step__title">{s.title}</h3>
-            <p class="step__text">{s.text}</p>
-          </li>
-        ))}
-      </ol>
+      <div class="tl" data-reveal>
+        <div class="tl__phases" aria-hidden="true">
+          {p.process.phases.map((ph) => <span class="tl__phase mono" style={`--span:${ph.steps}`}>{ph.title}</span>)}
+        </div>
+        <ol class="tl__steps">
+          {p.process.steps.map((s, i) => (
+            <li class="tl__step" style={`--i:${i}`}>
+              {i < p.process.steps.length - 1 && <span class="tl__seg" aria-hidden="true"></span>}
+              <span class="tl__node mono" aria-hidden="true">{num(i)}</span>
+              <div class="tl__card">
+                {phaseStart.has(i) && <span class="tl__phase-m mono">{phaseStart.get(i)}</span>}
+                <h3 class="tl__title"><span class="sr-only">{num(i)}. </span>{s.title}</h3>
+                <p class="tl__text">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -176,6 +273,26 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     update();
   }
   initFit();
+
+  // Схема ділянки: пункт списку під курсором / у фокусі підсвічується на схемі
+  function initPlan() {
+    const root = document.querySelector<HTMLElement>('[data-plan-root]');
+    const svg = root?.querySelector<SVGElement>('[data-plan]');
+    if (!root || !svg) return;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-plan-item]')];
+    const set = (k: string | null) => {
+      if (k) svg.dataset.active = k; else delete svg.dataset.active;
+      items.forEach((it) => it.classList.toggle('is-active', it.dataset.planItem === k));
+    };
+    items.forEach((it) => {
+      it.addEventListener('mouseenter', () => set(it.dataset.planItem!));
+      it.addEventListener('focus', () => set(it.dataset.planItem!));
+      it.addEventListener('click', () => set(it.dataset.planItem!));
+    });
+    root.querySelector('.reqs')!.addEventListener('mouseleave', () => set(null));
+    root.addEventListener('focusout', (e) => { if (!root.contains((e as FocusEvent).relatedTarget as Node)) set(null); });
+  }
+  initPlan();
 </script>
 
 <style>
@@ -187,24 +304,172 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .phero__facts dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; flex: none; }
   .phero__facts dd { text-align: right; }
 
-  /* Вимоги */
+  /* Переваги — бенто */
+  .bento { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  @media (min-width: 700px) {
+    .bento { grid-template-columns: 1fr 1fr; }
+    .bento__item--lead, .bento__item--wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+    .bento { grid-template-columns: 1.3fr 1fr 1fr; }
+    .bento__item--lead { grid-column: 1; grid-row: span 2; }
+  }
+  .bento__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(24px, 2.6vw, 36px);
+    background: var(--surface);
+    overflow: hidden;
+    transition: background-color 0.25s var(--ease);
+  }
+  .bento__item::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+  .bento__item:hover::before { transform: scaleX(1); }
+  .bento__item:hover { background: var(--bg); }
+  .bento__num { position: absolute; top: clamp(24px, 2.6vw, 36px); right: clamp(24px, 2.6vw, 36px); font-size: 12px; letter-spacing: 0.1em; color: var(--muted); }
+  .bento__item :global(.bento__icon) { width: 40px; height: 40px; color: var(--accent); transition: transform 0.4s var(--ease); }
+  .bento__item:hover :global(.bento__icon) { transform: translateY(-3px); }
+  .bento__copy { display: grid; gap: 10px; }
+  .bento__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; padding-right: 32px; }
+  .bento__text { color: var(--text-soft); font-size: var(--fs-card); line-height: 1.6; }
+
+  .bento__item--lead { background: var(--accent-fill); color: #fff; gap: 20px; }
+  .bento__item--lead:hover { background: var(--accent-fill-hover); }
+  .bento__item--lead::before { background: #fff; }
+  .bento__item--lead .bento__num { color: rgb(255 255 255 / 0.7); }
+  .bento__item--lead :global(.bento__icon) { width: 56px; height: 56px; color: #fff; }
+  .bento__item--lead .bento__title { font-size: var(--fs-xl); letter-spacing: -0.02em; line-height: 1.2; max-width: 14ch; }
+  .bento__item--lead .bento__text { color: rgb(255 255 255 / 0.85); font-size: var(--fs-md); line-height: 1.5; max-width: 34ch; }
+  .bento__art { width: min(60%, 240px); height: auto; align-self: flex-end; margin-top: auto; fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.6s var(--ease); }
+  .bento__art circle { fill: var(--accent-fill); }
+  .bento__art-dim { stroke-dasharray: 3 5; stroke: rgb(255 255 255 / 0.35); }
+  .bento__item--lead:hover .bento__art { transform: translateX(-6px) rotate(-2deg); }
+  @media (max-width: 699.98px) {
+    .bento__art { display: none; }
+    /* на телефоні звичайні картки компактніші: іконка ліворуч від тексту */
+    .bento__item:not(.bento__item--lead) { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 22px 20px; }
+    .bento__item:not(.bento__item--lead) .bento__num { top: 22px; right: 20px; }
+    .bento__item:not(.bento__item--lead) :global(.bento__icon) { width: 32px; height: 32px; }
+  }
+
+  .bento__item--wide { background: var(--ink); color: var(--on-ink); }
+  .bento__item--wide:hover { background: var(--ink); }
+  .bento__item--wide .bento__text { color: color-mix(in srgb, var(--on-ink) 72%, transparent); }
+  .bento__item--wide .bento__num { color: color-mix(in srgb, var(--on-ink) 55%, transparent); }
+  @media (min-width: 700px) {
+    .bento__item--wide { flex-direction: row; align-items: center; gap: 28px; }
+    .bento__item--wide .bento__copy { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 8px 40px; align-items: baseline; flex: 1; padding-right: 48px; }
+  }
+
+  /* Вимоги — схема ділянки + список */
+  .reqx { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 1000px) {
+    .reqx { grid-template-columns: 5fr 6fr; gap: 64px; }
+    .plan { position: sticky; top: calc(var(--header-h) + 32px); }
+  }
+  .plan { margin: 0; border: 1px solid var(--line-strong); background: var(--surface); padding: clamp(12px, 2vw, 20px); }
+  .plan__svg { display: block; width: 100%; height: auto; contain: layout style; }
+  .plan__note { display: block; margin-top: 12px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .plan__grid { fill: none; stroke: var(--line); stroke-width: 0.6; }
+  .plan__part { transition: opacity 0.3s var(--ease); }
+  .plan__solid { fill: var(--bg-2); stroke: var(--ink); stroke-width: 1.4; transition: fill 0.3s var(--ease), stroke 0.3s var(--ease); }
+  .plan__line { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  .plan__thin { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+  .plan__zone { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 6 5; }
+  .plan__panel { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+  .plan__flow { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .plan__arrowhead { fill: var(--accent); }
+  .plan__bolt { fill: var(--signal); stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round; }
+  .plan__cable { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 3; }
+  .plan__chart { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .plan__callout circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.4; transition: fill 0.25s var(--ease); }
+  .plan__callout text { font-family: var(--font-mono); font-size: 10.5px; text-anchor: middle; fill: var(--accent); transition: fill 0.25s var(--ease); }
+  .plan__leader { fill: none; stroke: var(--accent); stroke-width: 1; }
+  .plan__callout { transform-box: fill-box; transform-origin: center; transition: transform 0.3s var(--ease); }
+
+  /* активний пункт: решта схеми притухає, потрібна частина й виноска виділяються */
+  .plan__svg[data-active] .plan__part { opacity: 0.35; }
+  .plan__svg[data-active='1'] [data-k='1'], .plan__svg[data-active='2'] [data-k='2'], .plan__svg[data-active='3'] [data-k='3'],
+  .plan__svg[data-active='4'] [data-k='4'], .plan__svg[data-active='5'] [data-k='5'], .plan__svg[data-active='6'] [data-k='6'] { opacity: 1; }
+  .plan__svg[data-active='1'] .plan__part[data-k='1'] .plan__solid, .plan__svg[data-active='2'] .plan__part[data-k='2'] .plan__solid,
+  .plan__svg[data-active='3'] .plan__part[data-k='3'] .plan__solid, .plan__svg[data-active='4'] .plan__part[data-k='4'] .plan__solid,
+  .plan__svg[data-active='5'] .plan__part[data-k='5'] .plan__solid, .plan__svg[data-active='6'] .plan__part[data-k='6'] .plan__solid { fill: var(--accent-soft); stroke: var(--accent); }
+  .plan__svg[data-active='1'] .plan__callout[data-k='1'], .plan__svg[data-active='2'] .plan__callout[data-k='2'], .plan__svg[data-active='3'] .plan__callout[data-k='3'],
+  .plan__svg[data-active='4'] .plan__callout[data-k='4'], .plan__svg[data-active='5'] .plan__callout[data-k='5'], .plan__svg[data-active='6'] .plan__callout[data-k='6'] { transform: scale(1.18); }
+  .plan__svg[data-active='1'] .plan__callout[data-k='1'] circle, .plan__svg[data-active='2'] .plan__callout[data-k='2'] circle, .plan__svg[data-active='3'] .plan__callout[data-k='3'] circle,
+  .plan__svg[data-active='4'] .plan__callout[data-k='4'] circle, .plan__svg[data-active='5'] .plan__callout[data-k='5'] circle, .plan__svg[data-active='6'] .plan__callout[data-k='6'] circle { fill: var(--accent-fill); stroke: var(--accent-fill); }
+  .plan__svg[data-active='1'] .plan__callout[data-k='1'] text, .plan__svg[data-active='2'] .plan__callout[data-k='2'] text, .plan__svg[data-active='3'] .plan__callout[data-k='3'] text,
+  .plan__svg[data-active='4'] .plan__callout[data-k='4'] text, .plan__svg[data-active='5'] .plan__callout[data-k='5'] text, .plan__svg[data-active='6'] .plan__callout[data-k='6'] text { fill: #fff; }
+
   .reqs { display: grid; border-top: 1px solid var(--ink); }
-  @media (min-width: 800px) { .reqs { grid-template-columns: 1fr 1fr; column-gap: 64px; } }
-  .req { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--line); }
-  .req__num { font-size: 12px; color: var(--accent); padding-top: 4px; }
-  .req__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+  .req { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 22px 12px 22px 0; border-bottom: 1px solid var(--line); cursor: default; outline: none; transition: background-color 0.25s var(--ease); }
+  .req::before { content: ''; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+  .req.is-active::before { transform: scaleX(1); }
+  .req:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .req__num { display: grid; place-items: center; width: 30px; height: 30px; border: 1.4px solid var(--accent); border-radius: 50%; font-size: 11px; color: var(--accent); transition: background-color 0.25s var(--ease), color 0.25s var(--ease); }
+  .req.is-active .req__num { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+  .req__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; padding-top: 3px; }
   .req__text { margin-top: 6px; color: var(--text-soft); font-size: var(--fs-card); line-height: 1.6; }
 
-  /* Етапи */
-  .steps { display: grid; gap: 0; counter-reset: s; }
-  @media (min-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); column-gap: 40px; } }
-  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(3, 1fr); column-gap: 48px; } }
-  .step { position: relative; padding: 26px 0 32px; border-top: 1px solid #3a3f47; }
-  .step__num { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #9aa0a8; letter-spacing: 0.1em; }
-  .step__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(56 97 255 / 0.18); }
-  .step::before { content: ''; position: absolute; left: 0; top: -1px; width: 48px; height: 2px; background: var(--accent); }
-  .step__title { margin-top: 16px; font-size: var(--fs-md); font-weight: 650; color: #fff; letter-spacing: -0.01em; }
-  .step__text { margin-top: 8px; color: #b3b8bf; font-size: var(--fs-card); line-height: 1.6; max-width: 40ch; }
+  /* Етапи — часова шкала */
+  .tl { --node: 44px; --rail: var(--dark-line); --gap: 24px; }
+  .tl__node {
+    position: relative; z-index: 1;
+    display: grid; place-items: center;
+    width: var(--node); height: var(--node);
+    border-radius: 50%;
+    border: 1.5px solid var(--rail);
+    background: var(--dark);
+    font-size: 12px; color: var(--dark-muted);
+    transition: border-color 0.4s var(--ease) calc(var(--i) * 0.35s + 0.2s), color 0.4s var(--ease) calc(var(--i) * 0.35s + 0.2s), box-shadow 0.4s var(--ease) calc(var(--i) * 0.35s + 0.2s);
+  }
+  .tl.is-in .tl__node { border-color: var(--accent); color: #fff; box-shadow: 0 0 0 5px rgb(56 97 255 / 0.16); }
+  /* сегмент рейки до наступного вузла і його заливка (::after, лише transform) */
+  .tl__seg { position: relative; background: var(--rail); pointer-events: none; }
+  .tl__seg::after { content: ''; position: absolute; inset: 0; background: var(--accent); transition: transform 0.45s linear calc(var(--i) * 0.35s + 0.35s); }
+  .tl__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; color: #fff; }
+  .tl__text { margin-top: 8px; color: #b3b8bf; font-size: var(--fs-card); line-height: 1.55; }
+  .tl__phase-m { display: inline-block; margin-bottom: 10px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+
+  @media (min-width: 1100px) {
+    .tl__phases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--gap); margin-bottom: 36px; }
+    .tl__phase { grid-column: span var(--span); position: relative; padding: 12px 0 0; border-top: 1px solid #4a4f57; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dark-muted); }
+    .tl__phase::before, .tl__phase::after { content: ''; position: absolute; top: -5px; width: 1px; height: 9px; background: #4a4f57; }
+    .tl__phase::before { left: 0; }
+    .tl__phase::after { right: 0; }
+    .tl__phase-m { display: none; }
+    .tl__steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto var(--node) auto; column-gap: var(--gap); }
+    .tl__step { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; position: relative; }
+    .tl__node { grid-row: 2; }
+    .tl__seg { grid-row: 2; grid-column: 1; align-self: center; height: 2px; margin-left: calc(var(--node) / 2); margin-right: calc(-1 * var(--gap) - var(--node) / 2); }
+    .tl__seg::after { transform: scaleX(0); transform-origin: left; }
+    .tl.is-in .tl__seg::after { transform: scaleX(1); }
+    .tl__card { grid-row: 1; grid-column: 1; align-self: end; width: calc(200% + var(--gap) - 40px); margin-left: calc(var(--node) / 2 - 0.5px); padding: 0 8px 22px 18px; border-left: 1px dashed #4a4f57; }
+    .tl__step:last-child .tl__card { width: auto; }
+    .tl__node { grid-column: 1; }
+    .tl__step:nth-child(even) .tl__card { grid-row: 3; align-self: start; padding: 22px 8px 0 18px; }
+  }
+  @media (max-width: 1099.98px) {
+    .tl__phases { display: none; }
+    .tl__step { position: relative; display: grid; grid-template-columns: var(--node) 1fr; column-gap: 20px; padding-bottom: 32px; }
+    .tl__step:last-child { padding-bottom: 0; }
+    .tl__card { padding-top: 10px; }
+    .tl__seg { position: absolute; left: calc(var(--node) / 2 - 1px); top: var(--node); bottom: 0; width: 2px; }
+    .tl__seg::after { transform: scaleY(0); transform-origin: top; }
+    .tl.is-in .tl__seg::after { transform: scaleY(1); }
+    .tl__node { grid-column: 1; grid-row: 1; }
+    .tl__card { grid-column: 2; grid-row: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tl__node, .tl__seg::after { transition: none !important; }
+  }
 
   /* Самоперевірка */
   .fit { display: grid; gap: 32px; align-items: start; }

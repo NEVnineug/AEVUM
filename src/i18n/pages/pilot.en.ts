@@ -36,6 +36,8 @@ const pilot: typeof pilotUk = {
     label: 'From your side',
     title: 'What we need from you',
     lead: 'Exact requirements are confirmed during the site audit. To get started, this is enough:',
+    planLabel: 'Schematic of the work area: the machine, the system zone with a pallet, power supply, the person in charge and performance tracking. Numbers match the list items.',
+    planNote: 'Schematic work area · top view',
     items: [
       { title: 'A line with an edgebander', text: 'The machine runs regularly and panels are currently fed by an operator.' },
       { title: 'Space next to the machine', text: 'Free area for the system and the pallet with the stack. We confirm dimensions during the audit.' },
@@ -49,6 +51,11 @@ const pilot: typeof pilotUk = {
     index: '03',
     label: 'Stages',
     title: 'How the pilot works',
+    phases: [
+      { title: 'Preparation', steps: 3 },
+      { title: 'On-site pilot', steps: 2 },
+      { title: 'Decision', steps: 1 },
+    ],
     steps: [
       { title: 'Application and first call', text: 'We discuss your plant, machines and materials. We sign an NDA if needed.' },
       { title: 'Site audit', text: 'On-site visit or video walkthrough: measurements, photos, assessment of feeding and downtime.' },
