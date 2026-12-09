@@ -29,10 +29,14 @@ export function withBase(path: string): string {
 
 /** Повертає локалізований шлях: localizePath('/product', 'en') → '/en/product/' (з урахуванням base) */
 export function localizePath(path: string, lang: Locale): string {
-  let clean = path.startsWith('/') ? path : `/${path}`;
+  // ?query і #якір відокремлюємо, щоб слеш додавався до шляху, а не до якоря ('/product#calculator' → '/product/#calculator')
+  const cut = path.search(/[?#]/);
+  const suffix = cut === -1 ? '' : path.slice(cut);
+  const bare = cut === -1 ? path : path.slice(0, cut);
+  let clean = bare.startsWith('/') ? bare : `/${bare}`;
   if (!clean.endsWith('/')) clean += '/'; // збігається з форматом збірки (directory) і sitemap
   if (lang !== defaultLocale) clean = clean === '/' ? `/${lang}/` : `/${lang}${clean}`;
-  return withBase(clean);
+  return withBase(clean) + suffix;
 }
 
 /** Визначає мову та «чистий» шлях з URL */

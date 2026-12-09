@@ -768,7 +768,14 @@ const audienceLinks = ['/product#calculator', '/product#principle', '/technology
       tab.addEventListener('click', () => select(it));
       tab.addEventListener('focus', () => wide.matches && select(it));
       tab.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') select(it); });
+      // перехід за посиланням аудиторії: запам'ятовуємо її в записі історії, щоб «Назад» повернув на цю ж вкладку
+      it.querySelector('.aud__cta')?.addEventListener('click', () => {
+        try { history.replaceState({ ...(history.state ?? {}), aud: items.indexOf(it) }, ''); } catch {}
+      });
     });
+    // повернення «Назад» (або оновлення сторінки): відкриваємо ту аудиторію, з якої пішли
+    const saved = (history.state as { aud?: number } | null)?.aud;
+    if (typeof saved === 'number' && items[saved]) select(items[saved]);
   });
 
   // Легкий паралакс фото першого екрана
