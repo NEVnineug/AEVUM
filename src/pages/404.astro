@@ -1,25 +1,129 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import { getDict, localizePath } from '../i18n';
 const uk = getDict('uk');
 const en = getDict('en');
+const sections = ['/product', '/technology', '/pilot', '/about', '/careers', '/contact'] as const;
+const navKey = { '/product': 'product', '/technology': 'technology', '/pilot': 'pilot', '/about': 'about', '/careers': 'careers', '/contact': 'contact' } as const;
 ---
 <BaseLayout lang="uk" path="/" title={`404 — ${uk.notFound.seo.title}`} description={uk.notFound.seo.description} noindex>
   <section class="page-hero nf">
-    <div class="container nf__inner">
-      <Logo variant="mark" class="nf__mark" />
-      <p class="nf__code mono">ERROR 404</p>
-      <div class="nf__cols">
-        <div lang="uk">
+    <div class="container">
+      <div class="nf__grid" lang="uk">
+        <div class="nf__text">
+          <p class="label label--accent mono">{uk.notFound.code}</p>
           <h1 class="nf__title">{uk.notFound.title}</h1>
-          <p class="lead">{uk.notFound.text}</p>
-          <a class="btn" href={localizePath('/', 'uk')}>{uk.notFound.back}<Icon name="arrow" /></a>
+          <p class="lead nf__lead">{uk.notFound.text}</p>
+          <div class="btn-row">
+            <a class="btn" href={localizePath('/', 'uk')}>{uk.notFound.back}<Icon name="arrow" /></a>
+            <a class="btn btn--ghost" href={localizePath('/contact', 'uk')}>{uk.nav.demo}</a>
+          </div>
+          <p class="eyebrow nf__more">{uk.notFound.more}</p>
+          <nav class="nf__links" aria-label={uk.notFound.more}>
+            {sections.map((p) => <a href={localizePath(p, 'uk')}>{uk.nav[navKey[p]]}</a>)}
+          </nav>
         </div>
-        <div lang="en">
-          <h2 class="nf__title">{en.notFound.title}</h2>
-          <p class="lead">{en.notFound.text}</p>
+
+        <figure class="nf__art" aria-hidden="true">
+          <svg viewBox="0 0 640 460" focusable="false">
+            <!-- sheet frame -->
+            <rect class="nf-s-soft" x="6" y="6" width="628" height="448" fill="none" />
+            <rect class="nf-s-ink" x="18" y="18" width="604" height="424" fill="none" stroke-width="1.4" />
+            <!-- floor -->
+            <path class="nf-s-ink" d="M30 350H610" stroke-width="1.4" />
+            <path class="nf-s-soft" d="M40 350l-10 10M70 350l-10 10M100 350l-10 10M130 350l-10 10M160 350l-10 10M190 350l-10 10M220 350l-10 10M250 350l-10 10M280 350l-10 10M310 350l-10 10M340 350l-10 10M370 350l-10 10M400 350l-10 10M430 350l-10 10M460 350l-10 10M490 350l-10 10M520 350l-10 10M550 350l-10 10M580 350l-10 10M610 350l-10 10" />
+            <!-- axis of the gripper -->
+            <path class="nf-s-acc nf-axis" d="M200 36V364" />
+
+            <!-- vacuum gripper on Z-axis (animated) -->
+            <g class="nf-z">
+              <rect class="nf-part" x="193" y="28" width="14" height="122" />
+              <rect class="nf-part" x="130" y="150" width="140" height="12" />
+              <path class="nf-part" d="M140 162h20l-3 10h-14zM175 162h20l-3 10h-14zM205 162h20l-3 10h-14zM240 162h20l-3 10h-14z" />
+              <path class="nf-s-acc" d="M150 176v8M185 176v8M215 176v8M250 176v8" stroke-dasharray="2 3" />
+            </g>
+            <!-- gantry -->
+            <g class="nf-part">
+              <rect x="52" y="78" width="18" height="272" />
+              <rect x="452" y="78" width="18" height="272" />
+              <rect x="40" y="60" width="442" height="18" />
+              <path d="M52 92h18M52 330h18M452 92h18M452 330h18" />
+            </g>
+            <g class="nf-s-soft"><path d="M60 100V320M460 100V320" stroke-dasharray="3 6" /></g>
+
+            <!-- empty pallet with missing panels -->
+            <g class="nf-part">
+              <rect x="110" y="330" width="180" height="8" />
+              <rect x="116" y="338" width="18" height="12" /><rect x="191" y="338" width="18" height="12" /><rect x="266" y="338" width="18" height="12" />
+            </g>
+            <g class="nf-ghost">
+              <rect x="110" y="318" width="180" height="12" />
+              <rect x="110" y="306" width="180" height="12" />
+              <rect x="110" y="294" width="180" height="12" />
+              <rect x="110" y="282" width="180" height="12" />
+            </g>
+            <!-- leader + callout -->
+            <path class="nf-s-ink" d="M282 288L310 236H436" fill="none" />
+            <circle class="nf-dot" cx="282" cy="288" r="3.5" />
+            <text class="nf-t nf-t--b" x="314" y="228">ПОЗ. 404</text>
+            <text class="nf-t" x="314" y="252">у стосі відсутня</text>
+
+            <!-- dimension 404 -->
+            <g class="nf-s-mid">
+              <path d="M110 352V384M290 352V384" />
+              <path d="M110 376H290" />
+              <path d="M110 376l9-3v6zM290 376l-9-3v6z" class="nf-arrow" />
+            </g>
+            <rect class="nf-bg" x="178" y="366" width="44" height="18" />
+            <text class="nf-t nf-t--dim" x="200" y="380" text-anchor="middle">404</text>
+
+            <!-- carriage -->
+            <rect class="nf-part" x="168" y="52" width="64" height="32" />
+            <rect class="nf-part" x="188" y="84" width="24" height="44" />
+            <circle class="nf-s-ink" cx="186" cy="68" r="4" fill="none" /><circle class="nf-s-ink" cx="214" cy="68" r="4" fill="none" />
+            <path class="nf-s-mid" d="M232 70C262 70 262 104 212 112" fill="none" stroke-dasharray="5 4" />
+
+            <!-- edgebander infeed -->
+            <g class="nf-part">
+              <rect x="482" y="232" width="128" height="118" />
+              <rect x="482" y="232" width="128" height="22" />
+              <rect x="400" y="284" width="82" height="10" />
+              <rect x="500" y="270" width="40" height="28" />
+            </g>
+            <g class="nf-s-ink" fill="none"><circle cx="414" cy="300" r="5" /><circle cx="440" cy="300" r="5" /><circle cx="466" cy="300" r="5" /></g>
+            <path class="nf-s-soft" d="M556 270h40M556 282h40M556 294h28" />
+            <circle class="nf-lamp" cx="596" cy="243" r="5" />
+            <text class="nf-t nf-t--s" x="490" y="247">EDGEBANDER</text>
+            <text class="nf-t nf-t--s nf-t--acc" x="506" y="289">IDLE</text>
+
+            <!-- title block -->
+            <g class="nf-s-ink" fill="none">
+              <rect class="nf-bg" x="402" y="372" width="220" height="70" />
+              <path d="M402 396H622M402 420H622M540 372V396M540 420V442" />
+            </g>
+            <text class="nf-t nf-t--b" x="412" y="389">AEVUM EDGE</text>
+            <text class="nf-t" x="552" y="389">ПОДАЧА</text>
+            <text class="nf-t nf-t--acc" x="412" y="413">СТОРІНКУ НЕ ЗНАЙДЕНО</text>
+            <text class="nf-t" x="412" y="436">АРКУШ 404</text>
+            <text class="nf-t" x="552" y="436">М 1:10</text>
+            <!-- corner marks -->
+            <path class="nf-s-acc" d="M30 40V30H40M600 30H610V40" fill="none" stroke-width="1.6" />
+          </svg>
+          <figcaption class="mono">Fig. 404 — {uk.notFound.title.toLowerCase()}</figcaption>
+        </figure>
+      </div>
+
+      <div class="nf__en" lang="en">
+        <p class="label mono">{en.notFound.code}</p>
+        <div class="nf__en-row">
+          <div>
+            <h2 class="nf__en-title">{en.notFound.title}</h2>
+            <p class="nf__en-text">{en.notFound.text}</p>
+            <nav class="nf__links nf__links--sm" aria-label={en.notFound.more}>
+              {sections.map((p) => <a href={localizePath(p, 'en')}>{en.nav[navKey[p]]}</a>)}
+            </nav>
+          </div>
           <a class="btn btn--ghost" href={localizePath('/', 'en')}>{en.notFound.back}<Icon name="arrow" /></a>
         </div>
       </div>
@@ -28,12 +132,58 @@ const en = getDict('en');
 </BaseLayout>
 
 <style>
-  .nf { min-height: 80vh; border-bottom: 0; }
-  .nf__inner { display: grid; gap: 24px; }
-  .nf__inner :global(.nf__mark), .nf__inner > :global(svg) { width: 120px; height: auto; color: var(--ink); }
-  .nf__code { color: var(--accent); letter-spacing: 0.2em; font-size: 13px; }
-  .nf__cols { display: grid; gap: 48px; margin-top: 24px; }
-  @media (min-width: 900px) { .nf__cols { grid-template-columns: 1fr 1fr; } }
-  .nf__cols > div { display: grid; gap: 20px; justify-items: start; border-top: 1px solid var(--ink); padding-top: 28px; }
-  .nf__title { font-size: var(--fs-2xl); }
+  .nf { border-bottom: 0; }
+  .nf__grid { display: grid; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  @media (min-width: 960px) { .nf__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); } }
+  .nf__title { font-size: var(--fs-3xl); line-height: 1.02; letter-spacing: -0.03em; margin: 20px 0 0; max-width: 13ch; }
+  .nf__lead { margin-top: 24px; }
+  .nf .btn-row { margin-top: 32px; }
+  .nf__more { margin-top: 40px; }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .nf__links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; transition: border-color 0.2s var(--ease), color 0.2s var(--ease); }
+  .nf__links a:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .nf__links--sm a { min-height: 34px; padding: 0 12px; font-size: var(--fs-xs); background: transparent; }
+
+  .nf__art { margin: 0; position: relative; padding: 14px; border: 1px solid var(--line); background: var(--surface); }
+  .nf__art svg { display: block; width: 100%; height: auto; }
+  .nf__art figcaption { margin-top: 10px; font-size: var(--fs-xs); letter-spacing: 0.06em; color: var(--muted); }
+
+  .nf svg :is(.nf-s-ink, .nf-s-mid, .nf-s-soft, .nf-s-acc, .nf-part, .nf-ghost) { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .nf svg .nf-s-ink { stroke: var(--ink); }
+  .nf svg .nf-s-mid { stroke: var(--muted); }
+  .nf svg .nf-s-soft { stroke: var(--line-strong); }
+  .nf svg .nf-s-acc { stroke: var(--accent); }
+  .nf svg .nf-part { stroke: var(--ink); fill: var(--surface); stroke-width: 1.4; stroke-linejoin: round; }
+  .nf svg .nf-ghost { stroke: var(--accent); stroke-dasharray: 6 4; fill: var(--accent-soft); fill-opacity: 0.55; animation: nfGhost 2.6s ease-in-out infinite; }
+  .nf svg .nf-axis { stroke-dasharray: 14 4 2 4; opacity: 0.7; }
+  .nf svg .nf-arrow { fill: var(--muted); stroke: none; }
+  .nf svg .nf-bg { fill: var(--surface); }
+  .nf svg .nf-dot { fill: var(--accent); }
+  .nf svg .nf-lamp { fill: var(--signal); animation: nfBlink 1.2s steps(1) infinite; }
+  .nf svg .nf-t { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+  .nf svg .nf-t--b { fill: var(--ink); font-weight: 600; font-size: 13px; }
+  .nf svg .nf-t--acc { fill: var(--accent-ink); font-weight: 600; }
+  .nf svg .nf-t--s { font-size: 9px; }
+  .nf svg .nf-t--dim { fill: var(--ink); font-size: 13px; font-weight: 600; }
+  .nf svg .nf-z { animation: nfPick 4.8s var(--ease) infinite; }
+  @keyframes nfPick { 0%, 12% { transform: translateY(0); } 45%, 58% { transform: translateY(96px); } 90%, 100% { transform: translateY(0); } }
+  @keyframes nfGhost { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  @keyframes nfBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  .nf__en { margin-top: clamp(48px, 6vw, 80px); padding-top: 24px; border-top: 1px solid var(--ink); }
+  .nf__en-row { display: grid; gap: 20px; margin-top: 16px; align-items: end; }
+  @media (min-width: 900px) { .nf__en-row { grid-template-columns: 1fr auto; gap: 48px; } }
+  .nf__en-row > .btn { justify-self: start; }
+  .nf__en-title { font-size: var(--fs-xl); margin: 0; }
+  .nf__en-text { margin: 10px 0 0; color: var(--muted); max-width: 70ch; }
+  .nf__en .nf__links { margin-top: 16px; }
+
+  @media (max-width: 520px) {
+    .nf .btn-row .btn { flex: 1 1 100%; }
+    .nf__art { padding: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf svg * { animation: none !important; }
+    .nf svg .nf-ghost { opacity: 0.8; }
+  }
 </style>

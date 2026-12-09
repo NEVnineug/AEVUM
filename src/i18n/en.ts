@@ -690,9 +690,11 @@ const en: Dict = {
 
   notFound: {
     seo: { title: 'Page not found | AEVUM', description: 'Page not found.' },
-    title: 'Page not found',
-    text: 'The page may have been moved, or the address may contain a typo.',
+    title: 'This part isn’t on the drawing',
+    text: 'The vacuum gripper came down for a panel, but the stack is empty. The page may have been moved, or the address may contain a typo — these sections feed just fine:',
     back: 'Back to home',
+    code: 'Error 404 · sheet not found',
+    more: 'Other sections',
   },
 
   brochure: {
