@@ -7,7 +7,8 @@ import Roadmap from '../components/Roadmap.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
 import { getDict, localizePath, type Locale } from '../i18n';
-import render from '../assets/images/aevum-edge-render.jpg';
+import render from '../assets/images/product-edge.jpg';
+import { productImages } from '../config/products';
 import detailGripper from '../assets/images/detail-gripper.jpg';
 import detailInfeed from '../assets/images/detail-infeed.jpg';
 
@@ -19,10 +20,10 @@ const L = (p: string) => localizePath(p, lang);
 
 // Точки на фото першого екрана; below — підказка відкривається під точкою (біля верхнього краю фото)
 const annotations = [
-  { key: 'axis', x: 55.5, y: 13, side: 'right', below: true },
-  { key: 'gripper', x: 18.5, y: 40, side: 'right', below: false },
-  { key: 'feed', x: 72, y: 44, side: 'right', below: false },
-  { key: 'stack', x: 18, y: 66, side: 'left', below: false },
+  { key: 'axis', x: 32.5, y: 15, side: 'right', below: true },
+  { key: 'gripper', x: 54.5, y: 47, side: 'right', below: false },
+  { key: 'feed', x: 70, y: 60, side: 'right', below: false },
+  { key: 'base', x: 27, y: 86, side: 'right', below: false },
 ] as const;
 const hotspot = (key: string) => t.product.explorer.hotspots.find((x) => x.id === key);
 // «Для кого»: іконка й посилання для кожної аудиторії
@@ -49,9 +50,9 @@ const audienceLinks = ['/product#calculator', '/product#principle', '/technology
         <Picture
           src={render}
           formats={['avif', 'webp']}
-          widths={[640, 960, 1280, 1448]}
+          widths={[640, 960, 1280, 1678]}
           sizes="(min-width: 1100px) 60vw, 100vw"
-          alt={t.product.hero.subtitle}
+          alt={t.lineup.items[0].alt}
           loading="eager"
           fetchpriority="high"
           class="hero__img"
@@ -127,6 +128,32 @@ const audienceLinks = ['/product#calculator', '/product#principle', '/technology
           <a class="btn" href={L('/product')}>{t.common.learnProduct}<Icon name="arrow" /></a>
           <a class="btn btn--ghost" href={site.downloads[lang]} download><Icon name="download" />PDF</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LINEUP (3 продукти) ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={t.lineup.home.index} label={t.lineup.home.label} title={t.lineup.home.title} lead={t.lineup.home.lead} />
+      <div class="lineup swipe">
+        {t.lineup.items.map((it, i) => (
+          <a class="lineup__card" href={L(it.path)} data-reveal style={`--d:${i}`}>
+            <span class="lineup__media">
+              <Picture src={productImages[it.id as keyof typeof productImages].main} formats={['avif', 'webp']} widths={[420, 720]} sizes="(min-width: 1100px) 30vw, (min-width: 640px) 45vw, 84vw" alt={it.alt} class="lineup__img" />
+              <span class:list={['lineup__badge', 'status', it.status === 'dev' ? 'status--progress' : 'status--done']}>{t.lineup.status[it.status as 'dev' | 'ready']}</span>
+            </span>
+            <span class="lineup__body">
+              <span class="lineup__kind mono">{it.kind}</span>
+              <span class="lineup__name">{it.name}</span>
+              <span class="lineup__text">{it.text}</span>
+              <span class="lineup__facts">
+                {it.facts.map((f) => <span>{f}</span>)}
+              </span>
+              <span class="lineup__more">{t.lineup.home.more}<Icon name="arrow" /></span>
+            </span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -281,7 +308,7 @@ const audienceLinks = ['/product#calculator', '/product#principle', '/technology
   .hero__img, .hero__media :global(img) {
     width: 100%;
     height: auto;
-    aspect-ratio: 1448 / 1086;
+    aspect-ratio: 1678 / 937;
     object-fit: cover;
     background: var(--bg-2);
   }
@@ -292,7 +319,7 @@ const audienceLinks = ['/product#calculator', '/product#principle', '/technology
     color: var(--muted);
   }
 
-  .hero__annotations { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1448 / 1086; pointer-events: none; container-type: inline-size; }
+  .hero__annotations { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1678 / 937; pointer-events: none; container-type: inline-size; }
   .anno {
     position: absolute;
     left: var(--x);
@@ -674,6 +701,57 @@ const audienceLinks = ['/product#calculator', '/product#principle', '/technology
   }
 
   .stage__actions { margin-top: 32px; }
+  /* LINEUP */
+  .lineup { display: grid; gap: 16px; }
+  @media (min-width: 640px) { .lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 640px) and (max-width: 1099.98px) { .lineup > :first-child { grid-column: 1 / -1; } }
+  .lineup__card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    position: relative;
+    transition: border-color 0.25s var(--ease);
+  }
+  .lineup__card::before {
+    content: '';
+    position: absolute;
+    left: -1px; right: -1px; top: -1px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+    z-index: 1;
+  }
+  .lineup__card:hover { border-color: var(--line-strong); }
+  .lineup__card:hover::before { transform: scaleX(1); }
+  .lineup__media { position: relative; display: block; overflow: hidden; }
+  .lineup__media :global(picture) { display: block; }
+  .lineup__media :global(.lineup__img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .lineup__card:hover .lineup__media :global(.lineup__img) { transform: scale(1.03); }
+  .lineup__badge {
+    position: absolute;
+    left: 14px; top: 14px;
+    padding: 6px 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 10px;
+  }
+  .lineup__badge.status--progress::after { left: 10px; }
+  .lineup__body { display: flex; flex-direction: column; gap: 10px; padding: clamp(20px, 2vw, 28px); }
+  .lineup__kind { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .lineup__name { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; }
+  .lineup__text { color: var(--text-soft); font-size: var(--fs-card); line-height: 1.6; }
+  .lineup__facts { display: grid; gap: 6px; margin: 6px 0 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+  .lineup__facts span { display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: baseline; }
+  .lineup__facts span::before { content: ''; width: 6px; height: 6px; background: var(--accent); translate: 0 -1px; }
+  .lineup__more { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-sm); color: var(--accent); }
+  .lineup__more :global(svg) { width: 16px; height: 16px; transition: transform 0.25s var(--ease); }
+  .lineup__card:hover .lineup__more :global(svg) { transform: translateX(3px); }
 </style>
 
 <script>

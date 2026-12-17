@@ -4,7 +4,7 @@
  * Підстановки (заповнюються автоматично в src/views/PrivacyPage.astro):
  *   {email}        — site.contacts.email
  *   {site}         — адреса сайту
- *   {legalName}, {legalId}, {legalAddress} — реквізити з site.legal (src/config/site.ts);
+ *   {legalName}, {legalAddress} — реквізити з site.legal (src/config/site.ts);
  *                    поки вони порожні, на сторінці видно підсвічену заглушку.
  *
  * Блоки розділу (body): рядок — абзац; { list: [...] } — список; { table: { head, rows } } — таблиця.
@@ -29,7 +29,6 @@ export default {
   tocTitle: 'Зміст',
   placeholders: {
     legalName: '[повна юридична назва]',
-    legalId: '[код ЄДРПОУ]',
     legalAddress: '[адреса місцезнаходження]',
   },
   sections: [
@@ -47,7 +46,7 @@ export default {
       id: 'controller',
       h: 'Хто обробляє ваші дані',
       body: [
-        'Володільцем ваших персональних даних (контролером у розумінні GDPR) є {legalName}, код ЄДРПОУ {legalId}, місцезнаходження: {legalAddress} (далі — «AEVUM», «ми»).',
+        'Володільцем ваших персональних даних (контролером у розумінні GDPR) є {legalName}, місцезнаходження: {legalAddress} (далі — «AEVUM», «ми»).',
         'З усіх питань щодо персональних даних пишіть на {email}, бажано з темою листа «Персональні дані».',
       ],
     },
@@ -273,7 +272,7 @@ export default {
       id: 'contacts',
       h: 'Контакти',
       body: [
-        '{legalName}, код ЄДРПОУ {legalId}, {legalAddress}.',
+        '{legalName}, {legalAddress}.',
         'Email для питань щодо персональних даних: {email}.',
         'Політику викладено українською та англійською мовами. У разі розбіжностей між ними переважає українська версія.',
       ],

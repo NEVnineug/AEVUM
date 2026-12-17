@@ -9,6 +9,7 @@ import ComponentMap from '../components/ComponentMap.astro';
 import RoiCalculator from '../components/RoiCalculator.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
+import ProductSwitcher from '../components/ProductSwitcher.astro';
 import { site } from '../config/site';
 import { getDict, localizePath, type Locale } from '../i18n';
 import detailControl from '../assets/images/detail-control.jpg';
@@ -55,6 +56,9 @@ const quick = [
       </aside>
     </div>
   </section>
+
+  <!-- ============ PHOTO + PRODUCT LINEUP ============ -->
+  <ProductSwitcher lang={lang} current="edge" photoAlt={t.lineup.items[0].alt} />
 
   <!-- ============ OVERVIEW ============ -->
   <section class="section section--white">

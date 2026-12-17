@@ -6,18 +6,20 @@ import type { Dict } from './index';
 import pilot from './pages/pilot.en';
 import careers from './pages/careers.en';
 import privacy from './pages/privacy.en';
+import lineup from './pages/lineup.en';
+import pro from './pages/pro.en';
 
 
 const en: Dict = {
   meta: {
     siteName: 'AEVUM',
     defaultDescription:
-      'AEVUM is a Ukrainian technology company developing affordable robotic systems for furniture manufacturing. AEVUM Edge automatically feeds panels into edgebanding machines.',
+      'AEVUM is a Ukrainian technology company developing affordable robotic systems for furniture manufacturing. The AEVUM Edge, Edge Pro and Cut Pro range automatically feeds panels into edgebanding machines and panel saws.',
   },
 
   nav: {
     home: 'Home',
-    product: 'AEVUM Edge',
+    product: 'Products',
     technology: 'Technology',
     about: 'Company',
     contact: 'Contact',
@@ -41,7 +43,8 @@ const en: Dict = {
     aria: 'Next page',
     pages: {
       '/': 'Back to the start: AEVUM and the system in brief.',
-      '/product': 'How the system works, what it is made of and what it gives a plant.',
+      '/product': 'The AEVUM Edge, Edge Pro and Cut Pro range: how the system works and what it gives a plant.',
+      '/product/cut-pro': 'Robotic panel feeding for the panel saw, built on an industrial robot.',
       '/technology': 'Robotics, automation, control and software.',
       '/about': 'Mission, approach, team and company milestones.',
       '/pilot': 'Pilot program terms, plant requirements and partnership formats.',
@@ -52,6 +55,7 @@ const en: Dict = {
   common: {
     requestDemo: 'Request a demo',
     learnProduct: 'Explore AEVUM Edge',
+    allProducts: 'All products',
     downloadPdf: 'Download product overview (PDF)',
     contactUs: 'Contact us',
     becomePilot: 'Become a pilot partner',
@@ -98,25 +102,26 @@ const en: Dict = {
   /* ------------------------------------------------------------------ */
   home: {
     seo: {
-      title: 'AEVUM — robotic panel feeding for edgebanding machines',
+      title: 'AEVUM — robotic panel feeding for woodworking machines',
       description:
-        'AEVUM builds affordable robotics for furniture plants. AEVUM Edge automates feeding particleboard and MDF panels into edgebanding machines.',
+        'AEVUM builds affordable robotics for furniture plants: AEVUM Edge, Edge Pro and Cut Pro automate feeding particleboard and MDF panels into the machine.',
     },
     hero: {
       eyebrow: 'AEVUM Edge · Robotic panel feeding',
       title: 'Machines shouldn’t wait for people',
-      lead: 'AEVUM develops affordable robotic systems for furniture manufacturing. Our first product, AEVUM Edge, automatically feeds particleboard and MDF panels into the edgebanding machine — so your machines can keep running without waiting for an operator.',
+      lead: 'AEVUM develops affordable robotic systems for furniture manufacturing. Our solutions automatically feed particleboard and MDF panels into the machine — so your equipment keeps running without waiting for an operator.',
       stage: 'Stage: prototype · now accepting pilot partners',
       annotations: {
         gripper: 'Vacuum gripper',
         axis: 'Vertical Z-axis',
         feed: 'Machine infeed',
         stack: 'Panel stack',
+        base: 'Support base',
       },
     },
     stats: [
       { value: '5–10×', label: 'lower robotics and integration cost than typical industrial solutions — our target' },
-      { value: '6–8 months', label: 'target payback period for the manufacturer’s investment' },
+      { value: '6–12 months', label: 'target payback period for the manufacturer’s investment' },
       { value: 'MFC · MDF', label: 'melamine-faced chipboard, MDF and other furniture sheet materials' },
     ],
     problem: {
@@ -127,7 +132,7 @@ const en: Dict = {
       items: [
         {
           title: 'Machine downtime',
-          text: 'The edgebanding machine stops whenever there is no one at the infeed: breaks, shift changes, staff being moved between work areas.',
+          text: 'The machine stops whenever there is no one at the infeed: breaks, shift changes, staff being moved between work areas.',
         },
         {
           title: 'Dependence on manual labour',
@@ -147,7 +152,7 @@ const en: Dict = {
       index: '02',
       label: 'The solution',
       title: 'AEVUM Edge — a robot that loads your machine',
-      lead: 'A compact robotic system installed at the edgebanding machine’s infeed picks a panel from the stack with a vacuum gripper and feeds it into the machine at a pace that matches its capacity.',
+      lead: 'A compact robotic system installed at the machine’s infeed picks a panel from the stack with a vacuum gripper and feeds it into the machine at a pace that matches its capacity.',
       points: [
         'Automatic feeding of particleboard, MDF and other sheet materials',
         'Vacuum suction gripping designed to protect the decorative surface',
@@ -156,7 +161,7 @@ const en: Dict = {
       ],
     },
     benefits: {
-      index: '03',
+      index: '04',
       label: 'Benefits',
       title: 'What your production gains',
       compare: { caption: 'Machine run time over a shift', manual: 'Manual feeding', auto: 'With AEVUM Edge', idle: 'idle' },
@@ -169,7 +174,7 @@ const en: Dict = {
       ],
     },
     process: {
-      index: '04',
+      index: '05',
       label: 'How it works',
       title: 'Four steps instead of manual feeding',
       lead: 'The system runs the complete feeding cycle on its own — from the stack on the pallet to the machine’s infeed conveyor.',
@@ -181,7 +186,7 @@ const en: Dict = {
       ],
     },
     audience: {
-      index: '05',
+      index: '06',
       label: 'Who it’s for',
       title: 'Built for those responsible for production efficiency',
       items: [
@@ -192,7 +197,7 @@ const en: Dict = {
       ],
     },
     stage: {
-      index: '06',
+      index: '07',
       label: 'Development stage',
       title: 'We are building the product together with manufacturers',
       lead: 'AEVUM Edge is at the prototype stage. We are looking for furniture manufacturers ready to become pilot partners: to test the system in a real work area and help shape its final design.',
@@ -433,7 +438,7 @@ const en: Dict = {
       title: 'AEVUM engineering principles',
       items: [
         { title: 'Affordability', text: 'Our goal is to cut the cost of robots and their integration by 5–10× compared with typical industrial solutions.' },
-        { title: 'Fast payback', text: 'We design for an investment payback of roughly 6–8 months. This is a target that we will validate in real production environments.' },
+        { title: 'Fast payback', text: 'We design for an investment payback of roughly 6–12 months. This is a target that we will validate in real production environments.' },
         { title: 'Compatibility', text: 'The system works alongside existing equipment and doesn’t require rebuilding the shop floor.' },
         { title: 'Modularity', text: 'From a single work area to adjacent processes — without replacing the base platform.' },
         { title: 'Safety', text: 'Perimeter sensors, obstacle detection and emergency-state handling are built into the architecture from day one.' },
@@ -687,6 +692,8 @@ const en: Dict = {
   pilot,
   careers,
   privacy,
+  lineup,
+  pro,
 
   notFound: {
     seo: { title: 'Page not found | AEVUM', description: 'Page not found.' },
@@ -696,9 +703,39 @@ const en: Dict = {
   },
 
   brochure: {
-    title: 'AEVUM Edge — product overview',
-    subtitle: 'Robotic system for automatic feeding of furniture panels into edgebanding machines',
+    title: 'AEVUM — product overview',
+    subtitle: 'Robotic systems for automatic feeding of furniture panels into the machine',
     contacts: 'Contact',
+    doc: 'Product overview',
+    contents: 'Contents',
+    toc: [
+      { t: 'Problem and solution', p: 2 },
+      { t: 'What the plant gets', p: 2 },
+      { t: 'How it works', p: 2 },
+      { t: 'Product range', p: 3 },
+      { t: 'Turnkey integration and guarantees', p: 3 },
+      { t: 'AEVUM Edge: specifications and stage', p: 4 },
+      { t: 'Who it is for', p: 4 },
+      { t: 'Getting started, pilot and contact', p: 4 },
+    ],
+    problemFlag: 'Today',
+    solutionFlag: 'With AEVUM',
+    photo: 'AEVUM Edge at the feeding station',
+    edgeSpecs: 'AEVUM Edge — specifications',
+    pilotLabel: 'Pilot program',
+    pilotCta: 'Terms of participation',
+    qr: 'Scan to send a request on our website',
+    site: 'Website',
+    start: {
+      title: 'How to get started',
+      steps: [
+        { t: 'Request', d: 'Send a request via the website, by phone or on Telegram.' },
+        { t: 'Site audit', d: 'We analyse the machine, parts, cycle and work area.' },
+        { t: 'Specification and proposal', d: 'We agree the acceptance criteria and prepare a commercial proposal.' },
+        { t: 'Integration and start-up', d: 'Installation, set-up, commissioning and staff training.' },
+      ],
+    },
+    legal: 'Pricing is individual — after a site audit we prepare a commercial proposal.',
   },
 };
 

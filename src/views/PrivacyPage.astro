@@ -20,8 +20,7 @@ const legal = (value: string, placeholder: string) =>
 const vars: Record<string, string> = {
   email: `<a href="mailto:${site.contacts.email}">${site.contacts.email}</a>`,
   site: `<a href="${localizePath('/', lang)}">${esc(siteAddr)}</a>`,
-  legalName: legal(site.legal.name, p.placeholders.legalName),
-  legalId: legal(site.legal.id, p.placeholders.legalId),
+  legalName: legal(site.legal.name[lang], p.placeholders.legalName),
   legalAddress: legal(site.legal.address, p.placeholders.legalAddress),
 };
 const fill = (s: string) => esc(s).replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);

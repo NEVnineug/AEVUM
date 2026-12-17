@@ -1,130 +1,265 @@
 ---
 /**
- * Службова сторінка формату A4 для генерації PDF-презентації (npm run pdf).
- * Не індексується і не потрапляє в карту сайту.
+ * Службова сторінка формату A4 для генерації PDF-огляду продуктів (npm run pdf).
+ * 4 сторінки: обкладинка · проблема/рішення/переваги/процес · лінійка продуктів, інтеграція й гарантії ·
+ * характеристики AEVUM Edge, етап, для кого, пілот і контакти з QR-кодом.
+ * Ціни не публікуємо. Не індексується і не потрапляє в карту сайту.
  */
 import { Image } from 'astro:assets';
+import QRCode from 'qrcode';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import { site, SITE_URL } from '../config/site';
+import { BASE_PATH } from '../config/site-url.mjs';
+import { productImages } from '../config/products';
 import { getDict, localizePath, type Locale } from '../i18n';
-import render from '../assets/images/aevum-edge-render.jpg';
+import detailGripper from '../assets/images/detail-gripper.jpg';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getDict(lang);
+const b = t.brochure;
 const h = t.home;
 const p = t.product;
+const k = t.pro;
 const c = site.contacts;
-const host = new URL(SITE_URL).host;
+const year = new Date().getFullYear();
 const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s] ?? s;
+const siteAddr = (SITE_URL.replace(/\/$/, '') + (BASE_PATH === '/' ? '' : BASE_PATH.replace(/\/$/, ''))).replace(/^https?:\/\//, '');
+const contactUrl = new URL(localizePath('/contact', lang) + '?type=demo#form', SITE_URL).href;
+const qrSvg = await QRCode.toString(contactUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0d0e10', light: '#ffffff' } });
+const total = 4;
+const pg = (n: number) => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+const specs = p.specs.rows.filter((r) => !r.pending && !r.future);
 ---
-<BaseLayout lang={lang} path="/brochure" title={t.brochure.title} description={t.brochure.subtitle} noindex bare>
+<BaseLayout lang={lang} path="/brochure" title={b.title} description={b.subtitle} noindex bare>
   <div class="doc">
-    <!-- PAGE 1 -->
-    <section class="sheet">
-      <header class="sheet__top">
-        <Logo variant="horizontal" class="sheet__logo" />
-        <span class="mono">{t.brochure.title.split('—')[1]?.trim().toUpperCase()} · {new Date().getFullYear()} · 01 / 02</span>
-      </header>
-
-      <div class="cover">
-        <p class="mono cover__eyebrow">{h.hero.eyebrow}</p>
-        <h1 class="cover__title">AEVUM Edge</h1>
-        <p class="cover__sub">{t.brochure.subtitle}</p>
-      </div>
-
-      <figure class="cover__img">
-        <Image src={render} format="jpg" quality={82} width={1400} alt="" loading="eager" />
+    <!-- ================= 1 · ОБКЛАДИНКА ================= -->
+    <section class="sheet sheet--cover">
+      <figure class="cv-photo">
+        <Image src={productImages.edge.main} format="jpg" quality={84} width={1600} alt={b.photo} loading="eager" />
+        <div class="cv-photo__top">
+          <Logo variant="horizontal" class="cv-logo" />
+          <span class="mono">{b.doc} · {year}</span>
+        </div>
         <figcaption class="mono">{t.common.conceptNote}</figcaption>
       </figure>
 
-      <div class="two">
-        <div>
-          <h2 class="h2"><span class="mono">01</span>{h.problem.label}</h2>
-          <p class="body">{h.problem.title}. {h.problem.items.map((i) => i.title).join(' · ')}.</p>
-        </div>
-        <div>
-          <h2 class="h2"><span class="mono">02</span>{h.solution.label}</h2>
-          <p class="body">{h.solution.lead}</p>
+      <div class="cv-body">
+        <p class="mono cv-eyebrow">AEVUM Edge · Edge Pro · Cut Pro</p>
+        <h1 class="cv-title">{h.hero.title}</h1>
+        <p class="cv-sub">{b.subtitle}</p>
+
+        <div class="cv-grid">
+          <dl class="cv-kpis">
+            {h.stats.map((s, i) => (
+              <div>
+                <dt>{s.value}</dt>
+                <dd>{s.label}{i < 2 ? '*' : ''}</dd>
+              </div>
+            ))}
+          </dl>
+          <nav class="cv-toc" aria-label={b.contents}>
+            <p class="mono cv-toc__h">{b.contents}</p>
+            <ol>
+              {b.toc.map((x, i) => (
+                <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><span>{x.t}</span><i></i><span class="mono">{String(x.p).padStart(2, '0')}</span></li>
+              ))}
+            </ol>
+          </nav>
         </div>
       </div>
 
-      <div>
-        <h2 class="h2"><span class="mono">03</span>{h.audience.label}</h2>
+      <footer class="cv-foot">
+        <span>* {t.common.targetNote}</span>
+        <span class="mono">{siteAddr}</span>
+      </footer>
+    </section>
+
+    <!-- ================= 2 · ПРОБЛЕМА → РІШЕННЯ ================= -->
+    <section class="sheet">
+      <header class="top"><Logo variant="horizontal" class="top__logo" /><span class="mono">{b.doc} · {pg(2)}</span></header>
+
+      <div class="sec">
+        <h2 class="h2"><span class="mono">01</span>{b.toc[0].t}</h2>
+        <div class="vs">
+          <div class="vs__card vs__card--before">
+            <span class="flag">{b.problemFlag}</span>
+            <p class="vs__title">{h.problem.title}</p>
+            <ul class="vs__list">
+              {h.problem.items.map((x) => <li><strong>{x.title}</strong><span>{x.text}</span></li>)}
+            </ul>
+          </div>
+          <span class="vs__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+          <div class="vs__card vs__card--after">
+            <span class="flag flag--accent">{b.solutionFlag}</span>
+            <p class="vs__title">{h.solution.title}</p>
+            <p class="vs__lead">{h.solution.lead}</p>
+            <ul class="checks">
+              {h.solution.points.map((x) => <li>{x}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2 class="h2"><span class="mono">02</span>{h.benefits.title}</h2>
+        <div class="benefits">
+          {h.benefits.items.map((x) => (
+            <div>
+              <Icon name={x.icon} size={20} />
+              <strong>{x.title}</strong>
+              <p>{x.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="sec sec--grow">
+        <h2 class="h2"><span class="mono">03</span>{h.process.title}</h2>
+        <div class="proc">
+          <figure class="proc__img">
+            <Image src={detailGripper} format="jpg" quality={82} width={700} alt="" />
+          </figure>
+          <ol class="proc__steps">
+            {h.process.steps.map((s, i) => (
+              <li><span class="proc__n mono">{String(i + 1).padStart(2, '0')}</span><strong>{s.title}</strong><p>{s.text}</p></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3 · ЛІНІЙКА, ІНТЕГРАЦІЯ, ГАРАНТІЇ ================= -->
+    <section class="sheet">
+      <header class="top"><Logo variant="horizontal" class="top__logo" /><span class="mono">{b.doc} · {pg(3)}</span></header>
+
+      <div class="sec">
+        <h2 class="h2"><span class="mono">04</span>{t.lineup.home.title}</h2>
+        <p class="sec__lead">{t.lineup.home.lead}</p>
+        <div class="line">
+          {t.lineup.items.map((it) => (
+            <article class:list={['prod', { 'prod--main': it.id === 'edge' }]}>
+              <figure class="prod__img">
+                <Image src={productImages[it.id as keyof typeof productImages].main} format="jpg" quality={80} width={640} alt={it.alt} />
+                <span class:list={['chip', it.status === 'dev' ? 'chip--dev' : 'chip--ready']}>{t.lineup.status[it.status as 'dev' | 'ready']}</span>
+              </figure>
+              <div class="prod__body">
+                <span class="mono prod__kind">{it.kind}</span>
+                <strong class="prod__name">{it.name}</strong>
+                <p class="prod__text">{it.text}</p>
+                <ul class="prod__facts">{it.facts.map((f) => <li>{f}</li>)}</ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2 class="h2"><span class="mono">05</span>{k.turnkey.title}</h2>
+        <div class="tk">
+          <dl class="tk__facts">
+            {k.turnkey.facts.map((f) => <div><dt>{f.v}</dt><dd>{f.k}</dd></div>)}
+          </dl>
+          <div class="tk__services">
+            {k.turnkey.services.map((s) => (
+              <div><Icon name={s.icon} size={16} /><strong>{s.title}</strong><p>{s.text}</p></div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="sec sec--grow">
+        <div class="gt">
+          <div class="gt__card">
+            <Icon name="shield" size={18} />
+            <strong>{k.guarantee.warranty.title}</strong>
+            <p>{k.guarantee.warranty.text}</p>
+          </div>
+          <div class="gt__card gt__card--accent">
+            <Icon name="check" size={18} />
+            <strong>{k.guarantee.refund.title}</strong>
+            <p>{k.guarantee.refund.text}</p>
+          </div>
+          <div class="gt__tz">
+            <strong>{k.guarantee.tz.title}</strong>
+            <p>{k.guarantee.tz.lead}</p>
+            <ul class="checks checks--2">{k.guarantee.tz.items.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </div>
+        <p class="fn">{k.guarantee.note}</p>
+      </div>
+    </section>
+
+    <!-- ================= 4 · AEVUM EDGE, ДЛЯ КОГО, ПІЛОТ, КОНТАКТИ ================= -->
+    <section class="sheet">
+      <header class="top"><Logo variant="horizontal" class="top__logo" /><span class="mono">{b.doc} · {pg(4)}</span></header>
+
+      <div class="sec">
+        <h2 class="h2"><span class="mono">06</span>{b.toc[5].t}</h2>
+        <div class="edge">
+          <div>
+            <table class="specs">
+              <tbody>{specs.map((r) => <tr><th>{r.k}</th><td>{r.v}</td></tr>)}</tbody>
+            </table>
+            <p class="fn">{p.specs.note}</p>
+          </div>
+          <div>
+            <p class="mono edge__h">{h.stage.label}</p>
+            <ul class="road">
+              {t.roadmap.map((r) => (
+                <li class={`is-${r.status}`}><i></i><span>{r.title}</span><em class="mono">{statusLabel(r.status)}</em></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2 class="h2"><span class="mono">07</span>{h.audience.title}</h2>
         <ul class="aud">
           {h.audience.items.map((a) => <li><strong>{a.title}</strong><span>{a.text}</span></li>)}
         </ul>
       </div>
 
-      <div class="kpis">
-        {h.stats.map((s, i) => (
-          <div><strong>{s.value}</strong><span>{s.label}{i < 2 ? '*' : ''}</span></div>
-        ))}
-      </div>
-      <p class="foot-note">* {t.common.targetNote}</p>
-    </section>
-
-    <!-- PAGE 2 -->
-    <section class="sheet">
-      <header class="sheet__top">
-        <Logo variant="horizontal" class="sheet__logo" />
-        <span class="mono">02 / 02</span>
-      </header>
-
-      <h2 class="h2"><span class="mono">04</span>{h.benefits.title}</h2>
-      <div class="benefits">
-        {h.benefits.items.map((b) => (
-          <div>
-            <Icon name={b.icon} size={22} />
-            <strong>{b.title}</strong>
-            <p>{b.text}</p>
-          </div>
-        ))}
+      <div class="sec">
+        <h2 class="h2"><span class="mono">08</span>{b.start.title}</h2>
+        <ol class="start">
+          {b.start.steps.map((s, i) => (
+            <li><span class="start__n mono">{String(i + 1).padStart(2, '0')}</span><strong>{s.t}</strong><p>{s.d}</p></li>
+          ))}
+        </ol>
       </div>
 
-      <h2 class="h2"><span class="mono">05</span>{h.process.title}</h2>
-      <ol class="steps">
-        {h.process.steps.map((s, i) => (
-          <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><strong>{s.title}</strong><p>{s.text}</p></li>
-        ))}
-      </ol>
-
-      <div class="two two--wide">
+      <div class="pilot">
         <div>
-          <h2 class="h2"><span class="mono">06</span>{p.specs.title}</h2>
-          <table class="specs">
-            <tbody>
-              {p.specs.rows.filter((r) => !r.pending).map((r) => (
-                <tr><th>{r.k}</th><td>{r.v}</td></tr>
-              ))}
-            </tbody>
-          </table>
-          <p class="foot-note">{p.specs.note}</p>
+          <p class="mono pilot__label">{b.pilotLabel}</p>
+          <p class="pilot__title">{t.pilot.hero.title}</p>
+          <p class="pilot__lead">{t.pilot.hero.lead}</p>
         </div>
-        <div>
-          <h2 class="h2"><span class="mono">07</span>{h.stage.label}</h2>
-          <ul class="road">
-            {t.roadmap.map((r) => (
-              <li class={`is-${r.status}`}><i></i><span>{r.title}</span><em class="mono">{statusLabel(r.status)}</em></li>
-            ))}
-          </ul>
-        </div>
+        <dl class="pilot__facts">
+          {t.pilot.hero.facts.map((f) => <div><dt class="mono">{f.k}</dt><dd>{f.v}</dd></div>)}
+        </dl>
       </div>
 
       <footer class="contacts">
-        <div>
-          <p class="mono">{t.brochure.contacts}</p>
+        <div class="contacts__main">
+          <p class="mono contacts__label">{b.contacts}</p>
           <p class="contacts__cta">{h.cta.title}</p>
+          <ul class="contacts__list">
+            <li><Icon name="mail" size={14} />{c.email}</li>
+            <li><Icon name="phone" size={14} /><span class="nowrap">{c.phone.replace(/ /g, '\u00a0')}</span></li>
+            {c.telegram && <li><Icon name="telegram" size={14} />t.me/{c.telegram}</li>}
+            <li><Icon name="globe" size={14} />{siteAddr}</li>
+          </ul>
         </div>
-        <ul>
-          <li>{c.email}</li>
-          <li class="nowrap">{c.phone.replace(/ /g, '\u00a0')}</li>
-          {c.telegram && <li>t.me/{c.telegram}</li>}
-          <li>{host}{localizePath('/contact', lang)}</li>
-        </ul>
+        <div class="contacts__qr">
+          <span class="qr" set:html={qrSvg}></span>
+          <span class="contacts__qr-text">{b.qr}</span>
+        </div>
       </footer>
+      <p class="fn legal">{b.legal} · © {year} AEVUM · {site.legal.name[lang]}</p>
     </section>
   </div>
 </BaseLayout>
@@ -136,81 +271,192 @@ const statusLabel = (s: string) => (t.common.status as Record<string, string>)[s
 </style>
 
 <style>
-  .doc { display: grid; gap: 24px; justify-content: center; padding: 24px 0; }
+  .doc {
+    display: grid; gap: 24px; justify-content: center; padding: 24px 0;
+    /* документ завжди світлий — незалежно від теми сайту */
+    --ink: #0d0e10; --ink-2: #2f3237; --muted: #626770; --line: #d9dad5; --line-strong: #b8bab4;
+    --accent: #1846f5; --accent-soft: #e6ecff; --signal: #f2b705; --paper: #f3f3f0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
   @media print { .doc { gap: 0; padding: 0; } }
   .sheet {
     width: 210mm;
     height: 297mm;
     background: #fff;
-    padding: 14mm 15mm 12mm;
+    padding: 12mm 14mm 11mm;
     display: flex;
     flex-direction: column;
-    gap: 6mm;
+    gap: 6.5mm;
     overflow: hidden;
     break-after: page;
     position: relative;
-    font-size: 9.5pt;
+    font-size: 8.5pt;
     line-height: 1.45;
     color: var(--ink);
   }
   .sheet:last-child { break-after: auto; }
-  .sheet__top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 4mm; border-bottom: 1px solid var(--ink); }
-  .sheet__top .mono { font-size: 7.5pt; letter-spacing: 0.12em; color: var(--muted); }
-  .sheet__top :global(svg) { height: 14px; width: auto; }
+  .mono { font-family: var(--font-mono); }
+  .nowrap { white-space: nowrap; }
 
-  .cover { margin-top: 4mm; }
-  .cover__eyebrow { font-size: 8pt; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
-  .cover__title { font-size: 44pt; letter-spacing: -0.045em; line-height: 1; margin-top: 3mm; }
-  .cover__sub { font-size: 13pt; font-weight: 600; letter-spacing: -0.01em; margin-top: 3mm; max-width: 140mm; line-height: 1.3; }
-  .cover__img { margin: 0; }
-  .cover__img :global(img) { width: 100%; height: 100mm; object-fit: cover; }
-  .cover__img figcaption { font-size: 6.5pt; color: var(--muted); margin-top: 1.5mm; }
+  /* ---------- шапка внутрішніх сторінок ---------- */
+  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 3.5mm; border-bottom: 1px solid var(--ink); }
+  .top .mono { font-size: 7pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .top :global(.top__logo) { height: 12px; width: auto; }
 
-  .h2 { font-size: 12pt; display: flex; gap: 3mm; align-items: baseline; margin-bottom: 2.5mm; letter-spacing: -0.01em; }
-  .h2 .mono { font-size: 7.5pt; color: var(--accent); font-weight: 500; }
-  .body { color: var(--ink-2); }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
-  .two--wide { grid-template-columns: 1.25fr 1fr; }
+  .sec { display: grid; gap: 3mm; }
+  .sec--grow { flex: 1; align-content: start; }
+  .h2 { font-size: 13pt; font-weight: 650; display: flex; gap: 3mm; align-items: baseline; letter-spacing: -0.015em; line-height: 1.2; }
+  .h2 .mono { font-size: 7.5pt; color: var(--accent); font-weight: 500; letter-spacing: 0.08em; }
+  .sec__lead { color: var(--ink-2); max-width: 150mm; margin-top: -1mm; }
+  .fn { font-size: 6.8pt; color: var(--muted); line-height: 1.4; }
 
-  .aud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
-  .aud li { border-top: 1px solid var(--ink); padding-top: 2.5mm; display: grid; gap: 1mm; align-content: start; }
-  .aud strong { font-size: 8.5pt; line-height: 1.3; }
-  .aud span { font-size: 7.5pt; color: var(--muted); }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); margin-top: auto; }
-  .kpis div { padding: 4mm; border-right: 1px solid var(--line); display: grid; gap: 1.5mm; }
-  .kpis div:last-child { border-right: 0; }
-  .kpis strong { font-size: 20pt; letter-spacing: -0.03em; line-height: 1; }
-  .kpis span { font-size: 8pt; color: var(--muted); }
-  .foot-note { font-size: 7pt; color: var(--muted); }
+  .checks { display: grid; gap: 1.6mm; }
+  .checks li { display: grid; grid-template-columns: 3.4mm 1fr; gap: 2mm; align-items: start; }
+  .checks li::before { content: ''; width: 2.6mm; height: 2.6mm; margin-top: 0.6mm; border: 1px solid var(--accent); background: linear-gradient(var(--accent), var(--accent)) center / 1.2mm 1.2mm no-repeat; }
+  .checks--2 { grid-template-columns: 1fr 1fr; column-gap: 4mm; }
+
+  /* ---------- 1 · обкладинка ---------- */
+  .sheet--cover { padding: 0; gap: 0; }
+  .cv-photo { margin: 0; position: relative; height: 148mm; overflow: hidden; background: #2a2d31; }
+  .cv-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; display: block; }
+  .cv-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(8 9 11 / 0.55), transparent 28%, transparent 78%, rgb(8 9 11 / 0.35)); }
+  .cv-photo__top { position: absolute; z-index: 1; top: 11mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+  .cv-photo__top :global(.cv-logo) { height: 15px; width: auto; }
+  .cv-photo__top .mono { font-size: 7pt; letter-spacing: 0.16em; text-transform: uppercase; }
+  .cv-photo figcaption { position: absolute; z-index: 1; right: 14mm; bottom: 4mm; font-size: 6pt; color: rgb(255 255 255 / 0.75); }
+
+  .cv-body { padding: 10mm 14mm 0; display: grid; gap: 3mm; }
+  .cv-eyebrow { font-size: 7.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .cv-title { font-size: 34pt; font-weight: 650; letter-spacing: -0.045em; line-height: 0.98; max-width: 160mm; }
+  .cv-sub { font-size: 12pt; font-weight: 550; color: var(--ink-2); letter-spacing: -0.01em; line-height: 1.3; max-width: 140mm; }
+  .cv-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 9mm; margin-top: 5mm; }
+  .cv-kpis { display: grid; border-top: 1px solid var(--ink); }
+  .cv-kpis div { display: grid; grid-template-columns: 34mm 1fr; gap: 3mm; align-items: baseline; padding: 2.6mm 0; border-bottom: 1px solid var(--line); }
+  .cv-kpis dt { font-size: 17pt; font-weight: 650; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+  .cv-kpis dd { font-size: 7.5pt; color: var(--muted); line-height: 1.35; }
+  .cv-toc { border-top: 1px solid var(--ink); }
+  .cv-toc__h { font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); padding: 2.6mm 0 1mm; }
+  .cv-toc li { display: grid; grid-template-columns: 6mm auto 1fr auto; gap: 2mm; align-items: baseline; padding: 1.15mm 0; font-size: 8.5pt; }
+  .cv-toc li .mono { font-size: 7pt; color: var(--muted); }
+  .cv-toc li i { border-bottom: 1px dotted var(--line-strong); transform: translateY(-0.8mm); }
+  .cv-foot { margin-top: auto; padding: 0 14mm 10mm; display: flex; justify-content: space-between; gap: 6mm; font-size: 6.8pt; color: var(--muted); }
+  .cv-foot .mono { letter-spacing: 0.08em; }
+
+  /* ---------- 2 · проблема/рішення ---------- */
+  .vs { display: grid; grid-template-columns: 1fr 7mm 1.08fr; align-items: stretch; }
+  .vs__card { padding: 5mm; display: grid; gap: 2.4mm; align-content: start; }
+  .vs__card--before { background: var(--paper); }
+  .vs__card--after { border: 1px solid var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+  .vs__arrow { display: grid; place-items: center; color: var(--accent); }
+  .flag { justify-self: start; font-family: var(--font-mono); font-size: 6.5pt; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.8mm 2mm; background: #fff; border: 1px solid var(--line-strong); color: var(--muted); }
+  .flag--accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .vs__title { font-size: 11pt; font-weight: 650; letter-spacing: -0.015em; line-height: 1.22; }
+  .vs__lead { color: var(--ink-2); }
+  .vs__list { display: grid; gap: 2mm; }
+  .vs__list li { display: grid; gap: 0.4mm; padding-left: 3.4mm; position: relative; }
+  .vs__list li::before { content: ''; position: absolute; left: 0; top: 1.6mm; width: 1.6mm; height: 1.6mm; background: #c4442f; border-radius: 50%; opacity: 0.8; }
+  .vs__list strong { font-size: 8.5pt; }
+  .vs__list span { font-size: 7.6pt; color: var(--muted); line-height: 1.38; }
 
   .benefits { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); }
   .benefits div { padding: 3.5mm; border-right: 1px solid var(--line); display: grid; gap: 1.5mm; align-content: start; }
   .benefits div:last-child { border-right: 0; }
   .benefits :global(svg) { color: var(--accent); }
-  .benefits strong { font-size: 9pt; line-height: 1.25; }
-  .benefits p { font-size: 7.5pt; color: var(--muted); line-height: 1.4; }
+  .benefits strong { font-size: 8.6pt; line-height: 1.25; }
+  .benefits p { font-size: 7.3pt; color: var(--muted); line-height: 1.38; }
 
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
-  .steps li { border-top: 1px solid var(--ink); padding-top: 2.5mm; display: grid; gap: 1mm; align-content: start; }
-  .steps .mono { font-size: 7.5pt; color: var(--accent); }
-  .steps strong { font-size: 9.5pt; }
-  .steps p { font-size: 8pt; color: var(--muted); }
+  .proc { display: grid; grid-template-columns: 62mm 1fr; gap: 6mm; align-items: stretch; }
+  .proc__img { margin: 0; min-height: 70mm; }
+  .proc__img :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .proc__steps { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; align-content: start; }
+  .proc__steps li { display: grid; gap: 1mm; padding-top: 2.6mm; border-top: 1px solid var(--ink); align-content: start; }
+  .proc__n { justify-self: start; font-size: 7pt; color: #fff; background: var(--accent); padding: 0.5mm 1.6mm; }
+  .proc__steps strong { font-size: 9.5pt; }
+  .proc__steps p { font-size: 7.8pt; color: var(--muted); }
 
-  .specs { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-size: 8pt; }
-  .specs th, .specs td { text-align: left; vertical-align: top; padding: 1.6mm 0; border-bottom: 1px solid var(--line); }
-  .specs th { width: 38%; color: var(--muted); font-weight: 500; padding-right: 3mm; }
+  /* ---------- 3 · лінійка ---------- */
+  .line { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .prod { border: 1px solid var(--line); display: grid; grid-template-rows: auto 1fr; }
+  .prod--main { border-color: var(--ink); }
+  .prod__img { margin: 0; position: relative; height: 38mm; overflow: hidden; }
+  .prod__img :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip { position: absolute; left: 2mm; top: 2mm; font-family: var(--font-mono); font-size: 5.8pt; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.7mm 1.6mm; background: #fff; display: inline-flex; gap: 1.2mm; align-items: center; }
+  .chip::before { content: ''; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--ink); }
+  .chip--dev::before { background: var(--signal); }
+  .prod__body { padding: 3.2mm; display: grid; gap: 1.3mm; align-content: start; }
+  .prod__kind { font-size: 6.2pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .prod__name { font-size: 11.5pt; letter-spacing: -0.02em; line-height: 1.1; }
+  .prod__text { font-size: 7.4pt; color: var(--ink-2); line-height: 1.38; }
+  .prod__facts { display: grid; gap: 0.8mm; padding-top: 1.8mm; margin-top: 0.6mm; border-top: 1px solid var(--line); font-size: 7.2pt; }
+  .prod__facts li { display: grid; grid-template-columns: 2.6mm 1fr; gap: 1mm; align-items: baseline; }
+  .prod__facts li::before { content: ''; width: 1.3mm; height: 1.3mm; background: var(--accent); transform: translateY(-0.3mm); }
+
+  .tk { display: grid; grid-template-columns: 46mm 1fr; gap: 5mm; }
+  .tk__facts { display: grid; border-top: 1px solid var(--ink); align-content: start; }
+  .tk__facts div { padding: 2.2mm 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.6mm; }
+  .tk__facts dt { font-size: 14pt; font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+  .tk__facts dd { font-size: 7pt; color: var(--muted); }
+  .tk__services { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .tk__services div { padding: 2.6mm; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 0.8mm; align-content: start; }
+  .tk__services :global(svg) { color: var(--accent); }
+  .tk__services strong { font-size: 8pt; line-height: 1.25; }
+  .tk__services p { font-size: 7pt; color: var(--muted); line-height: 1.35; }
+
+  .gt { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 3.5mm; }
+  .gt__card, .gt__tz { padding: 3.6mm; display: grid; gap: 1.4mm; align-content: start; background: var(--paper); }
+  .gt__card :global(svg) { color: var(--accent); }
+  .gt__card--accent { background: #fff; border: 1px solid var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+  .gt strong { font-size: 8.8pt; line-height: 1.25; }
+  .gt p { font-size: 7.3pt; color: var(--ink-2); line-height: 1.4; }
+  .gt__tz .checks { font-size: 7.3pt; gap: 1.1mm; margin-top: 0.6mm; }
+
+  /* ---------- 4 · Edge, для кого, пілот, контакти ---------- */
+  .edge { display: grid; grid-template-columns: 1.3fr 1fr; gap: 7mm; }
+  .edge > div { display: grid; gap: 2mm; align-content: start; }
+  .edge__h { font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .specs { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-size: 7.6pt; }
+  .specs th, .specs td { text-align: left; vertical-align: top; padding: 1.4mm 0; border-bottom: 1px solid var(--line); }
+  .specs th { width: 36%; color: var(--muted); font-weight: 500; padding-right: 3mm; }
   .specs td { font-weight: 550; }
-
-  .road { display: grid; gap: 0; border-top: 1px solid var(--ink); }
-  .road li { display: grid; grid-template-columns: 4mm 1fr auto; gap: 2.5mm; align-items: center; padding: 1.9mm 0; border-bottom: 1px solid var(--line); font-size: 8.5pt; }
+  .road { display: grid; border-top: 1px solid var(--ink); }
+  .road li { display: grid; grid-template-columns: 4mm 1fr auto; gap: 2.5mm; align-items: center; padding: 1.75mm 0; border-bottom: 1px solid var(--line); font-size: 8pt; }
   .road i { width: 2.4mm; height: 2.4mm; transform: rotate(45deg); border: 1px solid var(--line-strong); }
   .road .is-done i { background: var(--ink); border-color: var(--ink); }
   .road .is-progress i { background: var(--signal); border-color: var(--signal); }
+  .road .is-progress span { font-weight: 650; }
   .road .is-next i { border-color: var(--accent); background: var(--accent-soft); }
-  .road em { font-style: normal; font-size: 6.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .road em { font-style: normal; font-size: 6.2pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
-  .contacts { margin-top: auto; background: var(--dark); color: #fff; padding: 6mm; display: grid; grid-template-columns: 1.2fr 1fr; gap: 6mm; align-items: end; }
-  .contacts .mono { font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dark-muted); }
-  .contacts__cta { font-size: 13pt; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2mm; }
-  .contacts ul { display: grid; gap: 1mm; font-size: 9pt; text-align: right; }
+  .aud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .aud li { border-top: 1px solid var(--ink); padding-top: 2.2mm; display: grid; gap: 1mm; align-content: start; }
+  .aud strong { font-size: 8.2pt; line-height: 1.3; }
+  .aud span { font-size: 7.2pt; color: var(--muted); line-height: 1.38; }
+
+  .start { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: s; }
+  .start li { position: relative; display: grid; gap: 1mm; align-content: start; padding: 0 4mm 0 0; }
+  .start li::before { content: ''; position: absolute; left: 6mm; right: 1mm; top: 2.6mm; height: 1px; background: var(--line-strong); }
+  .start li:last-child::before { display: none; }
+  .start__n { position: relative; justify-self: start; width: 5.2mm; height: 5.2mm; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 6.4pt; }
+  .start strong { font-size: 8.6pt; margin-top: 1mm; }
+  .start p { font-size: 7.3pt; color: var(--muted); line-height: 1.38; }
+  .pilot { display: grid; grid-template-columns: 1.5fr 1fr; gap: 6mm; padding: 4.5mm 5mm; background: var(--accent-soft); border-left: 2px solid var(--accent); }
+  .pilot__label { font-size: 6.8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .pilot__title { font-size: 11pt; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; margin-top: 1.2mm; }
+  .pilot__lead { font-size: 7.6pt; color: var(--ink-2); margin-top: 1.2mm; line-height: 1.4; }
+  .pilot__facts { display: grid; gap: 1.6mm; align-content: center; }
+  .pilot__facts div { display: grid; gap: 0.2mm; }
+  .pilot__facts dt { font-size: 6pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .pilot__facts dd { font-size: 8.2pt; font-weight: 600; }
+
+  .contacts { margin-top: auto; background: #101215; color: #fff; padding: 8mm 8mm 8mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; }
+  .contacts__label { font-size: 6.8pt; letter-spacing: 0.14em; text-transform: uppercase; color: #9aa0a8; }
+  .contacts__cta { font-size: 15pt; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; margin-top: 1.5mm; max-width: 100mm; }
+  .contacts__list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 5mm; margin-top: 4mm; font-size: 8.6pt; }
+  .contacts__list li { display: flex; gap: 2mm; align-items: center; }
+  .contacts__list :global(svg) { color: #7a95ff; flex: none; }
+  .contacts__qr { display: grid; justify-items: center; gap: 2mm; width: 32mm; }
+  .qr { display: block; width: 27mm; height: 27mm; background: #fff; padding: 2mm; box-sizing: content-box; }
+  .qr :global(svg) { width: 100%; height: 100%; display: block; }
+  .contacts__qr-text { font-size: 6.2pt; color: #9aa0a8; text-align: center; line-height: 1.3; }
+  .legal { margin-top: -3mm; }
 </style>

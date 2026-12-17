@@ -20,7 +20,6 @@ const privacy: typeof privacyUk = {
   tocTitle: 'Contents',
   placeholders: {
     legalName: '[full legal name]',
-    legalId: '[company registration code]',
     legalAddress: '[registered address]',
   },
   sections: [
@@ -38,7 +37,7 @@ const privacy: typeof privacyUk = {
       id: 'controller',
       h: 'Who processes your data',
       body: [
-        'The controller of your personal data is {legalName}, registration code {legalId}, registered address: {legalAddress} (“AEVUM”, “we”).',
+        'The controller of your personal data is {legalName}, registered address: {legalAddress} (“AEVUM”, “we”).',
         'For any questions about personal data, please write to {email}, ideally with the subject line “Personal data”.',
       ],
     },
@@ -264,7 +263,7 @@ const privacy: typeof privacyUk = {
       id: 'contacts',
       h: 'Contact',
       body: [
-        '{legalName}, registration code {legalId}, {legalAddress}.',
+        '{legalName}, {legalAddress}.',
         'Email for personal data questions: {email}.',
         'This Policy is available in Ukrainian and English. In case of any discrepancy, the Ukrainian version prevails.',
       ],

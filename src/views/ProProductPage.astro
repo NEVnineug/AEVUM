@@ -1,0 +1,261 @@
+---
+/**
+ * Сторінки AEVUM Edge Pro (кромкування) та AEVUM Cut Pro (розкрій) — рішення на базі промислових
+ * роботів KUKA / FANUC. Структура однакова, відрізняються тексти й фото (див. i18n/pages/pro.*.ts).
+ * Ціни на сайті не публікуємо.
+ */
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ProductSwitcher from '../components/ProductSwitcher.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { productImages } from '../config/products';
+import { getDict, localizePath, type Locale } from '../i18n';
+
+interface Props { lang: Locale; id: 'edge-pro' | 'cut-pro' }
+const { lang, id } = Astro.props;
+const t = getDict(lang);
+const p = t.pro.products[id];
+const k = t.pro;
+const item = t.lineup.items.find((i) => i.id === id)!;
+const L = (path: string) => localizePath(path, lang);
+const path = `/product/${id}`;
+---
+<BaseLayout lang={lang} path={path} title={p.seo.title} description={p.seo.description}>
+  <!-- ============ HERO ============ -->
+  <section class="page-hero">
+    <div class="container phero">
+      <div>
+        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+        <h1 class="page-hero__title phero__title" data-reveal style="--d:1">{p.hero.title}</h1>
+        <p class="phero__subtitle" data-reveal style="--d:2">{p.hero.subtitle}</p>
+        <p class="page-hero__lead" data-reveal style="--d:3">{p.hero.lead}</p>
+        <div class="btn-row phero__actions" data-reveal style="--d:4">
+          <a class="btn btn--accent" href={L('/contact') + '?type=quote#form'}>{t.common.getProposal}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="#specs">{p.specs.title}<Icon name="arrow-down" /></a>
+        </div>
+      </div>
+      <aside class="phero__facts" data-reveal style="--d:3" aria-label={p.hero.title}>
+        <dl>
+          {p.facts.map((q) => (
+            <div class="phero__fact">
+              <dt class="eyebrow">{q.k}</dt>
+              <dd>{q.v}</dd>
+            </div>
+          ))}
+          <div class="phero__fact">
+            <dt class="eyebrow">{k.stageLabel}</dt>
+            <dd><span class="status status--done">{t.lineup.status.ready}</span></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ PHOTO + PRODUCT LINEUP ============ -->
+  <ProductSwitcher lang={lang} current={id} photoAlt={item.alt} />
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={p.overview.index} label={p.overview.label} title={p.overview.title} />
+      <div class="overview">
+        <div class="overview__text">
+          {p.overview.paragraphs.map((para, i) => <p data-reveal style={`--d:${i}`}>{para}</p>)}
+        </div>
+        <figure class="overview__img frame" data-reveal style="--d:1">
+          <Picture src={productImages[id].detail} formats={['avif', 'webp']} widths={[400, 740, 1100]} sizes="(min-width: 1000px) 40vw, 100vw" alt={item.alt} />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEPS ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.steps.index} label={p.steps.label} title={p.steps.title} />
+      <ol class="steps">
+        {p.steps.items.map((s, i) => (
+          <li class="steps__item" data-reveal style={`--d:${i}`}>
+            <span class="steps__num mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="steps__bar" aria-hidden="true"></span>
+            <h3 class="steps__title">{s.title}</h3>
+            <p class="steps__text">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ TURNKEY ============ -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={k.turnkey.index} label={k.turnkey.label} title={k.turnkey.title} lead={k.turnkey.lead} />
+      <dl class="tk-facts">
+        {k.turnkey.facts.map((f, i) => (
+          <div class="tk-facts__item" data-reveal style={`--d:${i}`}>
+            <dt>{f.k}</dt>
+            <dd>{f.v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="cells cells--3 cells--hover">
+        {k.turnkey.services.map((s, i) => (
+          <article class="cell" data-reveal style={`--d:${i % 3}`}>
+            <Icon name={s.icon} class="cell__icon" size={40} />
+            <h3 class="cell__title tk-title">{s.title}</h3>
+            <p class="cell__text">{s.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPECS ============ -->
+  <section class="section" id="specs">
+    <div class="container">
+      <SectionHead index={p.specs.index} label={p.specs.label} title={p.specs.title} />
+      <div class="specs">
+        <table class="specs__table">
+          <tbody>
+            {p.specs.rows.map((r) => (
+              <tr data-reveal>
+                <th scope="row">{r.k}</th>
+                <td>{r.v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="specs__aside">
+          <p class="note">{p.specs.note}</p>
+          <a class="btn btn--accent btn--block" href={L('/contact') + '?type=quote#form'}>{t.common.getProposal}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost btn--block" href={site.downloads[lang]} download><Icon name="download" />{t.common.downloadPdf}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GUARANTEE ============ -->
+  <section class="section section--white">
+    <div class="container">
+      <SectionHead index={k.guarantee.index} label={k.guarantee.label} title={k.guarantee.title} />
+      <div class="gtee">
+        <article class="gtee__card" data-reveal>
+          <Icon name="shield" class="gtee__icon" size={36} />
+          <h3 class="gtee__title">{k.guarantee.warranty.title}</h3>
+          <p class="gtee__text">{k.guarantee.warranty.text}</p>
+        </article>
+        <article class="gtee__card gtee__card--accent" data-reveal style="--d:1">
+          <Icon name="coins" class="gtee__icon" size={36} />
+          <h3 class="gtee__title">{k.guarantee.refund.title}</h3>
+          <p class="gtee__text">{k.guarantee.refund.text}</p>
+        </article>
+        <div class="gtee__tz" data-reveal style="--d:2">
+          <h3 class="gtee__title">{k.guarantee.tz.title}</h3>
+          <p class="gtee__text">{k.guarantee.tz.lead}</p>
+          <ul class="checklist gtee__list">
+            {k.guarantee.tz.items.map((x) => <li>{x}</li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="note gtee__note" data-reveal>{k.guarantee.note}</p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} />
+      <div><div class="faq">
+        {p.faq.items.map((f, i) => (
+          <details class="faq__item" data-reveal open={i === 0}>
+            <summary>
+              <span>{f.q}</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div></div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={p.cta.title} text={p.cta.text} type="quote" primaryLabel={t.common.getProposal} />
+</BaseLayout>
+
+<style>
+  /* HERO — як на сторінці AEVUM Edge */
+  .phero { display: grid; gap: 48px; align-items: end; }
+  @media (min-width: 1100px) { .phero { grid-template-columns: 8fr 4fr; } }
+  .phero__title { font-size: clamp(3rem, 1.6rem + 6vw, 7rem); letter-spacing: -0.045em; }
+  .phero__subtitle { margin-top: 20px; font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; max-width: 30ch; }
+  .phero__actions { margin-top: 36px; }
+  @media (max-width: 520px) { .phero__actions .btn { width: 100%; white-space: normal; } }
+  .phero__facts { border: 1px solid var(--line); background: var(--surface); }
+  .phero__fact { padding: 18px 22px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+  .phero__fact:last-child { border-bottom: 0; }
+  .phero__fact dd { font-weight: 600; font-size: var(--fs-sm); }
+
+  /* OVERVIEW */
+  .overview { display: grid; gap: 48px; align-items: start; }
+  @media (min-width: 1000px) { .overview { grid-template-columns: 7fr 5fr; gap: 80px; } }
+  .overview__text { display: grid; gap: 22px; font-size: var(--fs-md); color: var(--ink-2); max-width: 64ch; }
+  .overview__text p:first-child { font-size: var(--fs-lg); color: var(--ink); font-weight: 500; }
+  .overview__img { margin: 0; }
+  .overview__img :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3.4; object-fit: cover; }
+
+  /* STEPS — горизонтальна «лінія» циклу */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; counter-reset: s; }
+  @media (min-width: 640px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; } }
+  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .steps__item { display: grid; gap: 12px; align-content: start; }
+  .steps__num { font-size: var(--fs-xs); color: var(--accent); letter-spacing: 0.12em; }
+  .steps__bar { position: relative; height: 2px; background: var(--line); }
+  .steps__bar::before { content: ''; position: absolute; left: 0; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .steps__item:last-child .steps__bar { background: linear-gradient(to right, var(--accent), var(--line)); }
+  .steps__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; margin-top: 6px; }
+  .steps__text { color: var(--text-soft); font-size: var(--fs-card); line-height: 1.6; }
+
+  /* TURNKEY */
+  .tk-facts { display: grid; gap: 0; margin: 0 0 clamp(28px, 3vw, 40px); border-top: 1px solid var(--ink); }
+  @media (min-width: 760px) { .tk-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tk-facts__item { display: grid; gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 760px) { .tk-facts__item { padding: 24px 24px 24px 0; border-bottom: 0; } .tk-facts__item + .tk-facts__item { padding-left: 24px; border-left: 1px solid var(--line); } }
+  .tk-facts__item dt { order: 2; color: var(--muted); font-size: var(--fs-sm); }
+  .tk-facts__item dd { order: 1; margin: 0; font-size: var(--fs-2xl); font-weight: 650; letter-spacing: -0.035em; line-height: 1; }
+  .tk-title { padding-top: 18px; }
+
+  /* SPECS */
+  .specs { display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 1000px) { .specs { grid-template-columns: 8fr 4fr; gap: 56px; } }
+  .specs__table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); }
+  .specs__table tr { border-bottom: 1px solid var(--line); }
+  .specs__table th, .specs__table td { padding: 16px 0; text-align: left; vertical-align: top; font-size: var(--fs-sm); }
+  .specs__table th { font-weight: 500; color: var(--muted); width: 38%; padding-right: 24px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 18px; }
+  .specs__table td { font-weight: 550; }
+  @media (max-width: 560px) {
+    .specs__table th, .specs__table td { display: block; width: 100%; padding: 0; }
+    .specs__table th { padding-top: 14px; }
+    .specs__table td { padding: 6px 0 14px; }
+  }
+  .specs__aside { display: grid; gap: 14px; position: sticky; top: calc(var(--header-h) + 24px); }
+  .specs__aside .note { margin-bottom: 10px; }
+  .specs__aside .btn { white-space: normal; text-align: center; }
+
+  /* GUARANTEE */
+  .gtee { display: grid; gap: 16px; }
+  @media (min-width: 900px) { .gtee { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .gtee { grid-template-columns: 1fr 1fr 1.25fr; } }
+  .gtee__card, .gtee__tz { border: 1px solid var(--line); background: var(--bg); padding: clamp(24px, 2.4vw, 36px); display: grid; gap: 14px; align-content: start; }
+  .gtee__card--accent { border-color: var(--accent); background: var(--surface); position: relative; }
+  .gtee__card--accent::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--accent); }
+  @media (min-width: 900px) and (max-width: 1199.98px) { .gtee__tz { grid-column: 1 / -1; } }
+  .gtee :global(.gtee__icon) { width: 36px; height: 36px; color: var(--accent); }
+  .gtee__title { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+  .gtee__text { color: var(--text-soft); font-size: var(--fs-card); line-height: 1.6; }
+  .gtee__list { gap: 10px; font-size: var(--fs-card); }
+  @media (min-width: 560px) { .gtee__list { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
+  .gtee__note { margin-top: 28px; max-width: 80ch; }
+</style>
