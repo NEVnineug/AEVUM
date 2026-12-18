@@ -72,6 +72,8 @@ const t = getDict(lang);
       if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
       if (url.pathname === location.pathname) return; // та сама сторінка (або якір на ній) — без анімації
       if (/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !/\.html?$/i.test(url.pathname)) return; // файли (PDF тощо)
+      // між сторінками продуктів — миттєвий перехід без анімації (див. BaseLayout)
+      if (window.aevumQuickNav && window.aevumQuickNav(location.href, url.href)) { root.dataset.vtSkip = '1'; return; }
       leave();
     });
 
