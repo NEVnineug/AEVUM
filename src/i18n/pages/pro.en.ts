@@ -5,10 +5,6 @@ const pro: typeof proUk = {
   stageLabel: 'Status',
   products: {
     'edge-pro': {
-      seo: {
-        title: 'AEVUM Edge Pro — robotic part feeding for edgebanders',
-        description: 'AEVUM Edge Pro integrates an industrial 6-axis KUKA or FANUC robot to feed furniture parts into the edgebanding machine automatically. Turnkey, with a 24-month warranty.',
-      },
       hero: {
         eyebrow: 'Product · edgebanding',
         title: 'AEVUM Edge Pro',
@@ -77,10 +73,6 @@ const pro: typeof proUk = {
       },
     },
     'cut-pro': {
-      seo: {
-        title: 'AEVUM Cut Pro — robotic panel feeding for panel saws',
-        description: 'AEVUM Cut Pro integrates an industrial 6-axis KUKA or FANUC robot to feed panels to the panel saw. Turnkey, with a 24-month warranty.',
-      },
       hero: {
         eyebrow: 'Product · panel cutting',
         title: 'AEVUM Cut Pro',

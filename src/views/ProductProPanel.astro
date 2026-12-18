@@ -1,13 +1,12 @@
 ---
 /**
- * Сторінки AEVUM Edge Pro (кромкування) та AEVUM Cut Pro (розкрій) — рішення на базі промислових
- * роботів KUKA / FANUC. Структура однакова, відрізняються тексти й фото (див. i18n/pages/pro.*.ts).
- * Ціни на сайті не публікуємо.
+ * Панель продукту AEVUM Edge Pro (кромкування) або AEVUM Cut Pro (розкрій) на сторінці «Продукти» —
+ * рішення на базі промислових роботів KUKA / FANUC. Структура однакова, відрізняються тексти й фото
+ * (див. i18n/pages/pro.*.ts). Ціни на сайті не публікуємо.
+ * id секцій мають суфікс продукту (напр. specs-edge-pro), щоб не дублюватися між панелями.
  */
 import { Picture } from 'astro:assets';
-import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
-import ProductSwitcher from '../components/ProductSwitcher.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
@@ -21,41 +20,41 @@ const p = t.pro.products[id];
 const k = t.pro;
 const item = t.lineup.items.find((i) => i.id === id)!;
 const L = (path: string) => localizePath(path, lang);
-const path = `/product/${id}`;
 ---
-<BaseLayout lang={lang} path={path} title={p.seo.title} description={p.seo.description}>
-  <!-- ============ HERO ============ -->
-  <section class="page-hero">
-    <div class="container phero">
-      <div>
-        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
-        <h1 class="page-hero__title phero__title" data-reveal style="--d:1">{p.hero.title}</h1>
-        <p class="phero__subtitle" data-reveal style="--d:2">{p.hero.subtitle}</p>
-        <p class="page-hero__lead" data-reveal style="--d:3">{p.hero.lead}</p>
-        <div class="btn-row phero__actions" data-reveal style="--d:4">
-          <a class="btn btn--accent" href={L('/contact') + '?type=quote#form'}>{t.common.getProposal}<Icon name="arrow" /></a>
-          <a class="btn btn--ghost" href="#specs">{p.specs.title}<Icon name="arrow-down" /></a>
-        </div>
-      </div>
-      <aside class="phero__facts" data-reveal style="--d:3" aria-label={p.hero.title}>
-        <dl>
-          {p.facts.map((q) => (
-            <div class="phero__fact">
-              <dt class="eyebrow">{q.k}</dt>
-              <dd>{q.v}</dd>
-            </div>
-          ))}
-          <div class="phero__fact">
-            <dt class="eyebrow">{k.stageLabel}</dt>
-            <dd><span class="status status--done">{t.lineup.status.ready}</span></dd>
+  <!-- ============ PRODUCT HEAD ============ -->
+  <section class="section phead">
+    <div class="container">
+      <div class="phero">
+        <div>
+          <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
+          <h2 class="phero__title" data-reveal style="--d:1">{p.hero.title}</h2>
+          <p class="phero__subtitle" data-reveal style="--d:2">{p.hero.subtitle}</p>
+          <p class="phero__lead" data-reveal style="--d:3">{p.hero.lead}</p>
+          <div class="btn-row phero__actions" data-reveal style="--d:4">
+            <a class="btn btn--accent" href={L('/contact') + '?type=quote#form'}>{t.common.getProposal}<Icon name="arrow" /></a>
+            <a class="btn btn--ghost" href={`#specs-${id}`}>{p.specs.title}<Icon name="arrow-down" /></a>
           </div>
-        </dl>
-      </aside>
+        </div>
+        <aside class="phero__facts" data-reveal style="--d:3" aria-label={p.hero.title}>
+          <dl>
+            {p.facts.map((q) => (
+              <div class="phero__fact">
+                <dt class="eyebrow">{q.k}</dt>
+                <dd>{q.v}</dd>
+              </div>
+            ))}
+            <div class="phero__fact">
+              <dt class="eyebrow">{k.stageLabel}</dt>
+              <dd><span class="status status--done">{t.lineup.status.ready}</span></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+      <figure class="pshot frame" data-reveal style="--d:2">
+        <Picture src={productImages[id].main} formats={['avif', 'webp']} widths={[640, 1080, 1600]} sizes="(min-width: 1360px) 1280px, 100vw" alt={item.alt} />
+      </figure>
     </div>
   </section>
-
-  <!-- ============ PHOTO + PRODUCT LINEUP ============ -->
-  <ProductSwitcher lang={lang} current={id} photoAlt={item.alt} />
 
   <!-- ============ OVERVIEW ============ -->
   <section class="section section--white">
@@ -114,7 +113,7 @@ const path = `/product/${id}`;
   </section>
 
   <!-- ============ SPECS ============ -->
-  <section class="section" id="specs">
+  <section class="section" id={`specs-${id}`}>
     <div class="container">
       <SectionHead index={p.specs.index} label={p.specs.label} title={p.specs.title} />
       <div class="specs">
@@ -183,13 +182,17 @@ const path = `/product/${id}`;
   </section>
 
   <CtaBand lang={lang} title={p.cta.title} text={p.cta.text} type="quote" primaryLabel={t.common.getProposal} />
-</BaseLayout>
 
 <style>
-  /* HERO — як на сторінці AEVUM Edge */
+  /* PRODUCT HEAD — як у панелі AEVUM Edge */
+  .phead { padding-top: clamp(48px, 6vw, 88px); }
   .phero { display: grid; gap: 48px; align-items: end; }
   @media (min-width: 1100px) { .phero { grid-template-columns: 8fr 4fr; } }
-  .phero__title { font-size: clamp(3rem, 1.6rem + 6vw, 7rem); letter-spacing: -0.045em; }
+  .phero__title { font-size: clamp(2.8rem, 1.6rem + 5vw, 6rem); letter-spacing: -0.045em; line-height: 0.95; margin-top: 14px; }
+  .phero__lead { margin-top: 20px; font-size: var(--fs-lg); color: var(--muted); line-height: 1.55; max-width: 60ch; }
+  .pshot { margin: clamp(36px, 4.5vw, 64px) 0 0; }
+  .pshot :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; }
+  @media (max-width: 640px) { .pshot :global(img) { aspect-ratio: 4 / 3; } }
   .phero__subtitle { margin-top: 20px; font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; max-width: 30ch; }
   .phero__actions { margin-top: 36px; }
   @media (max-width: 520px) { .phero__actions .btn { width: 100%; white-space: normal; } }

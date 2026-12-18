@@ -44,7 +44,6 @@ const en: Dict = {
     pages: {
       '/': 'Back to the start: AEVUM and the system in brief.',
       '/product': 'The AEVUM Edge, Edge Pro and Cut Pro range: how the system works and what it gives a plant.',
-      '/product/cut-pro': 'Robotic panel feeding for the panel saw, built on an industrial robot.',
       '/technology': 'Robotics, automation, control and software.',
       '/about': 'Mission, approach, team and company milestones.',
       '/pilot': 'Pilot program terms, plant requirements and partnership formats.',
@@ -212,9 +211,9 @@ const en: Dict = {
   /* ------------------------------------------------------------------ */
   product: {
     seo: {
-      title: 'AEVUM Edge — robotic panel feeding system | AEVUM',
+      title: 'AEVUM products — Edge, Edge Pro, Cut Pro | AEVUM',
       description:
-        'AEVUM Edge: a robotic system that feeds particleboard and MDF panels into edgebanding machines. Operating principle, components, specifications, integration.',
+        'Robotic panel feeding for furniture machines: our own AEVUM Edge system and KUKA/FANUC industrial-robot solutions — Edge Pro for edgebanding and Cut Pro for panel cutting. Specifications, integration, guarantees.',
     },
     hero: {
       eyebrow: 'Product',

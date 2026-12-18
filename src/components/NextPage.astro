@@ -2,8 +2,7 @@
 /**
  * Ненав'язлива плашка «Далі» внизу сторінки (перед футером): пропонує перейти на наступну сторінку.
  * Порядок — як у головному меню: Головна → AEVUM Edge → Технології → Пілотна програма → Про компанію → Контакти → Головна.
- * Сторінки поза меню ведуть на найближчу за змістом: Кар'єра → Про компанію, Edge Pro → Cut Pro → Технології,
- * решта → Головна.
+ * Сторінки поза меню ведуть на найближчу за змістом: Кар'єра → Про компанію, решта → Головна.
  * Ілюстрація — маленький конвеєр, по якому їде коробка; анімація грає лише коли плашку видно.
  */
 import Icon from './Icon.astro';
@@ -24,22 +23,15 @@ const names: Record<P, string> = {
   '/contact': t.nav.contact,
 };
 const idx = order.indexOf(path as P);
-type Target = P | '/product/cut-pro';
-const offMenu: Record<string, Target> = {
-  '/careers': '/about',
-  '/product/edge-pro': '/product/cut-pro',
-  '/product/cut-pro': '/technology',
-};
-const next: Target = idx === -1 ? (offMenu[path] ?? '/') : order[(idx + 1) % order.length];
-const nextName = next === '/product/cut-pro' ? 'AEVUM Cut Pro' : names[next];
-// номер «02 / 06» — лише для сторінок із меню; для Cut Pro (підсторінка «Продуктів») — номер розділу «Продукти»
-const nextNo = order.indexOf(next === '/product/cut-pro' ? '/product' : next) + 1;
+const offMenu: Record<string, P> = { '/careers': '/about' };
+const next: P = idx === -1 ? (offMenu[path] ?? '/') : order[(idx + 1) % order.length];
+const nextNo = order.indexOf(next) + 1;
 ---
 <nav class="next-page" aria-label={t.next.aria} data-next-page>
   <div class="container">
     <a class="next-page__link" href={localizePath(next, lang)} data-reveal>
       <span class="next-page__label mono">{t.next.label} · {String(nextNo).padStart(2, '0')} / {String(order.length).padStart(2, '0')}</span>
-      <span class="next-page__title">{nextName}<Icon name="arrow" /></span>
+      <span class="next-page__title">{names[next]}<Icon name="arrow" /></span>
       <span class="next-page__text">{t.next.pages[next]}</span>
       <span class="next-page__belt" aria-hidden="true">
         <span class="next-page__box"></span>

@@ -3,6 +3,7 @@ import type lineupUk from './lineup.uk';
 
 const lineup: typeof lineupUk = {
   switcher: 'AEVUM products',
+  choose: 'Choose a product',
   status: {
     dev: 'In development · pilots',
     ready: 'Available for deployment',
@@ -20,7 +21,7 @@ const lineup: typeof lineupUk = {
     },
     {
       id: 'edge-pro',
-      path: '/product/edge-pro',
+      path: '/product?product=edge-pro',
       name: 'AEVUM Edge Pro',
       kind: 'Industrial robot · edgebanding',
       text: 'Robotic feeding of furniture parts into the edgebanding machine, built on an industrial 6-axis robot with a vacuum gripper.',
@@ -30,7 +31,7 @@ const lineup: typeof lineupUk = {
     },
     {
       id: 'cut-pro',
-      path: '/product/cut-pro',
+      path: '/product?product=cut-pro',
       name: 'AEVUM Cut Pro',
       kind: 'Industrial robot · panel cutting',
       text: 'Robotic panel feeding for the panel saw: picking up and moving sheet materials in line with your production process.',

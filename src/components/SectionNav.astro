@@ -83,55 +83,68 @@ const t = getDict(lang);
 <script>
   const nav = document.querySelector<HTMLElement>('[data-secnav]');
   const list = nav?.querySelector('ol');
-  const items: { section: HTMLElement; link: HTMLAnchorElement }[] = [];
+  let items: { section: HTMLElement; link: HTMLAnchorElement }[] = [];
 
-  document.querySelectorAll<HTMLElement>('main .label__index').forEach((idx) => {
-    const section = idx.closest<HTMLElement>('section');
-    const label = idx.closest<HTMLElement>('.label');
-    if (!section || !label || items.some((i) => i.section === section)) return;
-    const num = idx.textContent?.trim() ?? '';
-    const name = (label.textContent ?? '').replace(num, '').trim();
-    if (!section.id) section.id = `s-${num}`;
-    const link = document.createElement('a');
-    link.href = `#${section.id}`;
-    link.innerHTML = `<span aria-hidden="true">${num}</span><span class="secnav__name"></span>`;
-    link.querySelector('.secnav__name')!.textContent = name;
-    link.setAttribute('aria-label', `${num} · ${name}`);
-    items.push({ section, link });
-  });
+  // Поточна секція — та, що перетинає середину екрана
+  const setActive = (section: HTMLElement | null) => {
+    items.forEach(({ section: s, link }) => {
+      const on = s === section;
+      link.classList.toggle('is-active', on);
+      if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+    });
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target as HTMLElement); });
+  }, { rootMargin: '-50% 0px -50% 0px' });
 
-  if (nav && list && items.length >= 4) {
-    items.forEach(({ link }) => {
+  // Збираємо секції з номером; на сторінці «Продукти» — лише з панелі обраного продукту
+  const build = () => {
+    if (!nav || !list) return;
+    io.disconnect();
+    items = [];
+    list.replaceChildren();
+    document.querySelectorAll<HTMLElement>('main .label__index').forEach((idx) => {
+      const section = idx.closest<HTMLElement>('section');
+      const label = idx.closest<HTMLElement>('.label');
+      if (!section || !label || items.some((i) => i.section === section)) return;
+      const panel = section.closest<HTMLElement>('[data-panel]');
+      if (panel && document.documentElement.dataset.product && panel.dataset.panel !== document.documentElement.dataset.product) return;
+      const num = idx.textContent?.trim() ?? '';
+      const name = (label.textContent ?? '').replace(num, '').trim();
+      if (!section.id) section.id = panel ? `s-${panel.dataset.panel}-${num}` : `s-${num}`;
+      const link = document.createElement('a');
+      link.href = `#${section.id}`;
+      link.innerHTML = `<span aria-hidden="true">${num}</span><span class="secnav__name"></span>`;
+      link.querySelector('.secnav__name')!.textContent = name;
+      link.setAttribute('aria-label', `${num} · ${name}`);
+      items.push({ section, link });
+    });
+    const enough = items.length >= 4;
+    nav.hidden = !enough;
+    if (!enough) { items = []; return; }
+    items.forEach(({ link, section }) => {
       const li = document.createElement('li');
       li.append(link);
       list.append(li);
+      io.observe(section);
     });
-    nav.hidden = false;
-
-    // Поточна секція — та, що перетинає середину екрана
-    const setActive = (section: HTMLElement | null) => {
-      items.forEach(({ section: s, link }) => {
-        const on = s === section;
-        link.classList.toggle('is-active', on);
-        if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
-      });
-    };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target as HTMLElement); });
-    }, { rootMargin: '-50% 0px -50% 0px' });
-    items.forEach(({ section }) => io.observe(section));
-
-    // Показуємо після першого екрана; ховаємо на самому низу (футер)
-    const first = items[0].section;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const top = first.getBoundingClientRect().top;
-      const nearEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-      nav.classList.toggle('is-visible', top < window.innerHeight * 0.5 && !nearEnd);
-      if (top > window.innerHeight * 0.5) setActive(null);
-    };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
+  };
+
+  // Показуємо після першого екрана; ховаємо на самому низу (футер)
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (!nav || !items.length) return;
+    const top = items[0].section.getBoundingClientRect().top;
+    const nearEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+    nav.classList.toggle('is-visible', top < window.innerHeight * 0.5 && !nearEnd);
+    if (top > window.innerHeight * 0.5) setActive(null);
+  };
+
+  if (nav && list) {
+    build();
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    document.addEventListener('aevum:panel', build);
   }
 </script>

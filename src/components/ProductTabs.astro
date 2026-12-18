@@ -1,0 +1,109 @@
+---
+/**
+ * Перемикач продуктів на сторінці «Продукти» (AEVUM Edge / Edge Pro / Cut Pro).
+ * Вкладки змінюють вміст нижче в межах однієї сторінки — логіка в views/ProductPage.astro.
+ * Обраний продукт задає атрибут html[data-product] (виставляється ще до першого відмальовування),
+ * тому підсвічування поточної вкладки описане глобальними правилами нижче.
+ */
+import { Picture } from 'astro:assets';
+import { getDict, type Locale } from '../i18n';
+import { productImages } from '../config/products';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const l = getDict(lang).lineup;
+---
+<div class="ptabs">
+  <p class="ptabs__label mono" id="ptabs-label">{l.choose}</p>
+  <div class="ptabs__list" role="tablist" aria-labelledby="ptabs-label" data-ptabs>
+    {l.items.map((it, i) => (
+      <a
+        class="ptab"
+        href={`#panel-${it.id}`}
+        role="tab"
+        id={`ptab-${it.id}`}
+        aria-controls={`panel-${it.id}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+        data-ptab={it.id}
+      >
+        <Picture
+          src={productImages[it.id as keyof typeof productImages].main}
+          formats={['avif', 'webp']}
+          widths={[160, 320]}
+          sizes="120px"
+          alt=""
+          class="ptab__thumb"
+          loading="eager"
+        />
+        <span class="ptab__copy">
+          <span class="ptab__name">{it.name}</span>
+          <span class="ptab__kind">{it.kind}</span>
+          <span class:list={['status', it.status === 'dev' ? 'status--progress' : 'status--done']}>{l.status[it.status as 'dev' | 'ready']}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ptabs { display: grid; gap: 14px; margin-top: clamp(36px, 4.5vw, 56px); }
+  .ptabs__label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .ptabs__list { display: grid; gap: 10px; }
+  @media (min-width: 900px) { .ptabs__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+  .ptab {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 18px;
+    align-items: center;
+    padding: 12px 18px 12px 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .ptab::before {
+    content: '';
+    position: absolute;
+    left: -1px; right: -1px; top: -1px;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease);
+  }
+  .ptab:hover { border-color: var(--line-strong); }
+  .ptab:hover::before { transform: scaleX(0.35); }
+  .ptab :global(picture) { display: block; }
+  .ptab :global(.ptab__thumb) { width: 112px; height: 80px; object-fit: cover; display: block; }
+  .ptab__copy { display: grid; gap: 4px; min-width: 0; }
+  .ptab__name { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.015em; transition: color 0.2s; }
+  .ptab__kind { font-size: var(--fs-sm); color: var(--muted); line-height: 1.35; }
+  .ptab__copy .status { font-size: 10px; margin-top: 2px; }
+  @media (max-width: 520px) {
+    .ptab { grid-template-columns: 76px 1fr; gap: 14px; padding: 10px 14px 10px 10px; }
+    .ptab :global(.ptab__thumb) { width: 76px; height: 60px; }
+  }
+</style>
+
+<style is:global>
+  /* поточна вкладка — за html[data-product]; без JS (атрибута немає) — перша */
+  html:not([data-product]) .ptab[data-ptab="edge"],
+  html[data-product="edge"] .ptab[data-ptab="edge"],
+  html[data-product="edge-pro"] .ptab[data-ptab="edge-pro"],
+  html[data-product="cut-pro"] .ptab[data-ptab="cut-pro"] {
+    border-color: var(--accent);
+    box-shadow: 0 10px 30px -18px rgb(24 70 245 / 0.55);
+  }
+  html:not([data-product]) .ptab[data-ptab="edge"]::before,
+  html[data-product="edge"] .ptab[data-ptab="edge"]::before,
+  html[data-product="edge-pro"] .ptab[data-ptab="edge-pro"]::before,
+  html[data-product="cut-pro"] .ptab[data-ptab="cut-pro"]::before { transform: scaleX(1); }
+  html:not([data-product]) .ptab[data-ptab="edge"] .ptab__name,
+  html[data-product="edge"] .ptab[data-ptab="edge"] .ptab__name,
+  html[data-product="edge-pro"] .ptab[data-ptab="edge-pro"] .ptab__name,
+  html[data-product="cut-pro"] .ptab[data-ptab="cut-pro"] .ptab__name { color: var(--accent); }
+</style>

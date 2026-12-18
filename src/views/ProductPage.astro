@@ -1,241 +1,150 @@
 ---
-import { Picture } from 'astro:assets';
+/**
+ * Сторінка «Продукти»: одна сторінка з перемикачем AEVUM Edge / Edge Pro / Cut Pro.
+ * Вкладка змінює вміст нижче без переходу на іншу сторінку; обраний продукт — у адресі (?product=edge-pro),
+ * тож на нього можна послатися (напр., з карток на головній).
+ * Без JS показуються всі три панелі одна за одною.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHead from '../components/SectionHead.astro';
-import StageTicker from '../components/StageTicker.astro';
-import SystemExplorer from '../components/SystemExplorer.astro';
-import ProcessDiagram from '../components/ProcessDiagram.astro';
-import ComponentMap from '../components/ComponentMap.astro';
-import RoiCalculator from '../components/RoiCalculator.astro';
-import CtaBand from '../components/CtaBand.astro';
-import Icon from '../components/Icon.astro';
-import ProductSwitcher from '../components/ProductSwitcher.astro';
-import { site } from '../config/site';
-import { getDict, localizePath, type Locale } from '../i18n';
-import detailControl from '../assets/images/detail-control.jpg';
+import ProductTabs from '../components/ProductTabs.astro';
+import ProductEdgePanel from './ProductEdgePanel.astro';
+import ProductProPanel from './ProductProPanel.astro';
+import { getDict, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getDict(lang);
-const p = t.product;
-const L = (path: string) => localizePath(path, lang);
-
-const quick = [
-  { k: p.specs.rows[1].k, v: p.specs.rows[1].v },
-  { k: p.specs.rows[2].k, v: p.specs.rows[2].v },
-  { k: p.specs.rows[3].k, v: p.specs.rows[3].v },
-];
+const l = t.lineup;
 ---
-<BaseLayout lang={lang} path="/product" title={p.seo.title} description={p.seo.description}>
-  <!-- ============ HERO ============ -->
-  <section class="page-hero">
-    <div class="container phero">
-      <div>
-        <p class="eyebrow" data-reveal>{p.hero.eyebrow}</p>
-        <h1 class="page-hero__title phero__title" data-reveal style="--d:1">{p.hero.title}</h1>
-        <p class="phero__subtitle" data-reveal style="--d:2">{p.hero.subtitle}</p>
-        <p class="page-hero__lead" data-reveal style="--d:3">{p.hero.lead}</p>
-        <div class="btn-row phero__actions" data-reveal style="--d:4">
-          <a class="btn btn--accent" href={L('/contact') + '?type=demo#form'}>{t.common.requestDemo}<Icon name="arrow" /></a>
-          <a class="btn btn--ghost" href={site.downloads[lang]} download><Icon name="download" />{t.common.downloadPdf}</a>
-        </div>
-      </div>
-      <aside class="phero__facts" data-reveal style="--d:3" aria-label={p.hero.title}>
-        <dl>
-          {quick.map((q) => (
-            <div class="phero__fact">
-              <dt class="eyebrow">{q.k}</dt>
-              <dd>{q.v}</dd>
-            </div>
-          ))}
-          <div class="phero__fact phero__fact--stage">
-            <dt class="eyebrow">{t.home.stage.label}</dt>
-            <dd><StageTicker lang={lang} /></dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </section>
+<BaseLayout lang={lang} path="/product" title={t.product.seo.title} description={t.product.seo.description}>
+  <!-- Обраний продукт — до першого відмальовування, щоб не блимала панель за замовчуванням -->
+  <script is:inline>
+    (function () {
+      var ids = ['edge', 'edge-pro', 'cut-pro'];
+      var q = new URLSearchParams(location.search).get('product');
+      var h = location.hash;
+      var id = ids.indexOf(q) > -1 ? q : 'edge';
+      if (/-edge-pro$/.test(h)) id = 'edge-pro';
+      else if (/-cut-pro$/.test(h)) id = 'cut-pro';
+      else if (h === '#panel-edge') id = 'edge';
+      document.documentElement.dataset.product = id;
+    })();
+  </script>
 
-  <!-- ============ PHOTO + PRODUCT LINEUP ============ -->
-  <ProductSwitcher lang={lang} current="edge" photoAlt={t.lineup.items[0].alt} />
-
-  <!-- ============ OVERVIEW ============ -->
-  <section class="section section--white">
+  <section class="page-hero prod-intro">
     <div class="container">
-      <SectionHead index={p.overview.index} label={p.overview.label} title={p.overview.title} />
-      <div class="overview">
-        <div class="overview__text">
-          {p.overview.paragraphs.map((para, i) => <p data-reveal style={`--d:${i}`}>{para}</p>)}
-        </div>
-        <figure class="overview__img frame" data-reveal style="--d:1">
-          <Picture src={detailControl} formats={['avif', 'webp']} widths={[400, 740]} sizes="(min-width: 1000px) 34vw, 100vw" alt={p.explorer.hotspots[4].title} />
-        </figure>
-      </div>
+      <p class="eyebrow" data-reveal>{l.switcher}</p>
+      <h1 class="page-hero__title" data-reveal style="--d:1">{l.home.title}</h1>
+      <p class="page-hero__lead" data-reveal style="--d:2">{l.home.lead}</p>
+      <div data-reveal style="--d:3"><ProductTabs lang={lang} /></div>
     </div>
   </section>
 
-  <!-- ============ EXPLORER ============ -->
-  <section class="section">
-    <div class="container">
-      <SectionHead index={p.explorer.index} label={p.explorer.label} title={p.explorer.title} lead={p.explorer.lead} />
-      <SystemExplorer lang={lang} />
-    </div>
-  </section>
-
-  <!-- ============ PRINCIPLE ============ -->
-  <section class="section section--white" id="principle">
-    <div class="container">
-      <SectionHead index={p.principle.index} label={p.principle.label} title={p.principle.title} />
-      <ProcessDiagram lang={lang} />
-    </div>
-  </section>
-
-  <!-- ============ ARCHITECTURE ============ -->
-  <section class="section">
-    <div class="container">
-      <SectionHead index={p.architecture.index} label={p.architecture.label} title={p.architecture.title} lead={p.architecture.lead} />
-      <ComponentMap lang={lang} />
-    </div>
-  </section>
-
-  <!-- ============ SPECS ============ -->
-  <section class="section section--white" id="specs">
-    <div class="container">
-      <SectionHead index={p.specs.index} label={p.specs.label} title={p.specs.title} />
-      <div class="specs">
-        <table class="specs__table">
-          <tbody>
-            {p.specs.rows.map((r) => (
-              <tr data-reveal>
-                <th scope="row">{r.k}</th>
-                <td>
-                  {r.pending ? (
-                    <span class="status status--planned">{p.specs.pending}</span>
-                  ) : r.future ? (
-                    <span class="status status--future">{r.v}</span>
-                  ) : (
-                    r.v
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div class="specs__aside">
-          <p class="note">{p.specs.note}</p>
-          <a class="btn btn--ghost btn--block" href={site.downloads[lang]} download><Icon name="download" />{t.common.downloadPdf}</a>
-          <a class="btn btn--block" href={L('/contact') + '?type=quote#form'}>{t.common.getProposal}<Icon name="arrow" /></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ INTEGRATION ============ -->
-  <section class="section">
-    <div class="container">
-      <SectionHead index={p.integration.index} label={p.integration.label} title={p.integration.title} />
-      <div class="cells cells--4 cells--hover swipe">
-        {p.integration.items.map((it, i) => (
-          <article class="cell integ" data-reveal style={`--d:${i}`}>
-            <Icon name={it.icon} class="cell__icon" size={40} />
-            <h3 class="cell__title">{it.title}</h3>
-            <p class="cell__text">{it.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CALCULATOR ============ -->
-  <section class="section section--white" id="calculator">
-    <div class="container">
-      <SectionHead index={p.calculator.index} label={p.calculator.label} title={p.calculator.title} lead={p.calculator.lead} />
-      <div data-reveal><RoiCalculator lang={lang} /></div>
-    </div>
-  </section>
-
-  <!-- ============ FUTURE ============ -->
-  <section class="section">
-    <div class="container">
-      <SectionHead index={p.future.index} label={p.future.label} title={p.future.title} />
-      <div class="cells cells--4 swipe">
-        {p.future.items.map((it, i) => (
-          <article class="cell" data-reveal style={`--d:${i}`}>
-            <span class="status status--future">{t.common.status.future}</span>
-            <h3 class="cell__title future__title">{it.title}</h3>
-            <p class="cell__text">{it.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FAQ ============ -->
-  <section class="section section--white">
-    <div class="container">
-      <SectionHead index={p.faq.index} label={p.faq.label} title={p.faq.title} />
-      <div><div class="faq">
-        {p.faq.items.map((f, i) => (
-          <details class="faq__item" data-reveal open={i === 0}>
-            <summary>
-              <span>{f.q}</span>
-              <span class="faq__icon" aria-hidden="true"></span>
-            </summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div></div>
-    </div>
-  </section>
-
-  <CtaBand lang={lang} title={p.cta.title} text={p.cta.text} />
+  <div class="ppanel" data-panel="edge" id="panel-edge" role="tabpanel" aria-labelledby="ptab-edge">
+    <ProductEdgePanel lang={lang} />
+  </div>
+  <div class="ppanel" data-panel="edge-pro" id="panel-edge-pro" role="tabpanel" aria-labelledby="ptab-edge-pro">
+    <ProductProPanel lang={lang} id="edge-pro" />
+  </div>
+  <div class="ppanel" data-panel="cut-pro" id="panel-cut-pro" role="tabpanel" aria-labelledby="ptab-cut-pro">
+    <ProductProPanel lang={lang} id="cut-pro" />
+  </div>
 </BaseLayout>
 
-<style>
-  /* HERO */
-  .phero { display: grid; gap: 48px; align-items: end; }
-  @media (min-width: 1100px) { .phero { grid-template-columns: 8fr 4fr; } }
-  .phero__title { font-size: clamp(3rem, 1.6rem + 6vw, 7rem); letter-spacing: -0.045em; }
-  .phero__subtitle { margin-top: 20px; font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; max-width: 30ch; }
-  .phero__actions { margin-top: 36px; }
-  @media (max-width: 520px) { .phero__actions .btn { width: 100%; white-space: normal; } }
-  .phero__facts { border: 1px solid var(--line); background: var(--surface); }
-  .phero__fact { padding: 18px 22px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
-  .phero__fact:last-child { border-bottom: 0; }
-  .phero__fact dd { font-weight: 600; font-size: var(--fs-sm); }
-  .phero__fact--stage { gap: 10px; padding-bottom: 20px; position: relative; isolation: isolate; overflow: hidden; }
-  .phero__fact--stage dd { font-weight: inherit; font-size: inherit; }
-
-  /* OVERVIEW */
-  .overview { display: grid; gap: 48px; align-items: start; }
-  @media (min-width: 1000px) { .overview { grid-template-columns: 7fr 5fr; gap: 80px; } }
-  .overview__text { display: grid; gap: 22px; font-size: var(--fs-md); color: var(--ink-2); max-width: 64ch; }
-  .overview__text p:first-child { font-size: var(--fs-lg); color: var(--ink); font-weight: 500; }
-  .overview__img { margin: 0; }
-  .overview__img :global(img) { width: 100%; height: auto; aspect-ratio: 370 / 420; object-fit: cover; }
-
-
-  /* SPECS */
-  .specs { display: grid; gap: 40px; align-items: start; }
-  @media (min-width: 1000px) { .specs { grid-template-columns: 8fr 4fr; gap: 56px; } }
-  .specs__table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); }
-  .specs__table tr { border-bottom: 1px solid var(--line); }
-  .specs__table th, .specs__table td { padding: 16px 0; text-align: left; vertical-align: top; font-size: var(--fs-sm); }
-  .specs__table th { font-weight: 500; color: var(--muted); width: 38%; padding-right: 24px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 18px; }
-  .specs__table td { font-weight: 550; }
-  @media (max-width: 560px) {
-    .specs__table th, .specs__table td { display: block; width: 100%; padding: 0; }
-    .specs__table th { padding-top: 14px; }
-    .specs__table td { padding: 6px 0 14px; }
-  }
-  .specs__aside { display: grid; gap: 14px; position: sticky; top: calc(var(--header-h) + 24px); }
-  .specs__aside .note { margin-bottom: 10px; }
-  .specs__aside .btn { white-space: normal; text-align: center; }
-
-  .integ { min-height: 240px; }
-  .integ .cell__title { padding-top: 24px; }
-  .future__title { padding-top: 20px; }
-
-  /* FAQ */
+<style is:global>
+  html[data-product] [data-panel] { display: none; }
+  html[data-product="edge"] [data-panel="edge"],
+  html[data-product="edge-pro"] [data-panel="edge-pro"],
+  html[data-product="cut-pro"] [data-panel="cut-pro"] { display: block; }
+  .ppanel { scroll-margin-top: var(--header-h); }
+  .ppanel.is-entering { animation: ppanel-in 0.32s var(--ease) both; }
+  @keyframes ppanel-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ppanel.is-entering { animation: none; } }
 </style>
+
+<script>
+  const root = document.documentElement;
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-ptab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const ids = tabs.map((t) => t.dataset.ptab!);
+
+  const select = (id: string, opts: { animate?: boolean; url?: boolean; dropHash?: boolean } = {}) => {
+    if (!ids.includes(id)) id = 'edge';
+    root.dataset.product = id;
+    tabs.forEach((t) => {
+      const on = t.dataset.ptab === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    let active: HTMLElement | undefined;
+    panels.forEach((p) => {
+      const on = p.dataset.panel === id;
+      p.hidden = !on;
+      if (on) active = p;
+    });
+    if (active && opts.animate) {
+      // перший екран панелі показуємо одразу, решта блоків проявляється під час прокручування
+      active.querySelector('section')?.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in'));
+      active.classList.remove('is-entering');
+      void active.offsetWidth;
+      active.classList.add('is-entering');
+    }
+    if (opts.url) {
+      const u = new URL(location.href);
+      if (id === 'edge') u.searchParams.delete('product');
+      else u.searchParams.set('product', id);
+      if (opts.dropHash) u.hash = '';
+      history.replaceState(history.state, '', u);
+    }
+    document.dispatchEvent(new CustomEvent('aevum:panel', { detail: id }));
+  };
+
+  // якір на блок іншої панелі (напр. /product?product=cut-pro#calculator) — відкриваємо потрібну панель
+  const followHash = () => {
+    if (!location.hash) return false;
+    let el: HTMLElement | null = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { return false; }
+    const panel = el?.closest<HTMLElement>('[data-panel]');
+    if (!el || !panel) return false;
+    if (panel.dataset.panel !== root.dataset.product) {
+      select(panel.dataset.panel!, { url: true });
+      if (el !== panel) el.scrollIntoView();
+    }
+    return true;
+  };
+
+  if (tabs.length) {
+    select(root.dataset.product ?? 'edge');
+    followHash();
+    window.addEventListener('hashchange', followHash);
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (t.dataset.ptab === root.dataset.product) return;
+        select(t.dataset.ptab!, { animate: true, url: true, dropHash: true });
+        // на телефоні вкладки займають увесь екран — підводимо до початку обраного продукту, щоб було видно зміну
+        const panel = document.getElementById(`panel-${t.dataset.ptab}`);
+        if (panel && window.innerWidth < 900 && panel.getBoundingClientRect().top > window.innerHeight * 0.6) {
+          panel.scrollIntoView({ block: 'start' });
+        }
+      });
+    });
+
+    // клавіатура: стрілки / Home / End між вкладками
+    document.querySelector('[data-ptabs]')?.addEventListener('keydown', (e) => {
+      const ev = e as KeyboardEvent;
+      const i = tabs.indexOf(document.activeElement as HTMLAnchorElement);
+      if (i === -1) return;
+      let n = -1;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+      else if (ev.key === 'Home') n = 0;
+      else if (ev.key === 'End') n = tabs.length - 1;
+      if (n === -1) return;
+      ev.preventDefault();
+      tabs[n].focus();
+      select(tabs[n].dataset.ptab!, { animate: true, url: true, dropHash: true });
+    });
+  }
+</script>

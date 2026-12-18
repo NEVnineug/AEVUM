@@ -5,6 +5,7 @@
  */
 export default {
   switcher: 'Продукти AEVUM',
+  choose: 'Оберіть продукт',
   status: {
     dev: 'У розробці · пілоти',
     ready: 'Доступно для впровадження',
@@ -22,7 +23,7 @@ export default {
     },
     {
       id: 'edge-pro',
-      path: '/product/edge-pro',
+      path: '/product?product=edge-pro',
       name: 'AEVUM Edge Pro',
       kind: 'Промисловий робот · кромкування',
       text: 'Роботизована подача меблевих деталей у кромкувальний верстат на базі промислового 6-осьового робота та вакуумного захвату.',
@@ -32,7 +33,7 @@ export default {
     },
     {
       id: 'cut-pro',
-      path: '/product/cut-pro',
+      path: '/product?product=cut-pro',
       name: 'AEVUM Cut Pro',
       kind: 'Промисловий робот · розкрій',
       text: 'Роботизована подача плит до розкрійного верстата: захоплення й переміщення листових матеріалів відповідно до виробничого процесу.',

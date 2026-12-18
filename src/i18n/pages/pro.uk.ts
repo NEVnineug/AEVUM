@@ -7,10 +7,6 @@ export default {
   stageLabel: 'Статус',
   products: {
     'edge-pro': {
-      seo: {
-        title: 'AEVUM Edge Pro — роботизована подача у кромкувальний верстат',
-        description: 'AEVUM Edge Pro — інтеграція промислового 6-осьового робота KUKA або FANUC для автоматичної подачі меблевих деталей у кромкувальний верстат. Під ключ, гарантія 24 місяці.',
-      },
       hero: {
         eyebrow: 'Продукт · кромкування',
         title: 'AEVUM Edge Pro',
@@ -79,10 +75,6 @@ export default {
       },
     },
     'cut-pro': {
-      seo: {
-        title: 'AEVUM Cut Pro — роботизована подача плит до розкрійного верстата',
-        description: 'AEVUM Cut Pro — інтеграція промислового 6-осьового робота KUKA або FANUC для подачі плит до розкрійного верстата. Під ключ, гарантія 24 місяці.',
-      },
       hero: {
         eyebrow: 'Продукт · розкрій',
         title: 'AEVUM Cut Pro',
